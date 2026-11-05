@@ -6,6 +6,7 @@ import frc.constants.field.Field;
 import frc.robot.vision.DetectedObjectType;
 import frc.utils.Filter;
 import frc.utils.math.ToleranceMath;
+import org.wpilib.math.shape.Rectangle2d;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -98,7 +99,7 @@ public class LimelightFilters {
 		}
 
 		private static Filter isRobotInField(Supplier<Translation2d> robotTranslation, double toleranceMeters) {
-			Rectangle2d field = new Rectangle2d(new Translation2d(0, 0), new Translation2d(Field.LENGTH_METERS, Field.WIDTH_METERS));
+			Rectangle2d field = new Rectangle2d(new Translation2d(-Field.LENGTH_METERS/2, -Field.WIDTH_METERS/2), new Translation2d(Field.LENGTH_METERS/2, Field.WIDTH_METERS));
 			return () -> field.getDistance(robotTranslation.get()) < toleranceMeters;
 		}
 

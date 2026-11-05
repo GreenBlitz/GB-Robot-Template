@@ -49,11 +49,11 @@ public class FieldMath {
 	}
 
 	public static double mirrorX(double x) {
-		return Field.LENGTH_METERS - x;
+		return x * -1;
 	}
 
 	public static double mirrorY(double y) {
-		return Field.WIDTH_METERS - y;
+		return y * -1;
 	}
 
 	public static Pose2d mirror(Pose2d pose2d, boolean mirrorX, boolean mirrorY, AngleTransform angleTransform) {

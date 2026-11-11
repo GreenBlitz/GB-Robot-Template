@@ -1,13 +1,9 @@
 package frc.robot.vision.cameras.limelight;
 
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
 import frc.constants.field.Field;
 import frc.robot.vision.DetectedObjectType;
 import frc.utils.Filter;
 import frc.utils.math.ToleranceMath;
-import org.wpilib.math.shape.Rectangle2d;
-
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
@@ -105,11 +101,13 @@ public class LimelightFilters {
       return () -> robotYaw.get().getRotations() != 0.0;
     }
 
-		private static Filter isRobotInField(Supplier<Translation2d> robotTranslation, double toleranceMeters) {
-			Rectangle2d field = new Rectangle2d(new Translation2d(-Field.LENGTH_METERS/2, -Field.WIDTH_METERS/2), new Translation2d(Field.LENGTH_METERS/2, Field.WIDTH_METERS));
-			return () -> field.getDistance(robotTranslation.get()) < toleranceMeters;
-		}
-
-	}
-
+    private static Filter isRobotInField(
+        Supplier<Translation2d> robotTranslation, double toleranceMeters) {
+      Rectangle2d field =
+          new Rectangle2d(
+              new Translation2d(-Field.LENGTH_METERS / 2, -Field.WIDTH_METERS / 2),
+              new Translation2d(Field.LENGTH_METERS / 2, Field.WIDTH_METERS));
+      return () -> field.getDistance(robotTranslation.get()) < toleranceMeters;
+    }
+  }
 }

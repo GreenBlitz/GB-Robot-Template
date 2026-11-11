@@ -50,13 +50,13 @@ public class FieldMath {
     return new Rotation3d(roll, pitch, yaw);
   }
 
-	public static double mirrorX(double x) {
-		return x * -1;
-	}
+  public static double mirrorX(double x) {
+    return x * -1;
+  }
 
-	public static double mirrorY(double y) {
-		return y * -1;
-	}
+  public static double mirrorY(double y) {
+    return y * -1;
+  }
 
   public static Pose2d mirror(
       Pose2d pose2d, boolean mirrorX, boolean mirrorY, AngleTransform angleTransform) {

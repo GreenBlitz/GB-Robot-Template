@@ -4,6 +4,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.utils.Filter;
+import org.littletonrobotics.junction.Logger;
 
 public class SuperDuperMegaOrientationSupplierFinalBoss implements OrientationSupplier {
 
@@ -62,7 +63,14 @@ public class SuperDuperMegaOrientationSupplierFinalBoss implements OrientationSu
 	@Override
 	public void update() {
 		updateOrientationSource();
-		this.currentOrientationSupplier = orientationSuppliers[currentOrientationSource.getIndex()];
+
+		OrientationSupplier nextSupplier = orientationSuppliers[currentOrientationSource.getIndex()];
+		if (currentOrientationSupplier != nextSupplier) {
+			nextSupplier.setYaw(currentOrientationSupplier.getLatestOrientation().toRotation2d());
+		}
+		this.currentOrientationSupplier = nextSupplier;
+
+		Logger.recordOutput("Orientation/CurrentSource", currentOrientationSource);
 	}
 
 }

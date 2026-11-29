@@ -20,6 +20,18 @@ public class Angle3d {
 		this.yow = angle2ds[2];
 	}
 
+	public void setRoll(Angle2d newRoll) {
+		this.roll = newRoll;
+	}
+
+	public void setPitch(Angle2d newPitch) {
+		this.pitch = newPitch;
+	}
+
+	public void setYow(Angle2d newYow) {
+		this.yow = newYow;
+	}
+
 	public Angle2d getRoll() {
 		return roll;
 	}

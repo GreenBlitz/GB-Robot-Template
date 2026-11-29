@@ -16,7 +16,8 @@ public class HeadingStabilizer {
 			constants.rotationDegreesPIDController().getI(),
 			constants.rotationDegreesPIDController().getD()
 		);
-		headingController.enableContinuousInput(MathConstants.HALF_CIRCLE.unaryMinus().getDegrees(), MathConstants.HALF_CIRCLE.getDegrees());
+		headingController
+			.enableContinuousInput(MathConstants.CLOCKWISE_180DEG.getDegrees(), MathConstants.COUNTER_CLOCKWISE_180DEG.getDegrees());
 
 		this.targetLocked = false;
 	}

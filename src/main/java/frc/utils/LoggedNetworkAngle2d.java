@@ -1,5 +1,6 @@
 package frc.utils;
 
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.Logger;
@@ -12,7 +13,7 @@ public class LoggedNetworkAngle2d extends LoggedNetworkInput {
 
 	private final String key;
 	private final DoubleEntry entry;
-	private Angle2d defaultAngle = Angle2d.ZERO;
+	private Angle2d defaultAngle = MathConstants.ZERO_DEGREES;
 	private Angle2d angle;
 
 	public LoggedNetworkAngle2d(String key) {

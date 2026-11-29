@@ -144,7 +144,7 @@ public class Conversions {
 	 * @return the distance
 	 */
 	public static double angleToDistance(Angle2d angle, double wheelDiameter) {
-		return angle.getRotations() * wheelDiameter * MathConstants.HALF_CIRCLE.getRadians();
+		return angle.getRotations() * wheelDiameter * MathConstants.COUNTER_CLOCKWISE_HALF_PI.getRadians();
 	}
 
 	/**
@@ -155,7 +155,7 @@ public class Conversions {
 	 * @return the angle
 	 */
 	public static Angle2d distanceToAngle(double distance, double wheelDiameter) {
-		return Angle2d.fromRotations(distance / (wheelDiameter * MathConstants.HALF_CIRCLE.getRadians()));
+		return Angle2d.fromRotations(distance / (wheelDiameter * MathConstants.COUNTER_CLOCKWISE_HALF_PI.getRadians()));
 	}
 
 	/**

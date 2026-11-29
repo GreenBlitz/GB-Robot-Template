@@ -184,7 +184,7 @@ public class Module {
 
 	public void pointInCircle() {
 		double angleRadians = Math.atan(constants.positionFromCenterMeters().getY() / constants.positionFromCenterMeters().getX());
-		angleRadians -= MathConstants.QUARTER_CIRCLE.getRadians();
+		angleRadians -= MathConstants.COUNTER_CLOCKWISE_90DEG.getRadians();
 		pointSteer(Angle2d.fromRadians(angleRadians), true);
 	}
 

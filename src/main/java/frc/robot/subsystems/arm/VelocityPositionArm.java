@@ -1,5 +1,6 @@
 package frc.robot.subsystems.arm;
 
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IRequest;
@@ -30,7 +31,7 @@ public class VelocityPositionArm extends Arm {
 
 	@Override
 	public void setTargetPosition(Angle2d targetPosition) {
-		setTargetPositionVelocity(targetPosition, Angle2d.ZERO);
+		setTargetPositionVelocity(targetPosition, MathConstants.ZERO_DEGREES);
 	}
 
 	@Override

@@ -179,7 +179,7 @@ public class Swerve extends GBSubsystem {
 
 	public Angle2d getAllianceRelativeHeading() {
 		Angle2d currentHeading = headingSupplier.get();
-		return Field.isFieldConventionAlliance() ? currentHeading : currentHeading.plus(MathConstants.HALF_CIRCLE);
+		return Field.isFieldConventionAlliance() ? currentHeading : currentHeading.plus(MathConstants.COUNTER_CLOCKWISE_180DEG);
 	}
 
 	public ChassisSpeeds getRobotRelativeVelocity() {
@@ -334,7 +334,7 @@ public class Swerve extends GBSubsystem {
 		// Remember to test the drive pid ff calib with the POVS commands
 
 		// Rotational pid tests
-		joystick.R1.whileTrue(getCommandsBuilder().turnToHeading(MathConstants.HALF_CIRCLE));
+		joystick.R1.whileTrue(getCommandsBuilder().turnToHeading(MathConstants.COUNTER_CLOCKWISE_180DEG));
 		joystick.L1.whileTrue(getCommandsBuilder().turnToHeading(new Angle2d()));
 
 		// Translation pid tests

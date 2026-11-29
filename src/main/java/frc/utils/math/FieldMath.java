@@ -34,9 +34,9 @@ public class FieldMath {
 	public static Angle2d transformAngle(Angle2d angle, AngleTransform angleTransform) {
 		return switch (angleTransform) {
 			case KEEP -> angle;
-			case MIRROR_X -> MathConstants.HALF_CIRCLE.minus(angle);
+			case MIRROR_X -> MathConstants.COUNTER_CLOCKWISE_180DEG.minus(angle);
 			case MIRROR_Y -> MathConstants.FULL_CIRCLE.minus(angle);
-			case INVERT -> MathConstants.HALF_CIRCLE.plus(angle);
+			case INVERT -> MathConstants.COUNTER_CLOCKWISE_180DEG.plus(angle);
 		};
 	}
 

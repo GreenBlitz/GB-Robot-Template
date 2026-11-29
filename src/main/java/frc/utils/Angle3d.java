@@ -6,18 +6,18 @@ public class Angle3d {
 
 	private Angle2d roll;
 	private Angle2d pitch;
-	private Angle2d yow;
+	private Angle2d yaw;
 
-	public Angle3d(Angle2d roll, Angle2d pitch, Angle2d yow) {
+	public Angle3d(Angle2d roll, Angle2d pitch, Angle2d yaw) {
 		this.roll = roll;
 		this.pitch = pitch;
-		this.yow = yow;
+		this.yaw = yaw;
 	}
 
 	public Angle3d(Angle2d[] angle2ds) {
 		this.roll = angle2ds[0];
 		this.pitch = angle2ds[1];
-		this.yow = angle2ds[2];
+		this.yaw = angle2ds[2];
 	}
 
 	public void setRoll(Angle2d newRoll) {
@@ -28,8 +28,8 @@ public class Angle3d {
 		this.pitch = newPitch;
 	}
 
-	public void setYow(Angle2d newYow) {
-		this.yow = newYow;
+	public void setYaw(Angle2d newYaw) {
+		this.yaw = newYaw;
 	}
 
 	public Angle2d getRoll() {
@@ -40,8 +40,8 @@ public class Angle3d {
 		return pitch;
 	}
 
-	public Angle2d getYow() {
-		return yow;
+	public Angle2d getYaw() {
+		return yaw;
 	}
 
 }

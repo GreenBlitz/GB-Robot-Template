@@ -2,6 +2,7 @@ package frc.robot.hardware.phoenix6.request;
 
 import com.ctre.phoenix6.controls.*;
 import edu.wpi.first.math.controller.BangBangController;
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 
 import java.util.function.Supplier;
@@ -98,7 +99,7 @@ public class Phoenix6RequestBuilder {
 		BangBangController bangBangController = new BangBangController();
 		DutyCycleOut dutyCycleOut = new DutyCycleOut(0).withEnableFOC(enableFOC);
 		return new Phoenix6Request<>(
-			Angle2d.ZERO,
+			MathConstants.ZERO_DEGREES,
 			dutyCycleOut,
 			(Angle2d targetVelocity) -> dutyCycleOut.withOutput(
 				bangBangController.calculate(currentVelocity.get().getRotations(), targetVelocity.getRotations()) == 0

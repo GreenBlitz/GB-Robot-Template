@@ -11,8 +11,8 @@ public interface IDynamicMotionMagicRequest extends IMotionMagicRequest {
 
 	Angle2d getMaxVelocityAPS();
 
-	IDynamicMotionMagicRequest withMaxAccelerationAPS(Angle2d maxAccelerationAPSSquared);
+	IDynamicMotionMagicRequest withMaxAccelerationAPSSquared(Angle2d maxAccelerationAPSSquared);
 
-	Angle2d getMaxAccelerationAPS();
+	Angle2d getMaxAccelerationAPSSquared();
 
 }

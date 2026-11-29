@@ -13,24 +13,6 @@ import java.util.Objects;
 
 public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, StructSerializable {
 
-	public static final Angle2d ZERO = new Angle2d();
-
-	public static final Angle2d CLOCKWISE_HALF_PI = new Angle2d(-Math.PI / 2);
-
-	public static final Angle2d CLOCKWISE_PI = new Angle2d(-Math.PI);
-
-	public static final Angle2d CLOCKWISE_90DEG = CLOCKWISE_HALF_PI;
-
-	public static final Angle2d CLOCKWISE_180DEG = CLOCKWISE_PI;
-
-	public static final Angle2d COUNTER_CLOCKWISE_HALF_PI = new Angle2d(Math.PI / 2);
-
-	public static final Angle2d COUNTER_CLOCKWISE_PI = new Angle2d(Math.PI);
-
-	public static final Angle2d COUNTER_CLOCKWISE_90DEG = COUNTER_CLOCKWISE_HALF_PI;
-
-	public static final Angle2d COUNTER_CLOCKWISE_180DEG = COUNTER_CLOCKWISE_PI;
-
 	private final double valueRads;
 
 	public Angle2d() {

@@ -49,14 +49,14 @@ public class Phoenix6DynamicMotionMagicRequest extends Phoenix6MotionMagicReques
 	}
 
 	@Override
-	public IDynamicMotionMagicRequest withMaxAccelerationAPS(Angle2d maxAccelerationAPS) {
-		maxAcceleration = maxAccelerationAPS;
+	public IDynamicMotionMagicRequest withMaxAccelerationAPSSquared(Angle2d maxAccelerationAPSSquared) {
+		maxAcceleration = maxAccelerationAPSSquared;
 		setMaxAcceleration.accept(maxAcceleration);
 		return this;
 	}
 
 	@Override
-	public Angle2d getMaxAccelerationAPS() {
+	public Angle2d getMaxAccelerationAPSSquared() {
 		return maxAcceleration;
 	}
 

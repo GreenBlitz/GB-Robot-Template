@@ -1,5 +1,6 @@
 package frc.robot.vision.cameras.limelight;
 
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 
 public record LimelightTarget2dValues(
@@ -25,7 +26,25 @@ public record LimelightTarget2dValues(
 	public static final int AMOUNT_OF_TARGET2D_VALUES = 17;
 
 	public LimelightTarget2dValues() {
-		this(false, 0, 0, 0, Angle2d.ZERO, Angle2d.ZERO, Angle2d.ZERO, Angle2d.ZERO, 0, 0, 0, 0, 0, 0, 0, 0, Angle2d.ZERO);
+		this(
+			false,
+			0,
+			0,
+			0,
+			MathConstants.ZERO_DEGREES,
+			MathConstants.ZERO_DEGREES,
+			MathConstants.ZERO_DEGREES,
+			MathConstants.ZERO_DEGREES,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			MathConstants.ZERO_DEGREES
+		);
 	}
 
 	public static LimelightTarget2dValues fromArray(double[] target2dArray) {

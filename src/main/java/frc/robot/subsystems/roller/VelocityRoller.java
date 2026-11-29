@@ -1,5 +1,6 @@
 package frc.robot.subsystems.roller;
 
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.interfaces.InputSignal;
@@ -45,7 +46,7 @@ public class VelocityRoller extends Roller {
 	@Override
 	public void stop() {
 		super.stop();
-		velocityRequest.withSetPoint(Angle2d.ZERO);
+		velocityRequest.withSetPoint(MathConstants.ZERO_DEGREES);
 	}
 
 	@Override

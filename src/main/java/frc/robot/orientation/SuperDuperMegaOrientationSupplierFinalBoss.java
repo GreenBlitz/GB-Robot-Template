@@ -14,6 +14,7 @@ public class SuperDuperMegaOrientationSupplierFinalBoss implements OrientationSu
 
 	public SuperDuperMegaOrientationSupplierFinalBoss(OrientationSupplier... orientationSuppliers) {
 		this.orientationSuppliers = orientationSuppliers;
+		update();
 	}
 
 	private OrientationSupplier getCurrentOrientationSupplier() {

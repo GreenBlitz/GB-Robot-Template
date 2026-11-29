@@ -16,7 +16,7 @@ public interface IPoseEstimator extends IVisionEstimator, IOdometryEstimator {
 
 	void setOrientationSupplier(OrientationSupplier orientationSupplier);
 
-	boolean isOffsetCalibrated();
+	boolean isOrientationSupplierOffsetCalibrated();
 
 	void log();
 

@@ -133,7 +133,7 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 
 	public void setHeading(Rotation2d heading) {
 		orientationSupplier.setYaw(heading);
-		orientationSupplier.updateOrientationSupplier();
+		orientationSupplier.update();
 		headingStabilizer.unlockTarget();
 		headingStabilizer.setTargetHeading(heading);
 	}
@@ -144,6 +144,7 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 		constants.rotationDegreesPIDController().reset();
 	}
 
+	@Override
 	public void update() {
 		modules.updateInputs();
 
@@ -412,8 +413,5 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 
 	@Override
 	public void setOrientation(Rotation3d orientation) {}
-
-	@Override
-	public void updateOrientationSupplier() {}
 
 }

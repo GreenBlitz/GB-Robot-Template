@@ -58,9 +58,9 @@ public class Robot {
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
 			WPILibPoseEstimatorConstants.WPILIB_POSEESTIMATOR_LOGPATH,
 			swerve.getKinematics(),
+			orientationSupplier,
 			swerve.getModules().getWheelPositions(0),
 			swerve.getModules().getCurrentStates(),
-			orientationSupplier,
 			imu.getLatestAccelerationG(),
 			imu.getWrappedYaw().getTimestamp()
 		);
@@ -82,7 +82,7 @@ public class Robot {
 				LimelightFilters.megaTag1Filter(
 					limelight,
 					timestamp -> poseEstimator.getEstimatedPoseAtTimestamp(timestamp).map(Pose2d::getRotation),
-					poseEstimator::isOffsetCalibrated,
+					poseEstimator::isOrientationSupplierOffsetCalibrated,
 					LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
 					LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE
 				)
@@ -103,8 +103,7 @@ public class Robot {
 	public void periodic() {
 		BusChain.refreshAll();
 
-		orientationSupplier.updateOrientationSupplier();
-		imu.updateOrientationSupplier();
+		orientationSupplier.update();
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
 
@@ -135,18 +134,18 @@ public class Robot {
 		return imu;
 	}
 
-	public void setOrientationSupplier(OrientationSupplier orientationSupplier) {
-		this.orientationSupplier = orientationSupplier;
-		swerve.setOrientationSupplier(orientationSupplier);
-		poseEstimator.setOrientationSupplier(orientationSupplier);
-	}
-
 	public List<Limelight> getLimelights() {
 		return limelights;
 	}
 
 	public PathPlannerAutoWrapper getAutonomousCommand() {
 		return new PathPlannerAutoWrapper();
+	}
+
+	public void setOrientationSupplier(OrientationSupplier orientationSupplier) {
+		this.orientationSupplier = orientationSupplier;
+		swerve.setOrientationSupplier(orientationSupplier);
+		poseEstimator.setOrientationSupplier(orientationSupplier);
 	}
 
 	private void configureBrakeStateChooser() {

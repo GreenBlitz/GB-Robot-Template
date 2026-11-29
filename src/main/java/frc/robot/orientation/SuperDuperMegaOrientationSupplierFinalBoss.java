@@ -60,7 +60,7 @@ public class SuperDuperMegaOrientationSupplierFinalBoss implements OrientationSu
 	}
 
 	@Override
-	public void updateOrientationSupplier() {
+	public void update() {
 		updateOrientationSource();
 		this.currentOrientationSupplier = orientationSuppliers[currentOrientationSource.getIndex()];
 	}

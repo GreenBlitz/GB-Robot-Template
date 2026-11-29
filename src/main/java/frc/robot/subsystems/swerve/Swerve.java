@@ -38,7 +38,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public class Swerve extends GBSubsystem implements OrientationSupplier {
+public class Swerve extends GBSubsystem {
 
 	private final SwerveConstants constants;
 	private final double driveRadiusMeters;
@@ -144,7 +144,6 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 		constants.rotationDegreesPIDController().reset();
 	}
 
-	@Override
 	public void update() {
 		modules.updateInputs();
 
@@ -388,31 +387,5 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 			return powers;
 		}), Set.of(this)));
 	}
-
-	@Override
-	public InputSignal<Rotation2d> getYawSignal() {
-		return null;
-	}
-
-	@Override
-	public Rotation3d getLatestOrientation() {
-		return null;
-	}
-
-	@Override
-	public Rotation3d[] getAllOrientations() {
-		return new Rotation3d[0];
-	}
-
-	@Override
-	public Filter isDataReliable() {
-		return null;
-	}
-
-	@Override
-	public void setYaw(Rotation2d yaw) {}
-
-	@Override
-	public void setOrientation(Rotation3d orientation) {}
 
 }

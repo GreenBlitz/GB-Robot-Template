@@ -223,12 +223,12 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	}
 
 	private void updateIsOffsetCalibrated() {
-		double poseToYawDifferenceStdDev = StatisticsMath
+		double poseToOrientationSupplierYawDifferenceStdDev = StatisticsMath
 			.calculateStandardDeviations(poseToOrientationSupplierYawDifferenceBuffer, Rotation2d::getRadians);
-		isOrientationSupplierOffsetCalibrated = poseToYawDifferenceStdDev
+		isOrientationSupplierOffsetCalibrated = poseToOrientationSupplierYawDifferenceStdDev
 			< WPILibPoseEstimatorConstants.MAX_POSE_TO_ORIENTATION_SUPPLIER_YAW_DIFFERENCE_STD_DEV
 			&& poseToOrientationSupplierYawDifferenceBuffer.isFull();
-		Logger.recordOutput(logPath + "/poseToOffsetStdDev", poseToYawDifferenceStdDev);
+		Logger.recordOutput(logPath + "/poseToOrientationSupplierYawDifferenceStdDev", poseToOrientationSupplierYawDifferenceStdDev);
 	}
 
 	public void resetIsOffsetCalibrated() {

@@ -14,7 +14,7 @@ public class SuperDuperMegaOrientationSupplierFinalBoss implements OrientationSu
 
 	public SuperDuperMegaOrientationSupplierFinalBoss(OrientationSupplier... orientationSuppliers) {
 		this.orientationSuppliers = orientationSuppliers;
-		updateOrientationSupplier();
+		update();
 	}
 
 	private OrientationSupplier getCurrentOrientationSupplier() {
@@ -62,22 +62,15 @@ public class SuperDuperMegaOrientationSupplierFinalBoss implements OrientationSu
 	}
 
 	@Override
-	public void updateOrientationSupplier() {
+	public void update() {
 		updateOrientationSource();
 
-		if (currentOrientationSource == OrientationSource.NONE) {
-			if (currentOrientationSupplier == null && orientationSuppliers.length > 0) {
-				currentOrientationSupplier = orientationSuppliers[orientationSuppliers.length - 1];
-			}
-			Logger.recordOutput("Orientation/CurrentSource", currentOrientationSource);
-			return;
-		}
-
 		OrientationSupplier nextSupplier = orientationSuppliers[currentOrientationSource.getIndex()];
-		if (currentOrientationSupplier != null && currentOrientationSupplier != nextSupplier) {
+		if (currentOrientationSupplier != nextSupplier) {
 			nextSupplier.setYaw(currentOrientationSupplier.getLatestOrientation().toRotation2d());
 		}
-		currentOrientationSupplier = nextSupplier;
+		this.currentOrientationSupplier = nextSupplier;
+
 		Logger.recordOutput("Orientation/CurrentSource", currentOrientationSource);
 	}
 

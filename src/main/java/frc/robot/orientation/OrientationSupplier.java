@@ -19,6 +19,6 @@ public interface OrientationSupplier {
 
 	void setOrientation(Rotation3d orientation);
 
-	void updateOrientationSupplier();
+	void update();
 
 }

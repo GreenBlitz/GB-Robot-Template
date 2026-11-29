@@ -23,21 +23,14 @@ public class IMUWrapper implements OrientationSupplier {
 		this.imuSignals = imuSignals;
 	}
 
-	public boolean isEmpty() {
-		return imu instanceof EmptyIMU;
-	}
-
-	public boolean isConnected() {
-		return imu.isConnected();
-	}
-
 	@Override
 	public InputSignal<Rotation2d> getYawSignal() {
 		return imuSignals.yawSignal();
 	}
 
-	public Rotation2d[] getLatestAngularVelocities() {
-		return imuSignals.getLatestAngularVelocity();
+	@Override
+	public Rotation3d getLatestOrientation() {
+		return imuSignals.getLatestOrientation();
 	}
 
 	@Override
@@ -51,30 +44,6 @@ public class IMUWrapper implements OrientationSupplier {
 	}
 
 	@Override
-	public Rotation3d getLatestOrientation() {
-		return imuSignals.getLatestOrientation();
-	}
-
-	public Translation3d[] getAllAccelerationsG() {
-		return imuSignals.getAllAccelerationsG();
-	}
-
-	public Translation3d getLatestAccelerationG() {
-		return imuSignals.getLatestAccelerationG();
-	}
-
-	public Translation3d getLatestAccelerationMetersPerSecondSquared() {
-		return getLatestAccelerationG().times(RobotConstants.G);
-	}
-
-	public TimedValue<Rotation2d> getWrappedYaw() {
-		TimedValue<Rotation2d> latestYaw = getYawSignal().getLatestTimedValue();
-		Rotation2d latestAbsoluteYaw = Rotation2d.fromRadians(MathUtil.angleModulus(latestYaw.getValue().getRadians()));
-		return new TimedValue<>(latestAbsoluteYaw, latestYaw.getTimestamp());
-	}
-
-
-	@Override
 	public void setYaw(Rotation2d yaw) {
 		imu.setYaw(yaw);
 	}
@@ -85,7 +54,7 @@ public class IMUWrapper implements OrientationSupplier {
 	}
 
 	@Override
-	public void updateOrientationSupplier() {
+	public void update() {
 		imu.updateInputs(
 			imuSignals.pitchSignal(),
 			imuSignals.rollSignal(),
@@ -99,6 +68,36 @@ public class IMUWrapper implements OrientationSupplier {
 		);
 		Logger.recordOutput(imu.getLogPath() + "Acceleration", getLatestAccelerationMetersPerSecondSquared());
 		Logger.recordOutput(imu.getLogPath() + "isConnected", isConnected());
+	}
+
+	public Translation3d getLatestAccelerationG() {
+		return imuSignals.getLatestAccelerationG();
+	}
+
+	public Translation3d getLatestAccelerationMetersPerSecondSquared() {
+		return getLatestAccelerationG().times(RobotConstants.G);
+	}
+
+	public Translation3d[] getAllAccelerationsG() {
+		return imuSignals.getAllAccelerationsG();
+	}
+
+	public TimedValue<Rotation2d> getWrappedYaw() {
+		TimedValue<Rotation2d> latestYaw = getYawSignal().getLatestTimedValue();
+		Rotation2d latestAbsoluteYaw = Rotation2d.fromRadians(MathUtil.angleModulus(latestYaw.getValue().getRadians()));
+		return new TimedValue<>(latestAbsoluteYaw, latestYaw.getTimestamp());
+	}
+
+	public Rotation2d[] getLatestAngularVelocities() {
+		return imuSignals.getLatestAngularVelocity();
+	}
+
+	public boolean isEmpty() {
+		return imu instanceof EmptyIMU;
+	}
+
+	public boolean isConnected() {
+		return imu.isConnected();
 	}
 
 }

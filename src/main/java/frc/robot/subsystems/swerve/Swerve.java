@@ -160,10 +160,7 @@ public class Swerve extends GBSubsystem {
 
 	public int getNumberOfOdometrySamples() {
 		int samples = Math.min(orientationSupplier.getAllOrientations().length, modules.getNumberOfOdometrySamples());
-		if (imu.isConnected()) {
-			samples = Math.min(samples, imu.getAllAccelerationsG().length);
-		}
-		return samples;
+		return imu.isConnected() ? Math.min(samples, imu.getAllAccelerationsG().length) : samples;
 	}
 
 	public OdometryData[] getAllOdometryData() {

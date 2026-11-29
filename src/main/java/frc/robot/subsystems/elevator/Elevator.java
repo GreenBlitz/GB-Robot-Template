@@ -18,7 +18,6 @@ public class Elevator extends GBSubsystem {
 	private final InputSignal<Rotation2d> positionSignal;
 	private final InputSignal<Rotation2d> velocitySignal;
 	private final VelocityPositionRequest velocityPositionRequest;
-	private final IRequest<Double> voltageRequest;
 	private final ElevatorPhysicalProperties physicalProperties;
 	private final ElevatorCommandsBuilder commandsBuilder;
 	private double targetPosition;
@@ -31,7 +30,6 @@ public class Elevator extends GBSubsystem {
 		InputSignal<Rotation2d> positionSignal,
 		InputSignal<Rotation2d> velocitySignal,
 		VelocityPositionRequest velocityPositionRequest,
-		IRequest<Double> voltageRequest,
 		ElevatorPhysicalProperties physicalProperties
 	) {
 		super(logPath);
@@ -41,7 +39,6 @@ public class Elevator extends GBSubsystem {
 		this.positionSignal = positionSignal;
 		this.velocitySignal = velocitySignal;
 		this.velocityPositionRequest = velocityPositionRequest;
-		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new ElevatorCommandsBuilder(this);
 		this.targetPosition = 0;
 		this.physicalProperties = physicalProperties;
@@ -143,8 +140,5 @@ public class Elevator extends GBSubsystem {
 		motor.applyRequest(velocityPositionRequest.setVelocity(rps).withSetPoint(position));
 	}
 
-	public void setVoltage(double voltage) {
-		motor.applyRequest(voltageRequest.withSetPoint(voltage));
-	}
 
 }

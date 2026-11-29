@@ -30,16 +30,6 @@ public class ElevatorCommandsBuilder {
 		}), "Go to position from supplier");
 	}
 
-	public Command setVoltage(double voltage) {
-		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setVoltage(voltage)), "Set voltage: " + voltage);
-	}
-
-	public Command setVoltage(Supplier<Double> voltage) {
-		return elevator.asSubsystemCommand(new RunCommand(() -> {
-			elevator.setVoltage(voltage.get());
-		}), "Set voltage from supplier");
-	}
-
 	public Command stop() {
 		return elevator.asSubsystemCommand(new InstantCommand(elevator::stop), "stop");
 	}

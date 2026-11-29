@@ -41,6 +41,14 @@ public class IMUWrapper {
 		return imuSignals.getAllOrientations();
 	}
 
+	public Rotation3d getOrientation(int index, double timestampSeconds) {
+		return imuSignals.getOrientation(index, timestampSeconds);
+	}
+
+	public Translation3d getAccelerationG(int index, double timestampSeconds) {
+		return imuSignals.getAccelerationG(index, timestampSeconds);
+	}
+
 	public Rotation3d getLatestOrientation() {
 		return imuSignals.getLatestOrientation();
 	}

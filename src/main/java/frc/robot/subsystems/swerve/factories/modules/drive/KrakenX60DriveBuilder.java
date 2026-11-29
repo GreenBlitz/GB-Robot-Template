@@ -1,6 +1,11 @@
 
 package frc.robot.subsystems.swerve.factories.modules.drive;
 
+import edu.wpi.first.math.geometry.Rotation2d;
+import frc.robot.hardware.interfaces.InputSignal;
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedLatencySignal;
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedAngleSignal;
+import frc.robot.hardware.phoenix6.signal.threaded.Phoenix6ThreadSignalBuilder;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
@@ -117,10 +122,6 @@ public class KrakenX60DriveBuilder {
 	}
 
 	static DriveSignals buildSignals(TalonFXMotor drive) {
-		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
-			.buildDoubleSignal(drive.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
-		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder
-			.buildDoubleSignal(drive.getDevice().getTorqueCurrent(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
 		Phoenix6AngleSignal velocitySignal = Phoenix6SignalBuilder.buildAngleSignal(
 			drive.getDevice().getVelocity(),
 			RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
@@ -135,6 +136,35 @@ public class KrakenX60DriveBuilder {
 			drive.getBusChain()
 		);
 
+		return buildSignals(drive, positionSignal, velocitySignal);
+	}
+
+	static DriveSignals buildThreadedSignals(TalonFXMotor drive) {
+		ThreadedAngleSignal velocitySignal = Phoenix6ThreadSignalBuilder.build(
+			drive.getDevice().getVelocity(),
+			Phoenix6ThreadSignalBuilder.ODOMETRY_FREQUENCY_HERTZ,
+			AngleUnit.ROTATIONS,
+			drive.getBusChain()
+		);
+		ThreadedLatencySignal positionSignal = Phoenix6ThreadSignalBuilder.build(
+			drive.getDevice().getPosition(),
+			velocitySignal,
+			Phoenix6ThreadSignalBuilder.ODOMETRY_FREQUENCY_HERTZ,
+			AngleUnit.ROTATIONS,
+			drive.getBusChain()
+		);
+		return buildSignals(drive, positionSignal, velocitySignal);
+	}
+
+	private static DriveSignals buildSignals(
+		TalonFXMotor drive,
+		InputSignal<Rotation2d> positionSignal,
+		InputSignal<Rotation2d> velocitySignal
+	) {
+		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(drive.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
+		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(drive.getDevice().getTorqueCurrent(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
 		return new DriveSignals(positionSignal, velocitySignal, currentSignal, voltageSignal);
 	}
 

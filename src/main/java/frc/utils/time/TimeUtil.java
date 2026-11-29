@@ -1,5 +1,7 @@
 package frc.utils.time;
 
+import frc.utils.Conversions;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
@@ -38,6 +40,14 @@ public class TimeUtil {
 
 	public static double getCurrentTimeSeconds() {
 		return Timer.getTimestamp();
+	}
+
+	public static double getRealTimeSeconds() {
+		return Conversions.microSecondsToSeconds(RobotController.getFPGATime());
+	}
+
+	public static double getCurrentCycleStartingTimeSeconds() {
+		return currentCycleStartingTimeSeconds;
 	}
 
 	public static double getLatestCycleTimeSeconds() {

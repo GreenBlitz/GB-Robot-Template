@@ -1,5 +1,6 @@
 package frc.robot.imu;
 
+import frc.robot.hardware.interfaces.BufferedInputSignal;
 import edu.wpi.first.math.geometry.*;
 import frc.robot.hardware.interfaces.InputSignal;
 
@@ -32,6 +33,22 @@ public record IMUSignals(
 			allOrientations[i] = new Rotation3d(allRollValues[i].getRadians(), allPitchValues[i].getRadians(), allYawValues[i].getRadians());
 		}
 		return allOrientations;
+	}
+
+	public Rotation3d getOrientation(int index, double timestampSeconds) {
+		return new Rotation3d(
+			BufferedInputSignal.frameValue(rollSignal, index, timestampSeconds).getRadians(),
+			BufferedInputSignal.frameValue(pitchSignal, index, timestampSeconds).getRadians(),
+			BufferedInputSignal.frameValue(yawSignal, index, timestampSeconds).getRadians()
+		);
+	}
+
+	public Translation3d getAccelerationG(int index, double timestampSeconds) {
+		return new Translation3d(
+			BufferedInputSignal.frameValue(xAccelerationGSignal, index, timestampSeconds),
+			BufferedInputSignal.frameValue(yAccelerationGSignal, index, timestampSeconds),
+			BufferedInputSignal.frameValue(zAccelerationGSignal, index, timestampSeconds)
+		);
 	}
 
 	public Rotation3d getLatestOrientation() {

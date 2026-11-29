@@ -102,6 +102,7 @@ public class Robot {
 	public void periodic() {
 		BusChain.refreshAll();
 
+		imu.update();
 		orientationSupplier.update();
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());

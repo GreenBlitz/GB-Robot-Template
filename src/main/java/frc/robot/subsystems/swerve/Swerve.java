@@ -175,7 +175,7 @@ public class Swerve extends GBSubsystem {
 				modules.getWheelPositions(i),
 				modules.getCurrentStates(),
 				orientationSupplier.getAllOrientations()[i],
-				imu.isEmpty() || !imu.isConnected() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
+				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
 			);
 		}
 

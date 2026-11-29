@@ -1,5 +1,6 @@
 package frc.robot.subsystems.swerve;
 
+import frc.robot.hardware.interfaces.BufferedInputSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.pathplanner.lib.config.RobotConfig;
 import edu.wpi.first.math.MathUtil;
@@ -148,19 +149,20 @@ public class Swerve extends GBSubsystem {
 	}
 
 	public int getNumberOfOdometrySamples() {
-		return Math.min(imu.getYawSignal().asArray().length, modules.getNumberOfOdometrySamples());
+		return Math.min(BufferedInputSignal.frameCount(imu.getYawSignal()), modules.getNumberOfOdometrySamples());
 	}
 
 	public OdometryData[] getAllOdometryData() {
 		OdometryData[] odometryData = new OdometryData[getNumberOfOdometrySamples()];
 
 		for (int i = 0; i < odometryData.length; i++) {
+			double frameTimeSeconds = imu.getYawSignal().getTimestamps()[i];
 			odometryData[i] = new OdometryData(
-				imu.getYawSignal().getTimestamps()[i],
+				frameTimeSeconds,
 				modules.getWheelPositions(i),
-				modules.getCurrentStates(),
-				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllOrientations()[i]),
-				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
+				modules.getOdometryStates(i),
+				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getOrientation(i, frameTimeSeconds)),
+				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAccelerationG(i, frameTimeSeconds))
 			);
 		}
 

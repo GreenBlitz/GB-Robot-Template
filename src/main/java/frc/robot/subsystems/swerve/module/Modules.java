@@ -118,6 +118,14 @@ public class Modules {
 		return Arrays.stream(modules).map(Module::getTargetState).toArray(SwerveModuleState[]::new);
 	}
 
+	public SwerveModuleState[] getOdometryStates(int index) {
+		SwerveModuleState[] states = new SwerveModuleState[modules.length];
+		for (int i = 0; i < modules.length; i++) {
+			states[i] = modules[i].getOdometryState(index);
+		}
+		return states;
+	}
+
 	public SwerveModuleState[] getCurrentStates() {
 		return Arrays.stream(modules).map(Module::getCurrentState).toArray(SwerveModuleState[]::new);
 	}

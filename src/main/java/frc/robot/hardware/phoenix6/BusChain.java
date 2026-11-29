@@ -10,27 +10,25 @@ import com.ctre.phoenix6.CANBus.CANBusStatus;
 
 public enum BusChain {
 
-	ROBORIO("rio");
+	ROBORIO("rio"),
+	CHASSIS("chassis");
 
 	private static final double PERMITTED_CAN_UTILIZATION_DECIMAL_VALUE = 0.6;
 	private static final int PERMITTED_RECEIVE_ERRORS = 0;
 	private static final int PERMITTED_TRANSMIT_ERRORS = 0;
 	private static final String LOG_PATH_PREFIX = "Bus";
 
-	private final CANBus canBus;
+	private final String chainName;
+	private CANBus canBus;
 	private final String logPath;
 	private CANBusStatus currentBusStatus;
 	private CANBusStatus lastBusStatus;
 	private BaseStatusSignal[] signals;
 
 	BusChain(String chainName) {
-		this.canBus = new CANBus(chainName);
-		this.logPath = LOG_PATH_PREFIX + "/" + getCANBus().getName();
-		this.currentBusStatus = canBus.getStatus();
-		this.lastBusStatus = new CANBusStatus();
+		this.chainName = chainName;
+		this.logPath = LOG_PATH_PREFIX + "/" + chainName;
 		this.signals = new BaseStatusSignal[0];
-
-		createAlerts();
 	}
 
 	private void createAlerts() {
@@ -82,17 +80,25 @@ public enum BusChain {
 		//@formatter:on
 	}
 
-	public CANBus getCANBus() {
+	public synchronized CANBus getCANBus() {
+		if (canBus == null) {
+			canBus = new CANBus(chainName);
+			currentBusStatus = canBus.getStatus();
+			lastBusStatus = copyStatus(currentBusStatus);
+			createAlerts();
+		}
 		return canBus;
 	}
 
 	public void updateStatus() {
+		getCANBus();
 		lastBusStatus = copyStatus(currentBusStatus);
 		currentBusStatus = canBus.getStatus();
 		logStatus();
 	}
 
 	public void logStatus() {
+		getCANBus();
 		Logger.recordOutput(logPath + "/Status", currentBusStatus.Status.getName());
 		Logger.recordOutput(logPath + "/Utilization", currentBusStatus.BusUtilization);
 		Logger.recordOutput(logPath + "/TimesDisconnected", currentBusStatus.BusOffCount);
@@ -103,7 +109,9 @@ public enum BusChain {
 
 	public static void logChainsStatuses() {
 		for (BusChain chain : BusChain.values()) {
-			chain.updateStatus();
+			if (chain == ROBORIO || chain.canBus != null) {
+				chain.updateStatus();
+			}
 		}
 	}
 

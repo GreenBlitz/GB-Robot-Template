@@ -14,6 +14,7 @@ public class Modules {
 
 	private final Module[] modules;
 	private final String logPath;
+	private DriveAcceleration previousDriveAcceleration = DriveAcceleration.DEFAULT;
 	private final double[] lastCycleLimitedTargetVelocities;
 
 	public Modules(String logPath, Module... modules) {
@@ -89,12 +90,21 @@ public class Modules {
 	}
 
 	public void setTargetStates(SwerveModuleState[] moduleStates, boolean isClosedLoop, DriveAcceleration driveAcceleration) {
+		if (driveAcceleration != previousDriveAcceleration) {
+			driveAcceleration.resetLimiters(
+				modules[0].getDriveVelocityMetersPerSecond(),
+				modules[1].getDriveVelocityMetersPerSecond(),
+				modules[2].getDriveVelocityMetersPerSecond(),
+				modules[3].getDriveVelocityMetersPerSecond()
+			);
+			previousDriveAcceleration = driveAcceleration;
+		}
 		double[] targetLimitedAccelerationsMetersPerSecondSquared = new double[modules.length];
 		for (int i = 0; i < modules.length; i++) {
 			double limitedVelocityMetersPerSecond = driveAcceleration.getSlewRateLimiters()[i].calculate(moduleStates[i].speedMetersPerSecond);
 			moduleStates[i].speedMetersPerSecond = limitedVelocityMetersPerSecond;
 			targetLimitedAccelerationsMetersPerSecondSquared[i] = (limitedVelocityMetersPerSecond - lastCycleLimitedTargetVelocities[i])
-				/ TimeUtil.DEFAULT_CYCLE_TIME_SECONDS;
+				/ TimeUtil.getLatestCycleTimeSeconds();
 			lastCycleLimitedTargetVelocities[i] = limitedVelocityMetersPerSecond;
 			modules[i].setTargetState(moduleStates[i], isClosedLoop);
 		}

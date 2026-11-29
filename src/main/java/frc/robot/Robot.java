@@ -40,9 +40,9 @@ public class Robot {
 
 	private final Swerve swerve;
 	private final IMUWrapper imu;
-	private OrientationSupplier orientationSupplier;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
+	private OrientationSupplier orientationSupplier;
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();

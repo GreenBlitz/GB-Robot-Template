@@ -12,7 +12,6 @@ import frc.RobotManager;
 import frc.robot.imu.IMUWrapper;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.orientation.OrientationSupplier;
-import frc.robot.orientation.SuperDuperMegaOrientationSupplierFinalBoss;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
@@ -89,7 +88,7 @@ public class Robot {
 			)
 		);
 
-		this.orientationSupplier = new SuperDuperMegaOrientationSupplierFinalBoss(imu, swerve);
+		this.orientationSupplier = imu;
 
 		swerve.setHeadingSupplier(() -> poseEstimator.getEstimatedPose().getRotation());
 

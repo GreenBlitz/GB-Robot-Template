@@ -162,10 +162,11 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 	}
 
 	public int getNumberOfOdometrySamples() {
-		return Math.min(
-			orientationSupplier.getYawSignal().asArray().length,
-			Math.min(modules.getNumberOfOdometrySamples(), imu.getAllAccelerationsG().length)
-		);
+		int samples = Math.min(orientationSupplier.getAllOrientations().length, modules.getNumberOfOdometrySamples());
+		if (!imu.isEmpty() && imu.isConnected()) {
+			samples = Math.min(samples, imu.getAllAccelerationsG().length);
+		}
+		return samples;
 	}
 
 	public OdometryData[] getAllOdometryData() {
@@ -177,7 +178,7 @@ public class Swerve extends GBSubsystem implements OrientationSupplier {
 				modules.getWheelPositions(i),
 				modules.getCurrentStates(),
 				orientationSupplier.getAllOrientations()[i],
-				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
+				imu.isEmpty() || !imu.isConnected() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
 			);
 		}
 

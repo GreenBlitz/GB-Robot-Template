@@ -110,7 +110,7 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	private TalonFXArmBuilder withBrake() {
+	public TalonFXArmBuilder withBrake() {
 		config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 		return this;
 	}

@@ -216,6 +216,9 @@ public class TalonFXArmBuilder {
 		TalonFXFollowerConfig followerConfig,
 		double gearing
 	) {
+		if (simulationConstants == null) {
+			return null;
+		}
 		return new SingleJointedArmSimulation(
 			new SingleJointedArmSim(
 				LinearSystemId.createDCMotorSystem(

@@ -6,6 +6,6 @@ import frc.robot.hardware.interfaces.InputSignal;
 public record RollerSignals(
 	InputSignal<Double> voltage,
 	InputSignal<Double> statorCurrent,
-	InputSignal<Rotation2d> position,
-	InputSignal<Rotation2d> velocity
+	InputSignal<Rotation2d> velocity,
+	InputSignal<Rotation2d> position
 ) {}

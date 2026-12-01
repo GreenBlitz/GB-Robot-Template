@@ -60,7 +60,7 @@ public class SparkMaxRollerBuilder {
 
 		SparkMaxRequest<Double> voltageRequest = SparkMaxRequestBuilder.build(0.0, SparkBase.ControlType.kVoltage, ClosedLoopSlot.kSlot0);
 
-		return new Roller(logPath, motor, voltageSignal, currentSignal, positionSignal, velocitySignal, voltageRequest);
+		return new Roller(logPath, motor, new RollerSignals(voltageSignal, currentSignal, velocitySignal, positionSignal), voltageRequest);
 	}
 
 	public static Roller build(

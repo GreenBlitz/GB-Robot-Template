@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
+import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
@@ -149,17 +150,21 @@ public class TalonFXRollerBuilder {
 	}
 
 	private RollerSignals buildSignals(TalonFXMotor motor) {
+		Phoenix6AngleSignal velocitySignal = Phoenix6SignalBuilder
+			.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
+
+
 		return new RollerSignals(
 			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain()),
 			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
-			Phoenix6SignalBuilder.buildLatencySignal(
+			velocitySignal,
+			Phoenix6SignalBuilder.buildLatencySignalWithoutRegisteringSlope(
 				motor.getDevice().getPosition(),
-				motor.getDevice().getVelocity(),
+				velocitySignal.getSignal(),
 				signalsFrequency,
 				AngleUnit.ROTATIONS,
 				motor.getBusChain()
-			),
-			Phoenix6SignalBuilder.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain())
+			)
 		);
 	}
 

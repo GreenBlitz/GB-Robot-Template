@@ -88,7 +88,7 @@ public class Roller extends GBSubsystem {
 
 	public void update() {
 		motor.updateSimulation();
-		motor.updateInputs(signals.voltage(), signals.statorCurrent(), signals.position(), signals.velocity());
+		motor.updateInputs(signals.voltage(), signals.statorCurrent(), signals.velocity(), signals.position());
 		Logger.recordOutput(getLogPath() + "/PositionTarget", targetPosition);
 	}
 

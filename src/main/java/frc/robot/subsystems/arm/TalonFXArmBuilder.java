@@ -29,7 +29,7 @@ import frc.utils.AngleUnit;
 public class TalonFXArmBuilder {
 
 	private final TalonFXConfiguration config;
-	private TalonFXFollowerConfig talonFXFollowerConfig = null;
+	private TalonFXFollowerConfig talonFXFollowerConfig = new TalonFXFollowerConfig();
 	private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private double arbitraryFeedForward = 0.0;

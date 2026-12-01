@@ -14,8 +14,6 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
 import frc.robot.hardware.interfaces.IDynamicMotionMagicRequest;
-import frc.robot.hardware.interfaces.IFeedForwardRequest;
-import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.interfaces.VelocityPositionRequest;
 import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
@@ -142,6 +140,7 @@ public class TalonFXArmBuilder {
 			motor,
 			signals,
 			buildVoltageRequest(),
+			buildCurrentRequest(),
 			positionRequest,
 			maxAccelerationRPSSquare,
 			maxVelocityRPS,
@@ -157,19 +156,7 @@ public class TalonFXArmBuilder {
 		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder
 			.buildMotionMagicRequest(new MotionMagicVoltage(signals.position().getLatestValue().getRotations()), arbitraryFeedForward, true);
 
-		return new Arm(logPath, motor, signals, buildVoltageRequest(), positionRequest, config.Slot0.kG);
-	}
-
-	public CurrentControlArm buildCurrentControlArm(String logPath, Phoenix6DeviceID deviceID) {
-		TalonFXMotor motor = buildMotor(logPath, deviceID);
-
-		ArmSignals signals = buildSignals(motor);
-
-		IFeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(new PositionVoltage(0), 0, true);
-
-		IRequest<Double> currentRequest = Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
-
-		return new CurrentControlArm(logPath, motor, signals, buildVoltageRequest(), positionRequest, currentRequest, config.Slot0.kG);
+		return new Arm(logPath, motor, signals, buildVoltageRequest(), buildCurrentRequest(), positionRequest, config.Slot0.kG);
 	}
 
 	public Arm buildArm(String logPath, Phoenix6DeviceID deviceID) {
@@ -180,7 +167,7 @@ public class TalonFXArmBuilder {
 		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder
 			.buildVelocityPositionRequest(new PositionVoltage(signals.position().getLatestValue().getRotations()), arbitraryFeedForward, true);
 
-		return new Arm(logPath, motor, signals, buildVoltageRequest(), positionRequest, config.Slot0.kG);
+		return new Arm(logPath, motor, signals, buildVoltageRequest(), buildCurrentRequest(), positionRequest, config.Slot0.kG);
 	}
 
 	public VelocityPositionArm buildVelocityPositionArm(String logPath, Phoenix6DeviceID deviceID) {
@@ -191,7 +178,15 @@ public class TalonFXArmBuilder {
 		VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder
 			.buildVelocityPositionRequest(new PositionVoltage(signals.position().getLatestValue().getRotations()), arbitraryFeedForward, true);
 
-		return new VelocityPositionArm(logPath, motor, signals, buildVoltageRequest(), velocityPositionRequest, config.Slot0.kG);
+		return new VelocityPositionArm(
+			logPath,
+			motor,
+			signals,
+			buildVoltageRequest(),
+			buildCurrentRequest(),
+			velocityPositionRequest,
+			config.Slot0.kG
+		);
 	}
 
 
@@ -240,6 +235,10 @@ public class TalonFXArmBuilder {
 
 	private Phoenix6Request<Double> buildVoltageRequest() {
 		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
+	}
+
+	private Phoenix6Request<Double> buildCurrentRequest() {
+		return Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
 	}
 
 	private ArmSignals buildSignals(TalonFXMotor motor) {

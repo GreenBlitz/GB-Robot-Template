@@ -18,8 +18,8 @@ public class Arm extends GBSubsystem {
 	protected final ControllableMotor motor;
 	private final ArmSignals signals;
 	private final IRequest<Double> voltageRequest;
-	private final IFeedForwardRequest positionRequest;
 	private final IRequest<Double> currentRequest;
+	private final IFeedForwardRequest positionRequest;
 	private final SysIdCalibrator sysIdCalibrator;
 	private final double kG;
 	private final ArmCommandsBuilder commandsBuilder;
@@ -29,16 +29,16 @@ public class Arm extends GBSubsystem {
 		ControllableMotor motor,
 		ArmSignals signals,
 		IRequest<Double> voltageRequest,
-		IFeedForwardRequest positionRequest,
 		IRequest<Double> currentRequest,
+		IFeedForwardRequest positionRequest,
 		double kG
 	) {
 		super(logPath);
 		this.motor = motor;
 		this.signals = signals;
 		this.voltageRequest = voltageRequest;
-		this.positionRequest = positionRequest;
 		this.currentRequest = currentRequest;
+		this.positionRequest = positionRequest;
 		this.kG = kG;
 		this.sysIdCalibrator = new SysIdCalibrator(motor.getSysidConfigInfo(), this, (voltage) -> setVoltage(voltage + getKgVoltage()));
 		commandsBuilder = new ArmCommandsBuilder(this);

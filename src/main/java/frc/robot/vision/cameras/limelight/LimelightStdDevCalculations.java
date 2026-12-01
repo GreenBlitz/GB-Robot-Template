@@ -1,6 +1,7 @@
 package frc.robot.vision.cameras.limelight;
 
 import frc.utils.math.StandardDeviations2D;
+import org.photonvision.PhotonCamera;
 
 import java.util.function.Supplier;
 
@@ -22,6 +23,23 @@ public class LimelightStdDevCalculations {
 			stdDevFactors,
 			visibleTagsExponents,
 			stdDevAdditions
+		);
+	}
+
+	public static Supplier<StandardDeviations2D> getMT1StdDevsCalculation(
+			PhotonCamera photonCamera,
+			StandardDeviations2D tagDistanceFactors,
+			StandardDeviations2D stdDevFactors,
+			StandardDeviations2D visibleTagsExponents,
+			StandardDeviations2D stdDevAdditions
+	){
+		return () -> byExponentialTagDistanceDividedByPoweredVisibleTags(
+				photonCamera.getAllUnreadResults().tagCount(),
+				photonCamera.getMT1PrimaryTagPoseInCameraSpace().getTranslation().getNorm(),
+				tagDistanceFactors,
+				stdDevFactors,
+				visibleTagsExponents,
+				stdDevAdditions
 		);
 	}
 

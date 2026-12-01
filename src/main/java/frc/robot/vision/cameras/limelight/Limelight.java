@@ -4,7 +4,7 @@ import edu.wpi.first.math.geometry.*;
 import frc.robot.vision.DetectedObjectObservation;
 import frc.robot.vision.RobotPoseObservation;
 import frc.robot.vision.cameras.limelight.inputs.LimelightInputsSet;
-import frc.robot.vision.interfaces.IndependentCamera;
+import frc.robot.vision.interfaces.VisionCamera;
 import frc.utils.Conversions;
 import frc.utils.limelight.LimelightHelpers;
 import frc.utils.Filter;
@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class Limelight implements IndependentCamera {
+public class Limelight implements VisionCamera {
 
 	private final String name;
 	private final String logPath;
@@ -135,39 +135,35 @@ public class Limelight implements IndependentCamera {
 
 	@Override
 	public void updateMT1() {
-		if (pipeline.isUsingMT()) {
-			inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
-			inputs.mt1Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
-			Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
+		inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
+		inputs.mt1Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
+		Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
 
-			mt1PoseObservation = new RobotPoseObservation(
-				getMT1RawData().timestampSeconds(),
-				getMT1RawData().pose(),
-				calculateMT1StdDevs.get(),
-				name
-			);
-			if (doesObservationExist(mt1PoseObservation)) {
-				Logger.recordOutput(logPath + "/megaTag1PoseObservation", mt1PoseObservation);
-			}
+		mt1PoseObservation = new RobotPoseObservation(
+			getMT1RawData().timestampSeconds(),
+			getMT1RawData().pose(),
+			calculateMT1StdDevs.get(),
+			name
+		);
+		if (doesObservationExist(mt1PoseObservation)) {
+			Logger.recordOutput(logPath + "/megaTag1PoseObservation", mt1PoseObservation);
 		}
 	}
 
 	@Override
 	public void updateMT2() {
-		if (pipeline.isUsingMT()) {
-			inputs.mt2Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
-			inputs.mt2Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
-			Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
+		inputs.mt2Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
+		inputs.mt2Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
+		Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
 
-			mt2PoseObservation = new RobotPoseObservation(
-				getMT2RawData().timestampSeconds(),
-				getMT2RawData().pose(),
-				calculateMT2StdDevs.get(),
-				name
-			);
-			if (doesObservationExist(mt2PoseObservation)) {
-				Logger.recordOutput(logPath + "/megaTag2PoseObservation", mt2PoseObservation);
-			}
+		mt2PoseObservation = new RobotPoseObservation(
+			getMT2RawData().timestampSeconds(),
+			getMT2RawData().pose(),
+			calculateMT2StdDevs.get(),
+			name
+		);
+		if (doesObservationExist(mt2PoseObservation)) {
+			Logger.recordOutput(logPath + "/megaTag2PoseObservation", mt2PoseObservation);
 		}
 	}
 
@@ -179,8 +175,24 @@ public class Limelight implements IndependentCamera {
 	}
 
 	@Override
-	public void update(LimelightPipeline pipeline){
+	public void update() {
+		if (pipeline.isNeuralDetecting()) {
+			updateNeuralDetection();
+		}
 
+		if (pipeline.isColorDetecting()) {
+			updateColorDetection();
+		}
+
+		if (pipeline.isUsingMT1()) {
+			updateMT1();
+		}
+
+		if (pipeline.isUsingMT2()) {
+			updateMT2();
+		}
+
+		updateHardwareInputs();
 	}
 
 	@Override
@@ -204,7 +216,7 @@ public class Limelight implements IndependentCamera {
 
 	@Override
 	public Optional<RobotPoseObservation> getIndependentRobotPose() {
-		if (pipeline.isUsingMT() && doesObservationExist(mt1PoseObservation) && mt1PoseFilter.passesFilter()) {
+		if (pipeline.isUsingMT1() && doesObservationExist(mt1PoseObservation) && mt1PoseFilter.passesFilter()) {
 			return Optional.of(mt1PoseObservation);
 		}
 		return Optional.empty();
@@ -212,7 +224,7 @@ public class Limelight implements IndependentCamera {
 
 	@Override
 	public Optional<RobotPoseObservation> getOrientationRequiringRobotPose() {
-		if (pipeline.isUsingMT() && doesObservationExist(mt2PoseObservation) && mt2PoseFilter.passesFilter()) {
+		if (pipeline.isUsingMT2() && doesObservationExist(mt2PoseObservation) && mt2PoseFilter.passesFilter()) {
 			return Optional.of(mt2PoseObservation);
 		}
 		return Optional.empty();

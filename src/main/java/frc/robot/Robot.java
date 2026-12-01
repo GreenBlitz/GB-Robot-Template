@@ -18,9 +18,8 @@ import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.factories.constants.SwerveConstantsFactory;
 import frc.robot.imu.factories.IMUFactory;
 import frc.robot.subsystems.swerve.factories.modules.ModulesFactory;
-import frc.robot.vision.cameras.limelight.Limelight;
-import frc.robot.vision.cameras.limelight.LimelightFilters;
 import frc.robot.vision.cameras.limelight.LimelightStdDevCalculations;
+import frc.robot.vision.interfaces.IndependentCamera;
 import frc.utils.auto.PathPlannerAutoWrapper;
 import frc.utils.battery.BatteryUtil;
 import frc.utils.brakestate.BrakeMode;
@@ -40,7 +39,7 @@ public class Robot {
 	private final Swerve swerve;
 	private final IMUWrapper imu;
 	private final IPoseEstimator poseEstimator;
-	private final List<Limelight> limelights;
+	private final List<IndependentCamera> limelights;
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();

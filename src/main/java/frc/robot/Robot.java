@@ -54,6 +54,7 @@ public class Robot {
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
 	private final double[] lastSpeeds = new double[4];
+	private int logCycleCounter;
 
 
 	public Robot() {
@@ -132,17 +133,20 @@ public class Robot {
 
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
+		if (++logCycleCounter >= 10) {
+			logCycleCounter = 0;
 
-		double[] accelerations = new double[4];
+			double[] accelerations = new double[4];
 
-		for (int i = 0; i < 4; i++) {
-			double now = Math.abs(swerve.getModules().getModule(i).getDriveVelocityMetersPerSecond());
-			accelerations[i] = (now - lastSpeeds[i]) / TimedRobot.kDefaultPeriod;
-			lastSpeeds[i] = now;
+			for (int i = 0; i < 4; i++) {
+				double now = swerve.getModules().getModule(i).getDriveVelocityMetersPerSecond();
+
+				accelerations[i] = (now - lastSpeeds[i]) / (TimedRobot.kDefaultPeriod * 10);
+				lastSpeeds[i] = now;
+			}
+
+			Logger.recordOutput("Debug/RealAcceleration", accelerations);
 		}
-
-		Logger.recordOutput("Debug/RealAcceleration", accelerations);
-
 
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);

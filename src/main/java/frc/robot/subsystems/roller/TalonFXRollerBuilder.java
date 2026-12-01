@@ -62,11 +62,6 @@ public class TalonFXRollerBuilder {
 		return this;
 	}
 
-	public TalonFXRollerBuilder withSlotsConfig(Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
-		config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
-		return this; // todo
-	}
-
 	public TalonFXRollerBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
 		this.followerConfig = followerConfig;
 		return this;
@@ -97,7 +92,14 @@ public class TalonFXRollerBuilder {
 		return new Roller(logPath, motor, buildSignals(motor), buildVoltageRequest());
 	}
 
-	public VelocityRoller buildVelocityRoller(String logPath, Phoenix6DeviceID deviceID) {
+	public VelocityRoller buildVelocityRoller(
+		String logPath,
+		Phoenix6DeviceID deviceID,
+		Slot0Configs realSlotsConfig,
+		Slot0Configs simulationSlotsConfig
+	) {
+		config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
+
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 		RollerSignals signals = buildSignals(motor);
 
@@ -152,7 +154,6 @@ public class TalonFXRollerBuilder {
 	private RollerSignals buildSignals(TalonFXMotor motor) {
 		Phoenix6AngleSignal velocitySignal = Phoenix6SignalBuilder
 			.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
-
 
 		return new RollerSignals(
 			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain()),

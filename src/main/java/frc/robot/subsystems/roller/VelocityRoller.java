@@ -2,28 +2,22 @@ package frc.robot.subsystems.roller;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import frc.robot.hardware.interfaces.IRequest;
-import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import org.littletonrobotics.junction.Logger;
 
 public class VelocityRoller extends Roller {
 
-	private final InputSignal<Rotation2d> velocitySignal;
 	private final IRequest<Rotation2d> velocityRequest;
 	private final VelocityRollerCommandsBuilder commandsBuilder;
 
 	public VelocityRoller(
 		String logPath,
 		ControllableMotor motor,
-		InputSignal<Double> voltageSignal,
-		InputSignal<Double> currentSignal,
-		InputSignal<Rotation2d> positionSignal,
-		InputSignal<Rotation2d> velocitySignal,
+		RollerSignals signals,
 		IRequest<Double> voltageRequest,
 		IRequest<Rotation2d> velocityRequest
 	) {
-		super(logPath, motor, voltageSignal, currentSignal, positionSignal, velocitySignal, voltageRequest);
-		this.velocitySignal = velocitySignal;
+		super(logPath, motor, signals, voltageRequest);
 		this.velocityRequest = velocityRequest;
 		this.commandsBuilder = new VelocityRollerCommandsBuilder(this);
 		setDefaultCommand(commandsBuilder.stop());
@@ -32,10 +26,6 @@ public class VelocityRoller extends Roller {
 	@Override
 	public VelocityRollerCommandsBuilder getCommandsBuilder() {
 		return commandsBuilder;
-	}
-
-	public Rotation2d getVelocity() {
-		return velocitySignal.getLatestValue();
 	}
 
 	public void setVelocity(Rotation2d targetVelocity) {
@@ -52,7 +42,6 @@ public class VelocityRoller extends Roller {
 	public void update() {
 		super.update();
 		Logger.recordOutput(getLogPath() + "/TargetVelocity", velocityRequest.getSetPoint());
-		motor.updateInputs(velocitySignal);
 	}
 
 }

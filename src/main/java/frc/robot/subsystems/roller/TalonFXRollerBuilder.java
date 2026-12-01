@@ -34,14 +34,20 @@ public class TalonFXRollerBuilder {
 	private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private double arbitraryFeedForward = 0.0;
+	private boolean enableFOC = true;
 	private RollerSimulationConstants simulationConstants = null;
 
 	public TalonFXRollerBuilder() {
 		this.config = new TalonFXConfiguration();
 	}
 
-	public TalonFXRollerBuilder withInverted() {
+	public TalonFXRollerBuilder withIsInverted() {
 		config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+		return this;
+	}
+
+	public TalonFXRollerBuilder withDisableFOC() {
+		enableFOC = false;
 		return this;
 	}
 
@@ -104,7 +110,7 @@ public class TalonFXRollerBuilder {
 		RollerSignals signals = buildSignals(motor);
 
 		Phoenix6FeedForwardRequest velocityRequest = Phoenix6RequestBuilder
-			.buildVelocityVoltageRequest(new VelocityVoltage(0), arbitraryFeedForward, true);
+			.buildVelocityVoltageRequest(new VelocityVoltage(0), arbitraryFeedForward, enableFOC);
 
 		return new VelocityRoller(logPath, motor, signals, buildVoltageRequest(), velocityRequest);
 	}
@@ -119,7 +125,7 @@ public class TalonFXRollerBuilder {
 		RollerSignals signals = buildSignals(motor);
 
 		Phoenix6Request<Rotation2d> velocityRequest = Phoenix6RequestBuilder
-			.buildBangBangRequest(signals.velocity()::getLatestValue, maxForwardPower, maxBackwardPower, true);
+			.buildBangBangRequest(signals.velocity()::getLatestValue, maxForwardPower, maxBackwardPower, enableFOC);
 
 		return new VelocityRoller(logPath, motor, signals, buildVoltageRequest(), velocityRequest);
 	}
@@ -142,13 +148,13 @@ public class TalonFXRollerBuilder {
 		return switch (simulationConstants.rollerType()) {
 			case FLYWHEEL ->
 				new FlywheelSimulation(new FlywheelSim(LinearSystemId.createFlywheelSystem(gearbox, momentOfInertia, gearing), gearbox));
-			case MOTOR ->
+			case SIMPLE ->
 				new SimpleMotorSimulation(new DCMotorSim(LinearSystemId.createDCMotorSystem(gearbox, momentOfInertia, gearing), gearbox));
 		};
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {
-		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
+		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
 	}
 
 	private RollerSignals buildSignals(TalonFXMotor motor) {

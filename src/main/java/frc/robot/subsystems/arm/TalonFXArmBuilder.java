@@ -34,6 +34,7 @@ public class TalonFXArmBuilder {
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private double arbitraryFeedForward = 0.0;
 	private ArmSimulationConstants simulationConstants = null;
+	private boolean enableFOC = true;
 
 	public TalonFXArmBuilder() {
 		this.config = new TalonFXConfiguration();
@@ -45,13 +46,18 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
+	public TalonFXArmBuilder withDisableFOC() {
+		enableFOC = false;
+		return this;
+	}
+
 	public TalonFXArmBuilder withStatorCurrentLimit(double currentLimit) {
 		config.CurrentLimits.StatorCurrentLimitEnable = true;
 		config.CurrentLimits.StatorCurrentLimit = currentLimit;
 		return this;
 	}
 
-	public TalonFXArmBuilder withInverted() {
+	public TalonFXArmBuilder withIsInverted() {
 		config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 		return this;
 	}
@@ -117,10 +123,10 @@ public class TalonFXArmBuilder {
 		String logPath,
 		Phoenix6DeviceID deviceID,
 		Rotation2d maxVelocityRPS,
-		Rotation2d maxAccelerationRPSSquare
+		Rotation2d maxAccelerationRPSSquared
 	) {
 		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
-		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquare.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquared.getRotations();
 
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 		ArmSignals signals = buildSignals(motor);
@@ -129,10 +135,10 @@ public class TalonFXArmBuilder {
 			new DynamicMotionMagicVoltage(
 				signals.position().getLatestValue().getRotations(),
 				maxVelocityRPS.getRotations(),
-				maxAccelerationRPSSquare.getRotations()
+				maxAccelerationRPSSquared.getRotations()
 			),
 			arbitraryFeedForward,
-			true
+			enableFOC
 		);
 
 		return new DynamicMotionMagicArm(
@@ -142,7 +148,7 @@ public class TalonFXArmBuilder {
 			buildVoltageRequest(),
 			buildCurrentRequest(),
 			positionRequest,
-			maxAccelerationRPSSquare,
+			maxAccelerationRPSSquared,
 			maxVelocityRPS,
 			config.Slot0.kG
 		);
@@ -156,8 +162,11 @@ public class TalonFXArmBuilder {
 
 		ArmSignals signals = buildSignals(motor);
 
-		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder
-			.buildMotionMagicRequest(new MotionMagicVoltage(signals.position().getLatestValue().getRotations()), arbitraryFeedForward, true);
+		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildMotionMagicRequest(
+			new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
 		return new Arm(logPath, motor, signals, buildVoltageRequest(), buildCurrentRequest(), positionRequest, config.Slot0.kG);
 	}
@@ -167,8 +176,11 @@ public class TalonFXArmBuilder {
 
 		ArmSignals signals = buildSignals(motor);
 
-		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder
-			.buildVelocityPositionRequest(new PositionVoltage(signals.position().getLatestValue().getRotations()), arbitraryFeedForward, true);
+		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
+			new PositionVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
 		return new Arm(logPath, motor, signals, buildVoltageRequest(), buildCurrentRequest(), positionRequest, config.Slot0.kG);
 	}
@@ -178,8 +190,11 @@ public class TalonFXArmBuilder {
 
 		ArmSignals signals = buildSignals(motor);
 
-		VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder
-			.buildVelocityPositionRequest(new PositionVoltage(signals.position().getLatestValue().getRotations()), arbitraryFeedForward, true);
+		VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
+			new PositionVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
 		return new VelocityPositionArm(
 			logPath,
@@ -237,7 +252,7 @@ public class TalonFXArmBuilder {
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {
-		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
+		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
 	}
 
 	private Phoenix6Request<Double> buildCurrentRequest() {

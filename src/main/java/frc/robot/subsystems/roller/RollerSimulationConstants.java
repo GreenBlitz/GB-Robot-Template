@@ -4,7 +4,7 @@ public record RollerSimulationConstants(double momentOfInertiaKgMeterSquared, Ro
 
 	public enum RollerType {
 		FLYWHEEL,
-		MOTOR
+		SIMPLE
 	}
 
 }

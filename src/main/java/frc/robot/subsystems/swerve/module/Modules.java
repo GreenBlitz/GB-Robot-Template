@@ -1,12 +1,10 @@
 package frc.robot.subsystems.swerve.module;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
-import frc.robot.subsystems.swerve.factories.constants.RealSwerveConstants;
 import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.utils.time.TimeUtil;
 import org.littletonrobotics.junction.Logger;
@@ -17,22 +15,19 @@ public class Modules {
 
 	private final Module[] modules;
 	private final String logPath;
-	private DriveAcceleration previousDriveAcceleration;
-	private final Translation2d[] lastCycleLimitedTargetVelocitiesMetersPerSecond;
+	private DriveAcceleration previousDriveAcceleration = DriveAcceleration.DEFAULT;
+	private final double[] lastCycleLimitedTargetVelocities;
 
 	public Modules(String logPath, Module... modules) {
 		this.logPath = logPath + ModuleConstants.MODULES_LOG_PATH_ADDITION;
 		this.modules = modules;
-		this.lastCycleLimitedTargetVelocitiesMetersPerSecond = new Translation2d[modules.length];
+		this.lastCycleLimitedTargetVelocities = new double[modules.length];
 	}
 
 	public Module getModule(ModuleUtil.ModulePosition modulePosition) {
 		return modules[modulePosition.getIndex()];
 	}
 
-	public Module getModule(int moduleIndex) {
-		return modules[moduleIndex];
-	}
 
 	public void updateInputs() {
 		for (Module currentModule : modules) {
@@ -95,94 +90,70 @@ public class Modules {
 		}
 	}
 
-	private void resetTargetVelocitiesMetersPerSecond() {
-		for (int i = 0; i < modules.length; i++) {
-			lastCycleLimitedTargetVelocitiesMetersPerSecond[i] =
-					new Translation2d(modules[i].getCurrentState().speedMetersPerSecond, 0.0);
-		}
-	}
-
-	private double getMaxAccelerationMetersPerSecondSquared(ModuleUtil.ModulePosition modulePosition, DriveAcceleration driveAcceleration) {
-		if (driveAcceleration == DriveAcceleration.DEFAULT) {
-			return RealSwerveConstants.ACCELERATION_AT_12_VOLTS_METERS_PER_SECOND_SQUARED;
-		}
-
-		return switch (modulePosition) {
-			case FRONT_LEFT -> RealSwerveConstants.FRONT_LEFT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED;
-			case FRONT_RIGHT -> RealSwerveConstants.FRONT_RIGHT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED;
-			case BACK_LEFT -> RealSwerveConstants.BACK_LEFT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED;
-			case BACK_RIGHT -> RealSwerveConstants .BACK_RIGHT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED;
-		};
-	}
-
-	private double getAccelerationScalingFactor(SwerveModuleState[] targetModuleStates, DriveAcceleration driveAcceleration, double cycleTimeSeconds) {
-		double scalingFactor = 1.0;
-
-		for (int i = 0; i < modules.length; i++) {
-			Translation2d previousVelocity = lastCycleLimitedTargetVelocitiesMetersPerSecond[i];
-			Translation2d targetVelocity = new Translation2d(targetModuleStates[i].speedMetersPerSecond, targetModuleStates[i].angle);
-
-			double maximumVelocityChange = getMaxAccelerationMetersPerSecondSquared(ModuleUtil.ModulePosition.values()[i], driveAcceleration) * cycleTimeSeconds;
-
-			double requestedVelocityChange = targetVelocity.minus(previousVelocity).getNorm();
-
-			if (requestedVelocityChange > WPILibPoseEstimatorConstants.MAXIMUM_NEGLIGIBLE_VECTOR_NORM) {
-				scalingFactor = Math.min(scalingFactor, maximumVelocityChange / requestedVelocityChange);
-			}
-		}
-
-		return Math.min(scalingFactor, 1.0);
-	}
-
 	public void setTargetStates(SwerveModuleState[] moduleStates, boolean isClosedLoop, DriveAcceleration driveAcceleration) {
+		double cycleTimeSeconds = TimeUtil.getLatestCycleTimeSeconds();
 		if (driveAcceleration != previousDriveAcceleration) {
-			resetTargetVelocitiesMetersPerSecond();
+			driveAcceleration.resetLimiters(
+					modules[0].getDriveVelocityMetersPerSecond(),
+					modules[1].getDriveVelocityMetersPerSecond(),
+					modules[2].getDriveVelocityMetersPerSecond(),
+					modules[3].getDriveVelocityMetersPerSecond()
+			);
+			for (int i = 0; i < modules.length; i++) {
+				lastCycleLimitedTargetVelocities[i] = modules[i].getDriveVelocityMetersPerSecond();
+			}
 			previousDriveAcceleration = driveAcceleration;
 		}
-
-		double cycleTimeSeconds = TimeUtil.getLatestCycleTimeSeconds();
-
-		if (cycleTimeSeconds <= 0.0) {
-			return;
-		}
-
+		double scalingFactor = getAccelerationScalingFactor(moduleStates, driveAcceleration, cycleTimeSeconds);
 		double[] targetLimitedAccelerationsMetersPerSecondSquared = new double[modules.length];
-
 		for (int i = 0; i < modules.length; i++) {
-			double previousSpeed = lastCycleLimitedTargetVelocitiesMetersPerSecond[i].getX();
-			double targetSpeed = moduleStates[i].speedMetersPerSecond;
+			double previousVelocity = lastCycleLimitedTargetVelocities[i];
+			double requestedVelocityChange = moduleStates[i].speedMetersPerSecond - previousVelocity;
 
-			double maxAcceleration = getMaxAccelerationMetersPerSecondSquared(
-					ModuleUtil.ModulePosition.values()[i],
-					driveAcceleration
-			);
+			double scaledTargetVelocity = previousVelocity + requestedVelocityChange * scalingFactor;
 
-			double maximumSpeedChange = maxAcceleration * cycleTimeSeconds;
-			double speedChange = targetSpeed - previousSpeed;
-			double limitedSpeedChange = Math.max(
-					-maximumSpeedChange,
-					Math.min(speedChange, maximumSpeedChange)
-			);
+			double limitedVelocityMetersPerSecond =
+					driveAcceleration.getSlewRateLimiters()[i].calculate(scaledTargetVelocity);
 
-			double limitedSpeed = previousSpeed + limitedSpeedChange;
-
-			moduleStates[i].speedMetersPerSecond = limitedSpeed;
-
-			targetLimitedAccelerationsMetersPerSecondSquared[i] =
-					Math.abs(limitedSpeedChange) / cycleTimeSeconds;
-
-			lastCycleLimitedTargetVelocitiesMetersPerSecond[i] =
-					new Translation2d(limitedSpeed, 0.0);
+			moduleStates[i].speedMetersPerSecond = limitedVelocityMetersPerSecond;
+			targetLimitedAccelerationsMetersPerSecondSquared[i] = cycleTimeSeconds > 0
+					? (limitedVelocityMetersPerSecond - previousVelocity) / cycleTimeSeconds
+					: 0.0;
+			lastCycleLimitedTargetVelocities[i] = limitedVelocityMetersPerSecond;
 
 			modules[i].setTargetState(moduleStates[i], isClosedLoop);
 		}
-
-		Logger.recordOutput(
-				logPath + "/TargetAccelerationMetersPerSecondSquared",
-				targetLimitedAccelerationsMetersPerSecondSquared
-		);
+		Logger.recordOutput(logPath + "/AccelerationScalingFactor", scalingFactor);
+		Logger.recordOutput(logPath + "/TargetAccelerationMetersPerSecondsSquared", targetLimitedAccelerationsMetersPerSecondSquared);
 	}
 
+	private double getAccelerationScalingFactor(SwerveModuleState[] targetModuleStates, DriveAcceleration driveAcceleration, double cycleTimeSeconds) {
+		if (cycleTimeSeconds <= 0) {
+			return 1.0;
+		}
+
+		double scalingFactor = 1.0;
+
+		for (int i = 0; i < modules.length; i++) {
+			double previousVelocity = lastCycleLimitedTargetVelocities[i];
+			double requestedVelocityChange = targetModuleStates[i].speedMetersPerSecond - previousVelocity;
+
+			if (Math.abs(requestedVelocityChange) <= WPILibPoseEstimatorConstants.MAXIMUM_NEGLIGIBLE_VECTOR_NORM) {
+				continue;
+			}
+
+			double maxAcceleration = Math.abs(driveAcceleration.getMaxAccelerationMetersPerSecondSquared(i));
+			boolean isBraking = previousVelocity * requestedVelocityChange < 0;
+			if (isBraking) {
+				maxAcceleration *= 1.5;
+			}
+
+			double maxVelocityChange = maxAcceleration * cycleTimeSeconds;
+			scalingFactor = Math.min(scalingFactor, maxVelocityChange / Math.abs(requestedVelocityChange));
+		}
+
+		return scalingFactor;
+	}
 
 	public Translation2d[] getModulePositionsFromCenterMeters() {
 		return Arrays.stream(modules).map(Module::getPositionFromCenterMeters).toArray(Translation2d[]::new);

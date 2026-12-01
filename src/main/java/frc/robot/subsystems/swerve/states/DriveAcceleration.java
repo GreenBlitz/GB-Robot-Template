@@ -7,17 +7,11 @@ import frc.robot.subsystems.swerve.module.ModuleUtil;
 public enum DriveAcceleration {
 
 	DEFAULT(
-		RealSwerveConstants.ACCELERATION_AT_12_VOLTS_METERS_PER_SECOND_SQUARED,
-		RealSwerveConstants.ACCELERATION_AT_12_VOLTS_METERS_PER_SECOND_SQUARED,
-		RealSwerveConstants.ACCELERATION_AT_12_VOLTS_METERS_PER_SECOND_SQUARED,
 		RealSwerveConstants.ACCELERATION_AT_12_VOLTS_METERS_PER_SECOND_SQUARED
 	),
 
 	SKID_PREVENTION(
-		RealSwerveConstants.FRONT_LEFT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED,
-		RealSwerveConstants.FRONT_RIGHT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED,
-		RealSwerveConstants.BACK_LEFT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED,
-		RealSwerveConstants.BACK_RIGHT_MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED
+			RealSwerveConstants.MODULE_SKID_PREVENTION_ACCELERATION_LIMIT_METERS_PER_SECOND_SQUARED
 	);
 
 	private final double[] maxAccelerationsMetersPerSecondSquared;
@@ -36,6 +30,10 @@ public enum DriveAcceleration {
 			backRightAccelerationLimitMetersPerSecondSquared};
 
 		slewRateLimiters = createLimiters();
+	}
+
+	DriveAcceleration(double moduleAccelerationLimitMetersPerSecondSquared) {
+		this(moduleAccelerationLimitMetersPerSecondSquared, moduleAccelerationLimitMetersPerSecondSquared, moduleAccelerationLimitMetersPerSecondSquared, moduleAccelerationLimitMetersPerSecondSquared);
 	}
 
 	private SlewRateLimiter[] createLimiters() {
@@ -58,9 +56,13 @@ public enum DriveAcceleration {
 		return maxAccelerationsMetersPerSecondSquared[modulePosition.getIndex()];
 	}
 
+	public double getMaxAccelerationMetersPerSecondSquared(int index) {
+		return maxAccelerationsMetersPerSecondSquared[index];
+	}
+
 	public void resetLimiters(double frontLeftSpeed, double frontRightSpeed, double backLeftSpeed, double backRightSpeed) {
 		slewRateLimiters[0].reset(frontLeftSpeed);
-		slewRateLimiters[1].reset(frontRigh	tSpeed);
+		slewRateLimiters[1].reset(frontRightSpeed);
 		slewRateLimiters[2].reset(backLeftSpeed);
 		slewRateLimiters[3].reset(backRightSpeed);
 	}

@@ -4,6 +4,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.utils.time.TimeUtil;
 import org.littletonrobotics.junction.Logger;
@@ -90,27 +91,69 @@ public class Modules {
 	}
 
 	public void setTargetStates(SwerveModuleState[] moduleStates, boolean isClosedLoop, DriveAcceleration driveAcceleration) {
+		double cycleTimeSeconds = TimeUtil.getLatestCycleTimeSeconds();
 		if (driveAcceleration != previousDriveAcceleration) {
 			driveAcceleration.resetLimiters(
-				modules[0].getDriveVelocityMetersPerSecond(),
-				modules[1].getDriveVelocityMetersPerSecond(),
-				modules[2].getDriveVelocityMetersPerSecond(),
-				modules[3].getDriveVelocityMetersPerSecond()
+					modules[0].getDriveVelocityMetersPerSecond(),
+					modules[1].getDriveVelocityMetersPerSecond(),
+					modules[2].getDriveVelocityMetersPerSecond(),
+					modules[3].getDriveVelocityMetersPerSecond()
 			);
+			for (int i = 0; i < modules.length; i++) {
+				lastCycleLimitedTargetVelocities[i] = modules[i].getDriveVelocityMetersPerSecond();
+			}
 			previousDriveAcceleration = driveAcceleration;
 		}
+		double scalingFactor = getAccelerationScalingFactor(moduleStates, driveAcceleration, cycleTimeSeconds);
 		double[] targetLimitedAccelerationsMetersPerSecondSquared = new double[modules.length];
 		for (int i = 0; i < modules.length; i++) {
-			double limitedVelocityMetersPerSecond = driveAcceleration.getSlewRateLimiters()[i].calculate(moduleStates[i].speedMetersPerSecond);
+			double previousVelocity = lastCycleLimitedTargetVelocities[i];
+			double requestedVelocityChange = moduleStates[i].speedMetersPerSecond - previousVelocity;
+
+			double scaledTargetVelocity = previousVelocity + requestedVelocityChange * scalingFactor;
+
+			double limitedVelocityMetersPerSecond =
+					driveAcceleration.getSlewRateLimiters()[i].calculate(scaledTargetVelocity);
+
 			moduleStates[i].speedMetersPerSecond = limitedVelocityMetersPerSecond;
-			targetLimitedAccelerationsMetersPerSecondSquared[i] = (limitedVelocityMetersPerSecond - lastCycleLimitedTargetVelocities[i])
-				/ TimeUtil.getLatestCycleTimeSeconds();
+			targetLimitedAccelerationsMetersPerSecondSquared[i] = cycleTimeSeconds > 0
+					? (limitedVelocityMetersPerSecond - previousVelocity) / cycleTimeSeconds
+					: 0.0;
 			lastCycleLimitedTargetVelocities[i] = limitedVelocityMetersPerSecond;
+
 			modules[i].setTargetState(moduleStates[i], isClosedLoop);
 		}
+		Logger.recordOutput(logPath + "/AccelerationScalingFactor", scalingFactor);
 		Logger.recordOutput(logPath + "/TargetAccelerationMetersPerSecondsSquared", targetLimitedAccelerationsMetersPerSecondSquared);
 	}
 
+	private double getAccelerationScalingFactor(SwerveModuleState[] targetModuleStates, DriveAcceleration driveAcceleration, double cycleTimeSeconds) {
+		if (cycleTimeSeconds <= 0) {
+			return 1.0;
+		}
+
+		double scalingFactor = 1.0;
+
+		for (int i = 0; i < modules.length; i++) {
+			double previousVelocity = lastCycleLimitedTargetVelocities[i];
+			double requestedVelocityChange = targetModuleStates[i].speedMetersPerSecond - previousVelocity;
+
+			if (Math.abs(requestedVelocityChange) <= WPILibPoseEstimatorConstants.MAXIMUM_NEGLIGIBLE_VECTOR_NORM) {
+				continue;
+			}
+
+			double maxAcceleration = Math.abs(driveAcceleration.getMaxAccelerationMetersPerSecondSquared(i));
+			boolean isBraking = previousVelocity * requestedVelocityChange < 0;
+			if (isBraking) {
+				maxAcceleration *= 1.5;
+			}
+
+			double maxVelocityChange = maxAcceleration * cycleTimeSeconds;
+			scalingFactor = Math.min(scalingFactor, maxVelocityChange / Math.abs(requestedVelocityChange));
+		}
+
+		return scalingFactor;
+	}
 
 	public Translation2d[] getModulePositionsFromCenterMeters() {
 		return Arrays.stream(modules).map(Module::getPositionFromCenterMeters).toArray(Translation2d[]::new);

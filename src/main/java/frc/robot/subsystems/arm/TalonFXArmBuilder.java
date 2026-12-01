@@ -57,8 +57,8 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	public TalonFXArmBuilder withIsInverted() {
-		config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+	public TalonFXArmBuilder withInverted(boolean isInverted) {
+		config.MotorOutput.Inverted = isInverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
 		return this;
 	}
 

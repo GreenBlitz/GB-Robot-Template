@@ -6,7 +6,6 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.InvertedValue;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -125,8 +124,8 @@ public class TalonFXRollerBuilder {
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 		RollerSignals signals = buildSignals(motor);
 
-		Phoenix6Request<Rotation2d> velocityRequest = Phoenix6RequestBuilder
-			.buildBangBangRequest(signals.velocity().::getLatestValue, maxForwardPower, maxBackwardPower, enableFOC);
+		Phoenix6Request<Angle2d> velocityRequest = Phoenix6RequestBuilder
+			.buildBangBangRequest(signals.velocity()::getLatestValue, maxForwardPower, maxBackwardPower, enableFOC);
 
 		return new VelocityRoller(logPath, motor, signals, buildVoltageRequest(), velocityRequest);
 	}

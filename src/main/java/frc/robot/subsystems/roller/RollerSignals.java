@@ -1,11 +1,11 @@
 package frc.robot.subsystems.roller;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import frc.robot.hardware.interfaces.InputSignal;
+import frc.utils.angle2d.Angle2d;
 
 public record RollerSignals(
 	InputSignal<Double> voltage,
 	InputSignal<Double> statorCurrent,
-	InputSignal<Rotation2d> velocity,
-	InputSignal<Rotation2d> position
+	InputSignal<Angle2d> velocity,
+	InputSignal<Angle2d> position
 ) {}

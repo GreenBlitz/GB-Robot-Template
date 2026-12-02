@@ -72,12 +72,12 @@ public class Roller extends GBSubsystem {
 		return signals.position().isNear(position, tolerance);
 	}
 
-	public boolean isBehindPosition(Rotation2d position) {
-		return positionSignal.isLess(position);
+	public boolean isBehindPosition(Angle2d position) {
+		return signals.position().isLess(position);
 	}
 
-	public boolean isPastPosition(Rotation2d position) {
-		return positionSignal.isGreater(position);
+	public boolean isPastPosition(Angle2d position) {
+		return signals.position().isGreater(position);
 	}
 
 	public boolean isPastTargetPosition() {
@@ -90,7 +90,7 @@ public class Roller extends GBSubsystem {
 
 	public void update() {
 		motor.updateSimulation();
-		motor.updateInputs(voltageSignal, currentSignal, positionSignal, velocitySignal);
+		motor.updateInputs(signals.voltage(), signals.statorCurrent(), signals.position(), signals.velocity());
 		Logger.recordOutput(getLogPath() + "/PositionTarget", targetPosition);
 	}
 

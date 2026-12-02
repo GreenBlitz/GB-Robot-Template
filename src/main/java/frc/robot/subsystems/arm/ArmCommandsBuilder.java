@@ -56,4 +56,21 @@ public class ArmCommandsBuilder {
 			.until(isFinished);
 	}
 
+
+	public Command setCurrent(double current) {
+		return arm.asSubsystemCommand(new RunCommand(() -> arm.setCurrent(current)), "Set current to: " + current);
+	}
+
+	public Command setCurrent(Supplier<Double> current) {
+		return arm.asSubsystemCommand(new RunCommand(() -> arm.setCurrent(current.get())), "Set current by supplier");
+	}
+
+	public Command setCurrentWithoutLimit(double current) {
+		return setCurrentWithoutLimit(() -> current);
+	}
+
+	public Command setCurrentWithoutLimit(Supplier<Double> current) {
+		return arm.asSubsystemCommand(new RunCommand(() -> arm.setCurrentWithoutLimit(current.get())), "Set current without limit by supplier");
+	}
+
 }

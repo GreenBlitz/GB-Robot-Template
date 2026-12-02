@@ -16,13 +16,14 @@ public class DynamicMotionMagicArm extends Arm {
 		String logPath,
 		ControllableMotor arm,
 		ArmSignals signals,
-		IRequest<Double> armVoltageRequest,
+		IRequest<Double> voltageRequest,
+		IRequest<Double> currentRequest,
 		IDynamicMotionMagicRequest motionMagicRequest,
 		Angle2d defaultMotionMagicAcceleration,
 		Angle2d defaultMotionMagicVelocity,
 		double kG
 	) {
-		super(logPath, arm, signals, armVoltageRequest, motionMagicRequest, kG);
+		super(logPath, arm, signals, voltageRequest, currentRequest, motionMagicRequest, kG);
 		this.dynamicMotionMagicRequest = motionMagicRequest;
 		this.defaultDynamicMotionAcceleration = defaultMotionMagicAcceleration;
 		this.defaultDynamicMotionVelocity = defaultMotionMagicVelocity;

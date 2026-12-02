@@ -16,10 +16,11 @@ public class VelocityPositionArm extends Arm {
 		ControllableMotor motor,
 		ArmSignals signals,
 		IRequest<Double> voltageRequest,
+		IRequest<Double> currentRequest,
 		VelocityPositionRequest velocityPositionRequest,
 		double kG
 	) {
-		super(logPath, motor, signals, voltageRequest, velocityPositionRequest, kG);
+		super(logPath, motor, signals, voltageRequest, currentRequest, velocityPositionRequest, kG);
 		this.velocityPositionRequest = velocityPositionRequest;
 	}
 

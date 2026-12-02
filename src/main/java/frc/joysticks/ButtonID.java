@@ -2,14 +2,14 @@ package frc.joysticks;
 
 public enum ButtonID {
 
-	A(1, 2),
-	B(2, 3),
-	X(3, 1),
-	Y(4, 4),
+	A_CROSS(1, 2),
+	B_CIRCLE(2, 3),
+	X_SQUARE(3, 1),
+	Y_TRIANGLE(4, 4),
 	L1(5, 5),
 	R1(6, 6),
-	BACK(7, 9),
-	START(8, 10),
+	BACK_SHARE(7, 9),
+	START_OPTIONS(8, 10),
 	L3(9, 11),
 	R3(10, 12);
 

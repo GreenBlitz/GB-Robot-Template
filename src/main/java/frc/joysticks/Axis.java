@@ -17,21 +17,21 @@ public class Axis {
 		this.deadzone = deadzone;
 	}
 
-	double getValue() {
+	public double getRawValue() {
 		JoystickType type = joystick.getType();
 		if (type == JoystickType.NONE) {
 			return 0;
 		}
-		double value = joystick.getRawAxis(map.getId(type));
+		double value = joystick.getJoystick().getRawAxis(map.getId(type));
 		return map.isInverted() ? -value : value;
 	}
 
-	public double get() {
-		return ToleranceMath.applyDeadband(getValue(), deadzone);
+	public double getValue() {
+		return ToleranceMath.applyDeadband(getRawValue(), deadzone);
 	}
 
 	public Trigger getAsButton(double threshold) {
-		return new Trigger(() -> Math.abs(get()) > threshold);
+		return new Trigger(() -> Math.abs(getValue()) > threshold);
 	}
 
 	public Trigger getAsButton() {

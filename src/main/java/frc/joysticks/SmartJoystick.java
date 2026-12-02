@@ -19,37 +19,37 @@ public class SmartJoystick {
 	public final Axis LEFT_X, LEFT_Y, LEFT_TRIGGER, RIGHT_TRIGGER, RIGHT_X, RIGHT_Y;
 
 	private final Joystick joystick;
-	private final int port;
+	private final JoystickPort port;
 	private final String logPath;
 
 	private JoystickType type = JoystickType.NONE;
 	private double lastDetectTime = Double.NEGATIVE_INFINITY;
 
-	public SmartJoystick(JoystickPorts joystickPort) {
+	public SmartJoystick(JoystickPort joystickPort) {
 		this(joystickPort, DEADZONE, false);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, double deadzone) {
+	public SmartJoystick(JoystickPort joystickPort, double deadzone) {
 		this(joystickPort, deadzone, false);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, boolean alertOnDisconnect) {
+	public SmartJoystick(JoystickPort joystickPort, boolean alertOnDisconnect) {
 		this(joystickPort, DEADZONE, alertOnDisconnect);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, double deadzone, boolean alertOnDisconnect) {
-		this.port = joystickPort.getPort();
-		this.joystick = new Joystick(port);
+	public SmartJoystick(JoystickPort joystickPort, double deadzone, boolean alertOnDisconnect) {
+		this.port = joystickPort;
+		this.joystick = new Joystick(port.getPort());
 		this.logPath = "Joysticks/" + port;
 
-		this.A = button(ButtonID.A);
-		this.B = button(ButtonID.B);
-		this.X = button(ButtonID.X);
-		this.Y = button(ButtonID.Y);
+		this.A = button(ButtonID.A_CROSS);
+		this.B = button(ButtonID.B_CIRCLE);
+		this.X = button(ButtonID.X_SQUARE);
+		this.Y = button(ButtonID.Y_TRIANGLE);
 		this.L1 = button(ButtonID.L1);
 		this.R1 = button(ButtonID.R1);
-		this.BACK = button(ButtonID.BACK);
-		this.START = button(ButtonID.START);
+		this.BACK = button(ButtonID.BACK_SHARE);
+		this.START = button(ButtonID.START_OPTIONS);
 		this.L3 = button(ButtonID.L3);
 		this.R3 = button(ButtonID.R3);
 
@@ -81,7 +81,6 @@ public class SmartJoystick {
 		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getPOV() == angle);
 	}
 
-	/** Cached detection, so ~20 triggers per loop don't each query the DriverStation. */
 	public JoystickType getType() {
 		double now = Timer.getFPGATimestamp();
 		if (now - lastDetectTime >= REDETECT_PERIOD_SECONDS) {
@@ -91,8 +90,8 @@ public class SmartJoystick {
 		return type;
 	}
 
-	double getRawAxis(int id) {
-		return joystick.getRawAxis(id);
+	GenericHID getJoystick() {
+		return joystick;
 	}
 
 	public String getLogPath() {

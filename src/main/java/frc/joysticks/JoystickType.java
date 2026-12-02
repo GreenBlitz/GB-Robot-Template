@@ -8,18 +8,18 @@ public enum JoystickType {
 	PS5,
 	NONE;
 
-	public static JoystickType detect(int port) {
-		if (!DriverStation.isJoystickConnected(port)) {
+	public static JoystickType detect(JoystickPort port) {
+		if (!DriverStation.isJoystickConnected(port.getPort())) {
 			return NONE;
 		}
-		if (DriverStation.getJoystickIsXbox(port)) {
+		if (DriverStation.getJoystickIsXbox(port.getPort())) {
 			return XBOX;
 		}
-		String name = DriverStation.getJoystickName(port).toLowerCase();
+		String name = DriverStation.getJoystickName(port.getPort()).toLowerCase();
 		if (name.contains("wireless controller") || name.contains("dualsense")) {
 			return PS5;
 		}
-		return NONE; // unsupported: don't throw during a match, just ignore it
+		return NONE;
 	}
 
 }

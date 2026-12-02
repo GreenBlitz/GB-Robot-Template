@@ -9,24 +9,24 @@ import java.util.function.Supplier;
 
 public class ElevatorCommandsBuilder {
 
-	private final Elevator elevator;
+	protected final Elevator elevator;
 
-	protected ElevatorCommandsBuilder(Elevator elevator) {
+	public ElevatorCommandsBuilder(Elevator elevator) {
 		this.elevator = elevator;
 	}
 
-	public Command goToPositionWithVelocity(ElevatorMeasure position, ElevatorMeasure changePerSecond, ElevatorMeasure tolerance) {
+	public Command goToPosition(ElevatorMeasure position, ElevatorMeasure tolerance) {
 		return elevator.asSubsystemCommand(new InitExecuteCommand(() -> {
 			elevator.updateTargetPosition(position);
-		}, () -> elevator.goToPosition(position, changePerSecond)).until(() -> {
+		}, () -> elevator.goToPosition(position)).until(() -> {
 			return elevator.isAtPosition(position, tolerance);
 		}), "Go to position: " + position);
 	}
 
-	public Command goToPositionWithVelocity(Supplier<ElevatorMeasure> position, Supplier<ElevatorMeasure> velocityChangePerSecond) {
+	public Command goToPosition(Supplier<ElevatorMeasure> position) {
 		return elevator.asSubsystemCommand(new RunCommand(() -> {
 			elevator.updateTargetPosition(position.get());
-			elevator.goToPosition(position.get(), velocityChangePerSecond.get());
+			elevator.goToPosition(position.get());
 		}), "Go to position from supplier");
 	}
 

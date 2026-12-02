@@ -10,15 +10,14 @@ import frc.robot.hardware.interfaces.VelocityPositionRequest;
 import frc.robot.subsystems.GBSubsystem;
 import org.littletonrobotics.junction.Logger;
 
-public class Elevator extends GBSubsystem {
+public abstract class Elevator extends GBSubsystem {
 
 	protected final ControllableMotor motor;
 	private final InputSignal<Double> voltageSignal;
 	private final InputSignal<Double> currentSignal;
 	private final InputSignal<Rotation2d> positionSignal;
 	private final InputSignal<Rotation2d> velocitySignal;
-	private final VelocityPositionRequest velocityPositionRequest;
-	private final ElevatorPhysicalProperties physicalProperties;
+	protected final ElevatorPhysicalProperties physicalProperties;
 	private final ElevatorCommandsBuilder commandsBuilder;
 	private double targetPosition;
 
@@ -29,7 +28,6 @@ public class Elevator extends GBSubsystem {
 		InputSignal<Double> currentSignal,
 		InputSignal<Rotation2d> positionSignal,
 		InputSignal<Rotation2d> velocitySignal,
-		VelocityPositionRequest velocityPositionRequest,
 		ElevatorPhysicalProperties physicalProperties
 	) {
 		super(logPath);
@@ -38,7 +36,6 @@ public class Elevator extends GBSubsystem {
 		this.currentSignal = currentSignal;
 		this.positionSignal = positionSignal;
 		this.velocitySignal = velocitySignal;
-		this.velocityPositionRequest = velocityPositionRequest;
 		this.commandsBuilder = new ElevatorCommandsBuilder(this);
 		this.targetPosition = 0;
 		this.physicalProperties = physicalProperties;
@@ -129,16 +126,13 @@ public class Elevator extends GBSubsystem {
 		Logger.recordOutput(getLogPath() + "/PositionTarget", targetPosition);
 	}
 
-	public void goToPosition(ElevatorMeasure position, ElevatorMeasure changePerSecond) {
+	public void goToPosition(ElevatorMeasure position) {
 		motorGoToPosition(
-			physicalProperties.convertFractionalHeightToMotorPosition(physicalProperties.getFractionalHeight(position)),
-			physicalProperties.convertFractionalDisplacementToMotorRotation(physicalProperties.getFractionalHeight(changePerSecond))
+			physicalProperties.convertFractionalHeightToMotorPosition(physicalProperties.getFractionalHeight(position))
 		);
 	}
 
-	private void motorGoToPosition(Rotation2d position, Rotation2d rps) {
-		motor.applyRequest(velocityPositionRequest.setVelocity(rps).withSetPoint(position));
-	}
+	abstract void motorGoToPosition(Rotation2d position);
 
 
 }

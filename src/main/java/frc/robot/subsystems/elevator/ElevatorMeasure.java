@@ -42,4 +42,9 @@ public class ElevatorMeasure {
 		return new ElevatorMeasure(rotation);
 	}
 
+	@Override
+	public String toString(){
+		return ""+measureType+":"+value;
+	}
+
 }

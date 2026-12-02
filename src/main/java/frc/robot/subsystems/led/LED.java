@@ -1,6 +1,7 @@
 package frc.robot.subsystems.led;
 
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj.AddressableLED;
 import edu.wpi.first.wpilibj.AddressableLEDBuffer;
 import edu.wpi.first.wpilibj.LEDPattern;
@@ -14,6 +15,7 @@ public class LED extends GBSubsystem {
 
 	public static LEDConstants ledConstants;
 	public static double timeBetweenBlinksSeconds;
+	public static LinearVelocity metersPerSecondScrollSpeed;
 
 	private LEDPattern ledPattern;
 
@@ -34,6 +36,7 @@ public class LED extends GBSubsystem {
 
 		this.ledConstants = ledConstants;
 		this.timeBetweenBlinksSeconds = ledConstants.DEFAULT_TIME_BETWEEN_BLINKS_SECOND();
+		this.metersPerSecondScrollSpeed = ledConstants.SCROLL_SPEED_PER_METER_PER_SECOND();
 
 		this.addressableLED = new AddressableLED(ledConstants.PORT_NUMBER());
 		this.addressableLED.setLength(ledConstants.NUMBER_OF_LEDS_IN_STRIP()); // very expensive function, run ONCE only
@@ -67,6 +70,10 @@ public class LED extends GBSubsystem {
 		}
 
 		addressableLED.setData(addressableLEDBuffer);
+	}
+
+	public void disableEffect() {
+		this.currentEffect = Effect.NONE;
 	}
 
 	public void blinkWithCurrentPattern() {

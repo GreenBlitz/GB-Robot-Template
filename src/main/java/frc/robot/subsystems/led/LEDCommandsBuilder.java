@@ -17,11 +17,11 @@ public class LEDCommandsBuilder {
 	}
 
 	public Command setGenericPattern(LEDPattern pattern) {
-		return led.asSubsystemCommand(new InstantCommand(() -> led.setGenericPattern(pattern)), "Set generic LED pattern");
+		return led.asSubsystemCommand(new InstantCommand(() -> led.setPattern(pattern)), "Set generic LED pattern");
 	}
 
 	public Command setSolidColor(Color color) {
-		return led.asSubsystemCommand(new InstantCommand(() -> led.setGenericPattern(LEDPattern.solid(Color.kWhite))), "Set solid LED color");
+		return led.asSubsystemCommand(new InstantCommand(() -> led.setPattern(LEDPattern.solid(color))), "Set solid LED color");
 	}
 
 	public Command setTwoAlternatingColors(Color a, Color b) {
@@ -30,64 +30,41 @@ public class LEDCommandsBuilder {
 
 	public Command setRainbowGradient() {
 		return led.asSubsystemCommand(
-			new InstantCommand(() -> led.setGenericPattern(LEDPattern.rainbow(LED.ledConstants.SATURATION(), LED.ledConstants.VALUE()))),
+			new InstantCommand(() -> led.setPattern(LEDPattern.rainbow(LED.ledConstants.SATURATION(), LED.ledConstants.VALUE()))),
 			"Set Rainbow LED Pattern"
 		);
 	}
 
 	public Command enableBlink(double timeBetweenBlinksSeconds) {
-		return led.asSubsystemCommand(new Command() {
-
-			@Override
-			public void initialize() {
-				led.setTimeBetweenBlinksSeconds(timeBetweenBlinksSeconds);
-			}
-
-			@Override
-			public void execute() {
-				led.blinkWithCurrentPattern();
-			}
-
-		}, "Enable LED Blink");
-	}
-
-	public Command enableBlink() {
-		return led.asSubsystemCommand(new Command() {
-
-			@Override
-			public void initialize() {
-				led.setTimeBetweenBlinksSeconds(LED.ledConstants.DEFAULT_TIME_BETWEEN_BLINKS_SECOND());
-			}
-
-			@Override
-			public void execute() {
-				led.blinkWithCurrentPattern();
-			}
-
-		}, "Enable LED Blink");
-	}
-
-	public Command disableBlink() {
-		return led.asSubsystemCommand(new InstantCommand(() -> {
-			if (blinkCommand != null) {
-				blinkCommand.cancel();
-			}
-		}), "Disable LED enableBlink");
-	}
-
-	public Command enableScroll() {
 		return led.asSubsystemCommand(
-			new InstantCommand(() -> led.enableScroll(LED.ledConstants.SCROLL_SPEED_PER_METER_PER_SECOND())),
-			"Enable LED Scroll"
+
+			new InstantCommand(() -> {
+				led.setTimeBetweenBlinksSeconds(timeBetweenBlinksSeconds);
+				led.blinkWithCurrentPattern();
+			})
+
+			,
+			"Enable LED Blink"
 		);
 	}
 
-	public Command enableScroll(LinearVelocity metersPerSecondVelocity) {
-		return led.asSubsystemCommand(new InstantCommand(() -> led.enableScroll(metersPerSecondVelocity)), "Enable LED Scroll");
+	public Command enableBlink() {
+		return enableBlink(LED.ledConstants.DEFAULT_TIME_BETWEEN_BLINKS_SECOND());
 	}
 
-	public Command disableScroll() {
-		return led.asSubsystemCommand(new InstantCommand(() -> led.setGenericPattern(led.getBasePattern())), "Disable LED Scroll");
+	public Command disableBlinkOrScroll() {
+		return led.asSubsystemCommand(new InstantCommand(() -> led.disableEffect()), "Disable LED Blink");
+	}
+
+	public Command enableScroll() {
+		return enableScroll(LED.ledConstants.SCROLL_SPEED_PER_METER_PER_SECOND());
+	}
+
+	public Command enableScroll(LinearVelocity metersPerSecondVelocity) {
+		return led.asSubsystemCommand(new InstantCommand(() -> {
+			LED.metersPerSecondScrollSpeed = metersPerSecondVelocity;
+			led.enableScroll();
+		}), "Enable LED Scroll");
 	}
 
 }

@@ -9,13 +9,14 @@ public enum JoystickType {
 	NONE;
 
 	public static JoystickType detect(JoystickPort port) {
-		if (!DriverStation.isJoystickConnected(port.getPort())) {
+		String name = DriverStation.getJoystickName(port.getPort()).toLowerCase();
+
+		if (name.isEmpty()) {
 			return NONE;
 		}
-		if (DriverStation.getJoystickIsXbox(port.getPort())) {
+		if (name.contains("xbox")) {
 			return XBOX;
 		}
-		String name = DriverStation.getJoystickName(port.getPort()).toLowerCase();
 		if (name.contains("wireless controller") || name.contains("dualsense")) {
 			return PS5;
 		}

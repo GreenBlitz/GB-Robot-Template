@@ -8,6 +8,7 @@ import frc.robot.Robot;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
+import org.littletonrobotics.junction.Logger;
 
 public class SmartJoystick {
 
@@ -87,6 +88,7 @@ public class SmartJoystick {
 			type = JoystickType.detect(port);
 			lastDetectTime = now;
 		}
+		Logger.recordOutput(getLogPath(), type);
 		return type;
 	}
 

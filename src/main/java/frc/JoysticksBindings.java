@@ -1,6 +1,5 @@
 package frc;
 
-import frc.joysticks.Axis;
 import frc.joysticks.JoystickPorts;
 import frc.joysticks.SmartJoystick;
 import frc.robot.Robot;
@@ -30,13 +29,13 @@ public class JoysticksBindings {
 
 	public static void updateChassisDriverInputs() {
 		if (MAIN_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.getAxisValue(Axis.RIGHT_X);
+			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.get();
+			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.get();
+			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.RIGHT_X.get();
 		} else if (THIRD_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.getAxisValue(Axis.RIGHT_X);
+			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.get();
+			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.get();
+			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.get();
 		} else {
 			chassisDriverInputs.xPower = 0;
 			chassisDriverInputs.yPower = 0;

@@ -1,34 +1,31 @@
 package frc.joysticks;
 
-enum ButtonID {
+public enum ButtonID {
 
-	A(1),
-	B(2),
-	X(3),
-	Y(4),
+	A(1, 2),
+	B(2, 3),
+	X(3, 1),
+	Y(4, 4),
+	L1(5, 5),
+	R1(6, 6),
+	BACK(7, 9),
+	START(8, 10),
+	L3(9, 11),
+	R3(10, 12);
 
-	L1(5),
-	R1(6),
+	private final int xboxId, ps5Id;
 
-	BACK(7),
-	START(8),
-
-	L3(9),
-	R3(10),
-
-	POV_UP(0),
-	POV_RIGHT(90),
-	POV_DOWN(180),
-	POV_LEFT(270);
-
-	private final int id;
-
-	ButtonID(int id) {
-		this.id = id;
+	ButtonID(int xboxId, int ps5Id) {
+		this.xboxId = xboxId;
+		this.ps5Id = ps5Id;
 	}
 
-	public int getId() {
-		return id;
+	public int getId(JoystickType type) {
+		return switch (type) {
+			case XBOX -> xboxId;
+			case PS5 -> ps5Id;
+			case NONE -> -1;
+		};
 	}
 
 }

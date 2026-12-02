@@ -2,7 +2,7 @@ package frc.robot.subsystems.arm;
 
 import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.math.geometry.Rotation2d;
-import frc.joysticks.Axis;
+import frc.joysticks.AxisID;
 import frc.joysticks.SmartJoystick;
 import frc.robot.Robot;
 import frc.robot.hardware.interfaces.*;
@@ -130,7 +130,7 @@ public class Arm extends GBSubsystem {
 		// Check limits
 		joystick.R1.whileTrue(
 			commandsBuilder
-				.setPower(() -> joystick.getAxisValue(Axis.LEFT_Y) * maxCalibrationPower + (getKgVoltage() / BatteryUtil.getCurrentVoltage()))
+				.setPower(() -> joystick.getAxisValue(AxisID.LEFT_Y) * maxCalibrationPower + (getKgVoltage() / BatteryUtil.getCurrentVoltage()))
 		);
 
 		// Calibrate feed forward using sys id:

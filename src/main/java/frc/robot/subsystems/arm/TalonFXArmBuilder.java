@@ -6,12 +6,16 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.simulation.SingleJointedArmSim;
+import org.wpilib.command2.sysid.SysIdRoutine;
 import frc.robot.Robot;
+import frc.robot.RobotConstants;
 import frc.robot.hardware.interfaces.IDynamicMotionMagicRequest;
-import frc.robot.hardware.interfaces.IFeedForwardRequest;
-import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.interfaces.VelocityPositionRequest;
-import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
@@ -20,465 +24,257 @@ import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
 import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
-import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.utils.AngleUnit;
-import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.Models;
-import org.wpilib.simulation.SingleJointedArmSim;
 
 public class TalonFXArmBuilder {
 
-  public static DynamicMotionMagicArm buildDynamicMotionMagicArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      boolean isInverted,
-      boolean isContinuousWrap,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs realSlotsConfig,
-      Slot0Configs simulationSlotsConfig,
-      double currentLimit,
-      double signalsFrequency,
-      double arbitraryFeedForward,
-      Rotation2d forwardSoftwareLimit,
-      Rotation2d reverseSoftwareLimit,
-      ArmSimulationConstants simulationConstants,
-      Rotation2d defaultMaxAccelerationRPSSquare,
-      Rotation2d defaultMaxVelocityRPS) {
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            talonFXFollowerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                talonFXFollowerConfig,
-                feedbackConfigs.RotorToSensorRatio * feedbackConfigs.SensorToMechanismRatio));
+	private final TalonFXConfiguration config;
+	private TalonFXFollowerConfig talonFXFollowerConfig = new TalonFXFollowerConfig();
+	private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
+	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
+	private double arbitraryFeedForward = 0.0;
+	private ArmSimulationConstants simulationConstants = null;
+	private boolean enableFOC = true;
 
-    ArmSignals signals = buildSignals(motor, signalsFrequency, deviceID.busChain());
+	public TalonFXArmBuilder() {
+		this.config = new TalonFXConfiguration();
+	}
 
-    Phoenix6Request<Double> voltageRequest = buildVoltageRequest();
+	public TalonFXArmBuilder withSupplyCurrentLimit(double currentLimit) {
+		config.CurrentLimits.SupplyCurrentLimitEnable = true;
+		config.CurrentLimits.SupplyCurrentLimit = currentLimit;
+		return this;
+	}
 
-    IDynamicMotionMagicRequest positionRequest =
-        Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
-            new DynamicMotionMagicVoltage(
-                signals.position().getLatestValue().getRotations(),
-                defaultMaxVelocityRPS.getRotations(),
-                defaultMaxAccelerationRPSSquare.getRotations()),
-            arbitraryFeedForward,
-            true);
-    TalonFXConfiguration configuration =
-        buildConfiguration(
-            feedbackConfigs,
-            simulationSlotsConfig,
-            realSlotsConfig,
-            forwardSoftwareLimit,
-            reverseSoftwareLimit,
-            isInverted,
-            isContinuousWrap,
-            currentLimit);
-    addMotionMagicConfig(configuration, defaultMaxVelocityRPS, defaultMaxAccelerationRPSSquare);
-    motor.applyConfiguration(configuration);
+	public TalonFXArmBuilder withDisableFOC() {
+		enableFOC = false;
+		return this;
+	}
 
-    return new DynamicMotionMagicArm(
-        logPath,
-        motor,
-        signals,
-        voltageRequest,
-        positionRequest,
-        defaultMaxAccelerationRPSSquare,
-        defaultMaxVelocityRPS,
-        configuration.Slot0.kG);
-  }
+	public TalonFXArmBuilder withStatorCurrentLimit(double currentLimit) {
+		config.CurrentLimits.StatorCurrentLimitEnable = true;
+		config.CurrentLimits.StatorCurrentLimit = currentLimit;
+		return this;
+	}
 
-  public static Arm buildMotionMagicArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      boolean isInverted,
-      boolean isContinuousWrap,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs realSlotsConfig,
-      Slot0Configs simulationSlotsConfig,
-      double currentLimit,
-      double signalsFrequency,
-      double arbitraryFeedForward,
-      Rotation2d forwardSoftwareLimit,
-      Rotation2d reverseSoftwareLimit,
-      ArmSimulationConstants simulationConstants,
-      Rotation2d defaultMaxAccelerationRPSSquare,
-      Rotation2d defaultMaxVelocityRPS) {
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            talonFXFollowerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                talonFXFollowerConfig,
-                feedbackConfigs.RotorToSensorRatio * feedbackConfigs.SensorToMechanismRatio));
+	public TalonFXArmBuilder withInverted(boolean isInverted) {
+		config.MotorOutput.Inverted = isInverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+		return this;
+	}
 
-    ArmSignals signals = buildSignals(motor, signalsFrequency, deviceID.busChain());
+	public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig talonFXFollowerConfig) {
+		this.talonFXFollowerConfig = talonFXFollowerConfig;
+		return this;
+	}
 
-    Phoenix6Request<Double> voltageRequest = buildVoltageRequest();
+	public TalonFXArmBuilder withSysIdRoutineConfig(SysIdRoutine.Config sysIdRoutineConfig) {
+		this.sysIdRoutineConfig = sysIdRoutineConfig;
+		return this;
+	}
 
-    Phoenix6FeedForwardRequest positionRequest =
-        Phoenix6RequestBuilder.buildMotionMagicRequest(
-            new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
-            arbitraryFeedForward,
-            true);
-    TalonFXConfiguration configuration =
-        (buildConfiguration(
-            feedbackConfigs,
-            simulationSlotsConfig,
-            realSlotsConfig,
-            forwardSoftwareLimit,
-            reverseSoftwareLimit,
-            isInverted,
-            isContinuousWrap,
-            currentLimit));
-    addMotionMagicConfig(configuration, defaultMaxVelocityRPS, defaultMaxAccelerationRPSSquare);
-    motor.applyConfiguration(configuration);
+	public TalonFXArmBuilder withFeedbackConfigs(FeedbackConfigs feedbackConfigs) {
+		this.config.Feedback = feedbackConfigs;
+		return this;
+	}
 
-    return new Arm(
-        logPath, motor, signals, voltageRequest, positionRequest, configuration.Slot0.kG);
-  }
+	public TalonFXArmBuilder withSlotsConfig(Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
+		this.config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
+		return this;
+	}
 
-  public static CurrentControlArm buildCurrentControlArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      boolean isInverted,
-      boolean isContinuesWrap,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs realSlotsConfig,
-      Slot0Configs simulationSlotsConfig,
-      double currentLimit,
-      double signalsFrequency,
-      ArmSimulationConstants simulationConstants) {
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            talonFXFollowerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                talonFXFollowerConfig,
-                feedbackConfigs.RotorToSensorRatio * feedbackConfigs.SensorToMechanismRatio));
+	public TalonFXArmBuilder withSignalsFrequency(double signalsFrequency) {
+		this.signalsFrequency = signalsFrequency;
+		return this;
+	}
 
-    ArmSignals signals = buildSignals(motor, signalsFrequency, deviceID.busChain());
+	public TalonFXArmBuilder withArbitraryFeedForward(double arbitraryFeedForward) {
+		this.arbitraryFeedForward = arbitraryFeedForward;
+		return this;
+	}
 
-    Phoenix6Request<Double> voltageRequest = buildVoltageRequest();
+	public TalonFXArmBuilder withForwardSoftwareLimit(Rotation2d forwardSoftwareLimit) {
+		config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = forwardSoftwareLimit.getRotations();
+		config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+		return this;
+	}
 
-    IFeedForwardRequest positionRequest =
-        Phoenix6RequestBuilder.buildVelocityPositionRequest(new PositionVoltage(0), 0, true);
+	public TalonFXArmBuilder withReverseSoftwareLimit(Rotation2d reverseSoftwareLimit) {
+		config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = reverseSoftwareLimit.getRotations();
+		config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+		return this;
+	}
 
-    IRequest<Double> currentRequest =
-        Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
+	public TalonFXArmBuilder withSimulationConstants(ArmSimulationConstants simulationConstants) {
+		this.simulationConstants = simulationConstants;
+		return this;
+	}
 
-    TalonFXConfiguration configuration =
-        buildConfiguration(
-            feedbackConfigs,
-            simulationSlotsConfig,
-            realSlotsConfig,
-            isInverted,
-            isContinuesWrap,
-            currentLimit);
-    motor.applyConfiguration(configuration);
-    return new CurrentControlArm(
-        logPath,
-        motor,
-        signals,
-        voltageRequest,
-        positionRequest,
-        currentRequest,
-        configuration.Slot0.kG);
-  }
+	public TalonFXArmBuilder withContinuesWrap() {
+		config.ClosedLoopGeneral.ContinuousWrap = true;
+		return this;
+	}
 
-  public static CurrentControlArm buildCurrentControlArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      boolean isInverted,
-      boolean isContinuousWrap,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs realSlotsConfig,
-      Slot0Configs simulationSlotsConfig,
-      double currentLimit,
-      double signalsFrequency,
-      Rotation2d forwardSoftwareLimit,
-      Rotation2d reverseSoftwareLimit,
-      ArmSimulationConstants simulationConstants) {
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            talonFXFollowerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                talonFXFollowerConfig,
-                feedbackConfigs.RotorToSensorRatio * feedbackConfigs.SensorToMechanismRatio));
+	public TalonFXArmBuilder withBrake() {
+		config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+		return this;
+	}
 
-    ArmSignals signals = buildSignals(motor, signalsFrequency, deviceID.busChain());
+	public DynamicMotionMagicArm buildDynamicMotionMagicArm(
+		String logPath,
+		Phoenix6DeviceID deviceID,
+		Rotation2d maxVelocityRPS,
+		Rotation2d maxAccelerationRPSSquared
+	) {
+		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquared.getRotations();
 
-    Phoenix6Request<Double> voltageRequest = buildVoltageRequest();
+		TalonFXMotor motor = buildMotor(logPath, deviceID);
+		ArmSignals signals = buildSignals(motor);
 
-    IFeedForwardRequest positionRequest =
-        Phoenix6RequestBuilder.buildVelocityPositionRequest(new PositionVoltage(0), 0, true);
+		IDynamicMotionMagicRequest positionRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
+			new DynamicMotionMagicVoltage(
+				signals.position().getLatestValue().getRotations(),
+				maxVelocityRPS.getRotations(),
+				maxAccelerationRPSSquared.getRotations()
+			),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
-    IRequest<Double> currentRequest =
-        Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
+		return new DynamicMotionMagicArm(
+			logPath,
+			motor,
+			signals,
+			buildVoltageRequest(),
+			buildCurrentRequest(),
+			positionRequest,
+			maxAccelerationRPSSquared,
+			maxVelocityRPS,
+			config.Slot0.kG
+		);
+	}
 
-    TalonFXConfiguration configuration =
-        buildConfiguration(
-            feedbackConfigs,
-            simulationSlotsConfig,
-            realSlotsConfig,
-            forwardSoftwareLimit,
-            reverseSoftwareLimit,
-            isInverted,
-            isContinuousWrap,
-            currentLimit);
-    motor.applyConfiguration(configuration);
-    return new CurrentControlArm(
-        logPath,
-        motor,
-        signals,
-        voltageRequest,
-        positionRequest,
-        currentRequest,
-        configuration.Slot0.kG);
-  }
+	public Arm buildMotionMagicArm(String logPath, Phoenix6DeviceID deviceID, Rotation2d maxVelocityRPS, Rotation2d maxAccelerationRPSSquare) {
+		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquare.getRotations();
 
-  private static TalonFXConfiguration buildConfiguration(
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs simulationConfigSlots,
-      Slot0Configs realConfigSlots,
-      boolean isInverted,
-      boolean isContinuesWrap,
-      double currentLimit) {
-    TalonFXConfiguration config = new TalonFXConfiguration();
+		TalonFXMotor motor = buildMotor(logPath, deviceID);
 
-    switch (Robot.ROBOT_TYPE) {
-      case REAL, REPLAY -> {
-        config.Slot0 = realConfigSlots;
-      }
-      case SIMULATION -> {
-        config.Slot0 = simulationConfigSlots;
-      }
-    }
-    config.Feedback = feedbackConfigs;
+		ArmSignals signals = buildSignals(motor);
 
-    config.CurrentLimits.StatorCurrentLimitEnable = true;
-    config.CurrentLimits.StatorCurrentLimit = currentLimit;
+		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildMotionMagicRequest(
+			new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
-    config.MotorOutput.Inverted =
-        isInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive;
-    config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+		return new Arm(logPath, motor, signals, buildVoltageRequest(), buildCurrentRequest(), positionRequest, config.Slot0.kG);
+	}
 
-    return config;
-  }
+	public Arm buildArm(String logPath, Phoenix6DeviceID deviceID) {
+		TalonFXMotor motor = buildMotor(logPath, deviceID);
 
-  public static Arm buildArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      boolean isInverted,
-      boolean isContinuousWrap,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs realSlotsConfig,
-      Slot0Configs simulationSlotsConfig,
-      double currentLimit,
-      double signalsFrequency,
-      double arbitraryFeedForward,
-      Rotation2d forwardSoftwareLimit,
-      Rotation2d reverseSoftwareLimit,
-      ArmSimulationConstants simulationConstants) {
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            talonFXFollowerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                talonFXFollowerConfig,
-                feedbackConfigs.RotorToSensorRatio * feedbackConfigs.SensorToMechanismRatio));
+		ArmSignals signals = buildSignals(motor);
 
-    ArmSignals signals = buildSignals(motor, signalsFrequency, deviceID.busChain());
+		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
+			new PositionVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
-    Phoenix6Request<Double> voltageRequest = buildVoltageRequest();
+		return new Arm(logPath, motor, signals, buildVoltageRequest(), buildCurrentRequest(), positionRequest, config.Slot0.kG);
+	}
 
-    Phoenix6FeedForwardRequest positionRequest =
-        Phoenix6RequestBuilder.buildVelocityPositionRequest(
-            new PositionVoltage(signals.position().getLatestValue().getRotations()),
-            arbitraryFeedForward,
-            true);
+	public VelocityPositionArm buildVelocityPositionArm(String logPath, Phoenix6DeviceID deviceID) {
+		TalonFXMotor motor = buildMotor(logPath, deviceID);
 
-    TalonFXConfiguration configuration =
-        buildConfiguration(
-            feedbackConfigs,
-            simulationSlotsConfig,
-            realSlotsConfig,
-            forwardSoftwareLimit,
-            reverseSoftwareLimit,
-            isInverted,
-            isContinuousWrap,
-            currentLimit);
-    motor.applyConfiguration(configuration);
-    return new Arm(
-        logPath, motor, signals, voltageRequest, positionRequest, configuration.Slot0.kG);
-  }
+		ArmSignals signals = buildSignals(motor);
 
-  public static VelocityPositionArm buildVelocityPositionArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      boolean isInverted,
-      boolean isContinuousWrap,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs realSlotsConfig,
-      Slot0Configs simulationSlotsConfig,
-      double currentLimit,
-      double signalsFrequency,
-      double arbitraryFeedForward,
-      Rotation2d forwardSoftwareLimit,
-      Rotation2d reverseSoftwareLimit,
-      ArmSimulationConstants simulationConstants) {
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            talonFXFollowerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                talonFXFollowerConfig,
-                feedbackConfigs.RotorToSensorRatio * feedbackConfigs.SensorToMechanismRatio));
+		VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
+			new PositionVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
+		);
 
-    ArmSignals signals = buildSignals(motor, signalsFrequency, deviceID.busChain());
+		return new VelocityPositionArm(
+			logPath,
+			motor,
+			signals,
+			buildVoltageRequest(),
+			buildCurrentRequest(),
+			velocityPositionRequest,
+			config.Slot0.kG
+		);
+	}
 
-    Phoenix6Request<Double> voltageRequest = buildVoltageRequest();
 
-    VelocityPositionRequest velocityPositionRequest =
-        Phoenix6RequestBuilder.buildVelocityPositionRequest(
-            new PositionVoltage(signals.position().getLatestValue().getRotations()),
-            arbitraryFeedForward,
-            true);
+	private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
+		TalonFXMotor motor = new TalonFXMotor(
+			logPath,
+			deviceID,
+			talonFXFollowerConfig,
+			sysIdRoutineConfig,
+			buildSimulation(
+				simulationConstants,
+				talonFXFollowerConfig,
+				config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio
+			)
+		);
+		motor.applyConfiguration(config);
+		return motor;
+	}
 
-    TalonFXConfiguration configuration =
-        buildConfiguration(
-            feedbackConfigs,
-            simulationSlotsConfig,
-            realSlotsConfig,
-            forwardSoftwareLimit,
-            reverseSoftwareLimit,
-            isInverted,
-            isContinuousWrap,
-            currentLimit);
-    motor.applyConfiguration(configuration);
-    return new VelocityPositionArm(
-        logPath, motor, signals, voltageRequest, velocityPositionRequest, configuration.Slot0.kG);
-  }
+	private SingleJointedArmSimulation buildSimulation(
+		ArmSimulationConstants simulationConstants,
+		TalonFXFollowerConfig followerConfig,
+		double gearing
+	) {
+		if (simulationConstants == null) {
+			return null;
+		}
+		return new SingleJointedArmSimulation(
+			new SingleJointedArmSim(
+				Models.singleJointedArmFromPhysicalConstants(
+					DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
+					simulationConstants.momentOfInertiaKgMeterSquared(),
+					gearing
+				),
+				DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
+				gearing,
+				simulationConstants.armLengthMeters(),
+				simulationConstants.minPosition().getRadians(),
+				simulationConstants.maxPosition().getRadians(),
+				false,
+				simulationConstants.startingPosition().getRadians()
+			),
+			gearing
+		);
+	}
 
-  private static TalonFXConfiguration buildConfiguration(
-      FeedbackConfigs feedbackConfigs,
-      Slot0Configs simulationConfigSlots,
-      Slot0Configs realConfigSlots,
-      Rotation2d forwardSoftwareLimit,
-      Rotation2d reverseSoftwareLimit,
-      boolean isInverted,
-      boolean isContinuousWrap,
-      double currentLimit) {
-    TalonFXConfiguration config = new TalonFXConfiguration();
+	private Phoenix6Request<Double> buildVoltageRequest() {
+		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
+	}
 
-    switch (Robot.ROBOT_TYPE) {
-      case REAL, REPLAY -> {
-        config.Slot0 = realConfigSlots;
-      }
-      case SIMULATION -> {
-        config.Slot0 = simulationConfigSlots;
-      }
-    }
-    config.Feedback = feedbackConfigs;
+	private Phoenix6Request<Double> buildCurrentRequest() {
+		return Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
+	}
 
-    config.ClosedLoopGeneral.ContinuousWrap = isContinuousWrap;
+	private ArmSignals buildSignals(TalonFXMotor motor) {
+		Phoenix6AngleSignal velocity = Phoenix6SignalBuilder
+			.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
+		return new ArmSignals(
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain()),
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getTorqueCurrent(), signalsFrequency, motor.getBusChain()),
+			velocity,
+			Phoenix6SignalBuilder.buildLatencySignalWithoutRegisteringSlope(
+				motor.getDevice().getPosition(),
+				velocity.getSignal(),
+				signalsFrequency,
+				AngleUnit.ROTATIONS,
+				motor.getBusChain()
+			)
+		);
+	}
 
-    config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = reverseSoftwareLimit.getRotations();
-    config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = forwardSoftwareLimit.getRotations();
-    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-    config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-
-    config.CurrentLimits.StatorCurrentLimitEnable = true;
-    config.CurrentLimits.StatorCurrentLimit = currentLimit;
-
-    config.MotorOutput.Inverted =
-        isInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive;
-    config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-
-    return config;
-  }
-
-  private static void addMotionMagicConfig(
-      TalonFXConfiguration config, Rotation2d maxVelocity, Rotation2d maxAcceleration) {
-    config.MotionMagic.MotionMagicAcceleration = maxAcceleration.getRotations();
-    config.MotionMagic.MotionMagicCruiseVelocity = maxVelocity.getRotations();
-  }
-
-  private static SingleJointedArmSimulation buildSimulation(
-      ArmSimulationConstants simulationConstants,
-      TalonFXFollowerConfig followerConfig,
-      double gearing) {
-    return new SingleJointedArmSimulation(
-        new SingleJointedArmSim(
-            Models.singleJointedArmFromPhysicalConstants(
-                DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
-                simulationConstants.momentOfInertiaKgMeterSquared(),
-                gearing),
-            DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
-            gearing,
-            simulationConstants.armLengthMeters(),
-            simulationConstants.minPosition().getRadians(),
-            simulationConstants.maxPosition().getRadians(),
-            false,
-            simulationConstants.startingPosition().getRadians()),
-        gearing);
-  }
-
-  private static Phoenix6Request<Double> buildVoltageRequest() {
-    return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
-  }
-
-  private static ArmSignals buildSignals(
-      TalonFXMotor motor, double signalFrequency, BusChain busChain) {
-    Phoenix6AngleSignal velocity =
-        Phoenix6SignalBuilder.buildAngleSignal(
-            motor.getDevice().getVelocity(), signalFrequency, AngleUnit.ROTATIONS, busChain);
-    return new ArmSignals(
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getMotorVoltage(), signalFrequency, busChain),
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getStatorCurrent(), signalFrequency, busChain),
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getTorqueCurrent(), signalFrequency, busChain),
-        velocity,
-        Phoenix6SignalBuilder.buildLatencySignalWithoutRegisteringSlope(
-            motor.getDevice().getPosition(),
-            velocity.getSignal(),
-            signalFrequency,
-            AngleUnit.ROTATIONS,
-            busChain));
-  }
 }

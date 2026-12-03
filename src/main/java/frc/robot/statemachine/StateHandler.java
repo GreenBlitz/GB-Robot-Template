@@ -1,4 +1,4 @@
-package frc.robot.statemachine.stateHandlers;
+package frc.robot.statemachine;
 
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.Command;

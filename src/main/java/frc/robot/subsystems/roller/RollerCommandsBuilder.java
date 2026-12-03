@@ -1,6 +1,5 @@
 package frc.robot.subsystems.roller;
 
-import frc.robot.subsystems.SubsystemCommandsBuilder;
 import frc.utils.utilcommands.InitExecuteCommand;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -9,7 +8,7 @@ import org.wpilib.command2.DeferredCommand;
 import org.wpilib.command2.RunCommand;
 import org.wpilib.math.geometry.Rotation2d;
 
-public class RollerCommandsBuilder implements SubsystemCommandsBuilder {
+public class RollerCommandsBuilder {
 
   private final Roller motor;
 

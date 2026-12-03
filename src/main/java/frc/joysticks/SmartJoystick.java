@@ -13,7 +13,7 @@ import org.littletonrobotics.junction.Logger;
 public class SmartJoystick {
 
 	private static final double DEADZONE = 0.07;
-	private static final double REDETECT_PERIOD_SECONDS = 0.2;
+	private static final double REDETECT_JOYSTICK_TYPE_PERIOD_SECONDS = 0.2;
 
 	public final Trigger A, B, X, Y, L1, R1, START, BACK, L3, R3;
 	public final Trigger POV_UP, POV_RIGHT, POV_DOWN, POV_LEFT;
@@ -84,7 +84,7 @@ public class SmartJoystick {
 
 	public JoystickType getType() {
 		double now = Timer.getFPGATimestamp();
-		if (now - lastDetectTime >= REDETECT_PERIOD_SECONDS) {
+		if (now - lastDetectTime >= REDETECT_JOYSTICK_TYPE_PERIOD_SECONDS) {
 			type = JoystickType.detect(port);
 			lastDetectTime = now;
 		}

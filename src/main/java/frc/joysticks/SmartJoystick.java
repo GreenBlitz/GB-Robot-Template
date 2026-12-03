@@ -69,6 +69,7 @@ public class SmartJoystick {
 		if (Robot.ROBOT_TYPE.isReal() && alertOnDisconnect) {
 			AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/DisconnectedAt", () -> !isConnected(), true));
 		}
+		JoystickManager.addJoystick(this);
 	}
 
 	private Trigger button(ButtonID map) {
@@ -83,13 +84,16 @@ public class SmartJoystick {
 	}
 
 	public JoystickType getType() {
+		return type;
+	}
+
+	public void redetect() {
 		double now = Timer.getFPGATimestamp();
 		if (now - lastDetectTime >= REDETECT_JOYSTICK_TYPE_PERIOD_SECONDS) {
 			type = JoystickType.detect(port);
 			lastDetectTime = now;
 		}
 		Logger.recordOutput(getLogPath(), type);
-		return type;
 	}
 
 	GenericHID getJoystick() {

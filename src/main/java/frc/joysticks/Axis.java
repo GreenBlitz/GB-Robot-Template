@@ -8,12 +8,12 @@ public class Axis {
 	private static final double DEFAULT_THRESHOLD_FOR_AXIS_BUTTON = 0.1;
 
 	private final SmartJoystick joystick;
-	private final AxisID map;
+	private final AxisID id;
 	private final double deadzone;
 
-	Axis(SmartJoystick joystick, AxisID map, double deadzone) {
+	Axis(SmartJoystick joystick, AxisID id, double deadzone) {
 		this.joystick = joystick;
-		this.map = map;
+		this.id = id;
 		this.deadzone = deadzone;
 	}
 
@@ -22,8 +22,9 @@ public class Axis {
 		if (type == JoystickType.NONE) {
 			return 0;
 		}
-		double value = joystick.getJoystick().getRawAxis(map.getId(type));
-		return map.isInverted() ? -value : value;
+
+		double reading = joystick.getJoystick().getRawAxis(id.getId(type));
+		return id.toWantedRange(reading, type);
 	}
 
 	public double getValue() {

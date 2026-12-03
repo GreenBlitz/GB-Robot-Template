@@ -114,8 +114,9 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
     imuYawBuffer.addSample(
         data.getTimestampSeconds(), Rotation2d.fromRadians(data.getIMUOrientation().get().getZ()));
     data.getIMU3DAccelerationG()
-        .ifPresent(acceleration ->
-            imu3DAccelerationGBuffer.addSample(data.getTimestampSeconds(), acceleration));
+        .ifPresent(
+            acceleration ->
+                imu3DAccelerationGBuffer.addSample(data.getTimestampSeconds(), acceleration));
 
     lastOdometryData.setWheelPositions(data.getWheelPositions());
     lastOdometryData.setWheelVelocities(data.getWheelVelocities());
@@ -182,23 +183,25 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 
     lastOdometryData
         .getIMU3DAccelerationG()
-        .ifPresent(imu3DAcceleration ->
-            Logger.recordOutput(
-                logPath + "/isAccelerationDetectingCollision",
-                PoseUtil.isAccelerationDetectingCollision(
-                    imu3DAcceleration.toTranslation2d(),
-                    WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G)));
+        .ifPresent(
+            imu3DAcceleration ->
+                Logger.recordOutput(
+                    logPath + "/isAccelerationDetectingCollision",
+                    PoseUtil.isAccelerationDetectingCollision(
+                        imu3DAcceleration.toTranslation2d(),
+                        WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G)));
 
     lastOdometryData
         .getIMUOrientation()
-        .ifPresent(imuOrientation ->
-            Logger.recordOutput(
-                logPath + "/isTilted",
-                PoseUtil.isTilted(
-                    Rotation2d.fromRadians(imuOrientation.getX()),
-                    Rotation2d.fromRadians(imuOrientation.getY()),
-                    WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_ROLL,
-                    WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_PITCH)));
+        .ifPresent(
+            imuOrientation ->
+                Logger.recordOutput(
+                    logPath + "/isTilted",
+                    PoseUtil.isTilted(
+                        Rotation2d.fromRadians(imuOrientation.getX()),
+                        Rotation2d.fromRadians(imuOrientation.getY()),
+                        WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_ROLL,
+                        WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_PITCH)));
 
     Logger.recordOutput(
         logPath + "/areModulesSkidding",
@@ -216,13 +219,14 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
     getEstimatedPoseToIMUYawDifference(
             imuYawBuffer.getSample(visionRobotPoseObservation.timestampSeconds()),
             visionRobotPoseObservation.timestampSeconds())
-        .ifPresent(yawDifference -> {
-          poseToIMUYawDifferenceBuffer.insert(yawDifference);
+        .ifPresent(
+            yawDifference -> {
+              poseToIMUYawDifferenceBuffer.insert(yawDifference);
 
-          if (!isIMUOffsetCalibrated) {
-            updateIsIMUOffsetCalibrated();
-          }
-        });
+              if (!isIMUOffsetCalibrated) {
+                updateIsIMUOffsetCalibrated();
+              }
+            });
   }
 
   private void updateIsIMUOffsetCalibrated() {
@@ -254,10 +258,11 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
     boolean isColliding =
         imu3DAccelerationGBuffer
             .getSample(visionObservation.timestampSeconds())
-            .map(imuAccelerationG ->
-                PoseUtil.isAccelerationDetectingCollision(
-                    imuAccelerationG.toTranslation2d(),
-                    WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G))
+            .map(
+                imuAccelerationG ->
+                    PoseUtil.isAccelerationDetectingCollision(
+                        imuAccelerationG.toTranslation2d(),
+                        WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G))
             .orElse(false);
 
     return isColliding

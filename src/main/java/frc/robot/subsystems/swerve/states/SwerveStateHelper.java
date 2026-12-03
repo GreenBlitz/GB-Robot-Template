@@ -12,13 +12,13 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
-public class SwerveHelper {
+public class SwerveStateHelper {
 
   private final Swerve swerve;
   private final SwerveConstants swerveConstants;
   private Optional<Supplier<Pose2d>> robotPoseSupplier;
 
-  public SwerveHelper(Swerve swerve) {
+  public SwerveStateHelper(Swerve swerve) {
     this.swerve = swerve;
     this.swerveConstants = swerve.getConstants();
     this.robotPoseSupplier = Optional.empty();

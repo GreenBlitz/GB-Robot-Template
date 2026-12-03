@@ -59,10 +59,12 @@ public class SwerveCommandsBuilder {
     return swerve.asSubsystemCommand(
         new SequentialCommandGroup(
             pointWheels(new Rotation2d(), false)
-                .until(() ->
-                    modules.isSteerAtTargetPositions(
-                        SwerveConstants.CALIBRATION_MODULE_ANGLE_TOLERANCE,
-                        SwerveConstants.CALIBRATION_MODULE_ANGULAR_VELOCITY_PER_SECOND_DEADBAND)),
+                .until(
+                    () ->
+                        modules.isSteerAtTargetPositions(
+                            SwerveConstants.CALIBRATION_MODULE_ANGLE_TOLERANCE,
+                            SwerveConstants
+                                .CALIBRATION_MODULE_ANGULAR_VELOCITY_PER_SECOND_DEADBAND)),
             new ParallelDeadlineGroup(sysIdCommand, pointWheels(new Rotation2d(), false))),
         "Drive calibration");
   }
@@ -87,9 +89,12 @@ public class SwerveCommandsBuilder {
       boolean isClosedLoop,
       DriveAcceleration driveAcceleration) {
     return swerve.asSubsystemCommand(
-        new RunCommand(() ->
-            modules.setTargetVelocities(
-                velocitiesSupplier.get(), isClosedLoop, driveAcceleration.getSlewRateLimiter())),
+        new RunCommand(
+            () ->
+                modules.setTargetVelocities(
+                    velocitiesSupplier.get(),
+                    isClosedLoop,
+                    driveAcceleration.getSlewRateLimiter())),
         "Set states by " + "supplier");
   }
 
@@ -97,13 +102,14 @@ public class SwerveCommandsBuilder {
     return swerve.asSubsystemCommand(
         new SequentialCommandGroup(
             pointWheelsInCircle()
-                .until(() ->
-                    swerve
-                        .getModules()
-                        .isSteerAtTargetPositions(
-                            SwerveConstants.CALIBRATION_MODULE_ANGLE_TOLERANCE,
-                            SwerveConstants
-                                .CALIBRATION_MODULE_ANGULAR_VELOCITY_PER_SECOND_DEADBAND)),
+                .until(
+                    () ->
+                        swerve
+                            .getModules()
+                            .isSteerAtTargetPositions(
+                                SwerveConstants.CALIBRATION_MODULE_ANGLE_TOLERANCE,
+                                SwerveConstants
+                                    .CALIBRATION_MODULE_ANGULAR_VELOCITY_PER_SECOND_DEADBAND)),
             new WheelRadiusCharacterization(
                 swerve,
                 swerve.getDriveRadiusMeters(),

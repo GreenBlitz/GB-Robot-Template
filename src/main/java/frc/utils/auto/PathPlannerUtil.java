@@ -59,12 +59,14 @@ public class PathPlannerUtil {
   }
 
   public static void setupPathPlannerLogging() {
-    PathPlannerLogging.setLogActivePathCallback(activePath ->
-        Logger.recordOutput(
-            AutonomousConstants.LOG_PATH_PREFIX + "/ActivePath",
-            activePath.toArray(Pose2d[]::new)));
-    PathPlannerLogging.setLogTargetPoseCallback(targetPose ->
-        Logger.recordOutput(AutonomousConstants.LOG_PATH_PREFIX + "/TargetPose", targetPose));
+    PathPlannerLogging.setLogActivePathCallback(
+        activePath ->
+            Logger.recordOutput(
+                AutonomousConstants.LOG_PATH_PREFIX + "/ActivePath",
+                activePath.toArray(Pose2d[]::new)));
+    PathPlannerLogging.setLogTargetPoseCallback(
+        targetPose ->
+            Logger.recordOutput(AutonomousConstants.LOG_PATH_PREFIX + "/TargetPose", targetPose));
   }
 
   public static void startPathfinder() {

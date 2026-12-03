@@ -88,19 +88,20 @@ public class Limelight
           if (neuralDetectionFilter.apply(rawDetection)) {
             pipeline
                 .getDetectedObjectType(rawDetection.classId())
-                .ifPresent(objectType -> {
-                  DetectedObjectObservation observation =
-                      ObjectDetectionMath.getDetectedObjectObservation(
-                          robotRelativeCameraPose,
-                          objectType,
-                          Rotation2d.fromDegrees(rawDetection.txnc()),
-                          Rotation2d.fromDegrees(rawDetection.tync()),
-                          getTarget2dTimestampSeconds(getTarget2dValues()));
+                .ifPresent(
+                    objectType -> {
+                      DetectedObjectObservation observation =
+                          ObjectDetectionMath.getDetectedObjectObservation(
+                              robotRelativeCameraPose,
+                              objectType,
+                              Rotation2d.fromDegrees(rawDetection.txnc()),
+                              Rotation2d.fromDegrees(rawDetection.tync()),
+                              getTarget2dTimestampSeconds(getTarget2dValues()));
 
-                  if (doesObservationExist(observation)) {
-                    neuralDetections.add(observation);
-                  }
-                });
+                      if (doesObservationExist(observation)) {
+                        neuralDetections.add(observation);
+                      }
+                    });
           }
         }
       }
@@ -122,19 +123,20 @@ public class Limelight
           if (colorDetectionFilter.apply(rawTarget)) {
             pipeline
                 .getDetectedObjectType(0)
-                .ifPresent(objectType -> {
-                  DetectedObjectObservation observation =
-                      ObjectDetectionMath.getDetectedObjectObservation(
-                          robotRelativeCameraPose,
-                          objectType,
-                          Rotation2d.fromDegrees(rawTarget.txnc()),
-                          Rotation2d.fromDegrees(rawTarget.tync()),
-                          getTarget2dTimestampSeconds(getTarget2dValues()));
+                .ifPresent(
+                    objectType -> {
+                      DetectedObjectObservation observation =
+                          ObjectDetectionMath.getDetectedObjectObservation(
+                              robotRelativeCameraPose,
+                              objectType,
+                              Rotation2d.fromDegrees(rawTarget.txnc()),
+                              Rotation2d.fromDegrees(rawTarget.tync()),
+                              getTarget2dTimestampSeconds(getTarget2dValues()));
 
-                  if (doesObservationExist(observation)) {
-                    colorDetections.add(observation);
-                  }
-                });
+                      if (doesObservationExist(observation)) {
+                        colorDetections.add(observation);
+                      }
+                    });
           }
         }
       }

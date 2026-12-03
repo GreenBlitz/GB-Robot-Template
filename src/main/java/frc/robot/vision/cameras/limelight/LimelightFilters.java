@@ -73,8 +73,9 @@ public class LimelightFilters {
         Supplier<String> objectNameSupplier, DetectedObjectType... types) {
       return Filter.orAll(
           Arrays.stream(types)
-              .map(objectType ->
-                  (Filter) () -> objectType.getName().equals(objectNameSupplier.get()))
+              .map(
+                  objectType ->
+                      (Filter) () -> objectType.getName().equals(objectNameSupplier.get()))
               .toArray(Filter[]::new));
     }
   }

@@ -1,5 +1,6 @@
 package frc.robot.subsystems.arm;
 
+import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.math.geometry.Rotation2d;
 import frc.joysticks.Axis;
@@ -17,6 +18,7 @@ public class Arm extends GBSubsystem {
 	protected final ControllableMotor motor;
 	private final ArmSignals signals;
 	private final IRequest<Double> voltageRequest;
+	private final IRequest<Double> currentRequest;
 	private final IFeedForwardRequest positionRequest;
 	private final SysIdCalibrator sysIdCalibrator;
 	private final double kG;
@@ -27,6 +29,7 @@ public class Arm extends GBSubsystem {
 		ControllableMotor motor,
 		ArmSignals signals,
 		IRequest<Double> voltageRequest,
+		IRequest<Double> currentRequest,
 		IFeedForwardRequest positionRequest,
 		double kG
 	) {
@@ -34,6 +37,7 @@ public class Arm extends GBSubsystem {
 		this.motor = motor;
 		this.signals = signals;
 		this.voltageRequest = voltageRequest;
+		this.currentRequest = currentRequest;
 		this.positionRequest = positionRequest;
 		this.kG = kG;
 		this.sysIdCalibrator = new SysIdCalibrator(motor.getSysidConfigInfo(), this, (voltage) -> setVoltage(voltage + getKgVoltage()));
@@ -59,6 +63,21 @@ public class Arm extends GBSubsystem {
 
 	public Rotation2d getPosition() {
 		return signals.position().getLatestValue();
+	}
+
+	public void setCurrent(double current) {
+		Logger.recordOutput(getLogPath() + "/TargetCurrent", current);
+		motor.applyRequest(currentRequest.withSetPoint(current));
+	}
+
+	public void setCurrentWithoutLimit(double current) {
+		if (currentRequest instanceof Phoenix6Request<Double> phoenix6CurrentRequest) {
+			if (phoenix6CurrentRequest.getControlRequest() instanceof TorqueCurrentFOC torqueCurrentRequest) {
+				torqueCurrentRequest.IgnoreSoftwareLimits = true;
+				setCurrent(current);
+				torqueCurrentRequest.IgnoreSoftwareLimits = false;
+			}
+		}
 	}
 
 	public SysIdCalibrator getSysIdCalibrator() {

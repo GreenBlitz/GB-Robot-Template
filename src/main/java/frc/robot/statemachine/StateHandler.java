@@ -28,9 +28,9 @@ public abstract class StateHandler<T> {
     currentState = state;
   }
 
-  public void runByState(T state) {}
-
   public void log() {
     Logger.recordOutput(getLogPath() + "/currentState", getCurrentState().toString());
   }
+
+  public abstract void runByState(T state);
 }

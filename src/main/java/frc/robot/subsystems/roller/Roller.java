@@ -1,6 +1,7 @@
 package frc.robot.subsystems.roller;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.constants.MathConstants;
+import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.subsystems.GBSubsystem;
@@ -12,7 +13,7 @@ public class Roller extends GBSubsystem {
 	private final RollerSignals signals;
 	private final IRequest<Double> voltageRequest;
 	private final RollerCommandsBuilder commandsBuilder;
-	private Rotation2d targetPosition;
+	private Angle2d targetPosition;
 
 	public Roller(String logPath, ControllableMotor motor, RollerSignals signals, IRequest<Double> voltageRequest) {
 		super(logPath);
@@ -20,8 +21,9 @@ public class Roller extends GBSubsystem {
 		this.signals = signals;
 		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new RollerCommandsBuilder(this);
+		this.motor.resetPosition(Angle2d.fromRotations(0));
 
-		this.targetPosition = Rotation2d.kZero;
+		this.targetPosition = MathConstants.ZERO_DEGREES;
 		motor.resetPosition(targetPosition);
 		setDefaultCommand(commandsBuilder.stop());
 	}
@@ -30,7 +32,7 @@ public class Roller extends GBSubsystem {
 		return commandsBuilder;
 	}
 
-	public void updateTargetPosition(Rotation2d targetPosition) {
+	public void updateTargetPosition(Angle2d targetPosition) {
 		this.targetPosition = targetPosition;
 	}
 
@@ -58,23 +60,23 @@ public class Roller extends GBSubsystem {
 		return signals.statorCurrent().getLatestValue();
 	}
 
-	public Rotation2d getPosition() {
+	public Angle2d getPosition() {
 		return signals.position().getLatestValue();
 	}
 
-	public Rotation2d getVelocity() {
+	public Angle2d getVelocity() {
 		return signals.velocity().getLatestValue();
 	}
 
-	public boolean isAtPosition(Rotation2d position, Rotation2d tolerance) {
+	public boolean isAtPosition(Angle2d position, Angle2d tolerance) {
 		return signals.position().isNear(position, tolerance);
 	}
 
-	public boolean isBehindPosition(Rotation2d position) {
+	public boolean isBehindPosition(Angle2d position) {
 		return signals.position().isLess(position);
 	}
 
-	public boolean isPastPosition(Rotation2d position) {
+	public boolean isPastPosition(Angle2d position) {
 		return signals.position().isGreater(position);
 	}
 
@@ -88,7 +90,7 @@ public class Roller extends GBSubsystem {
 
 	public void update() {
 		motor.updateSimulation();
-		motor.updateInputs(signals.voltage(), signals.statorCurrent(), signals.velocity(), signals.position());
+		motor.updateInputs(signals.voltage(), signals.statorCurrent(), signals.position(), signals.velocity());
 		Logger.recordOutput(getLogPath() + "/PositionTarget", targetPosition);
 	}
 

@@ -204,12 +204,25 @@ public class ModuleCommandsBuilder {
 				arrPtr = -1;
 				logVals = new Double[9];
 			}
-
 			@Override
 			public void execute() {
 				writeToArr(logVals,cycle/loggityStretch);
 				arrPtr=(arrPtr+1)%9;
-				for (;logVals[arrPtr]==null;arrPtr=(arrPtr+1));
+				boolean skipNan = false;
+				//for (;logVals[arrPtr]==null;arrPtr=(arrPtr+1));
+				boolean stop = false;
+				while (!stop){
+					if (logVals[arrPtr]==null){
+						skipNan = true;
+						arrPtr=(arrPtr+1)%9;
+					} else if (Double.isNaN(logVals[arrPtr])&&skipNan){
+						skipNan= false;
+						arrPtr=(arrPtr+1)%9;
+					} else {
+						stop=true;
+					}
+				}
+				Logger.recordOutput("LoggityArr/ptr",arrPtr);
 				Logger.recordOutput("Loggity",logVals[arrPtr].doubleValue());
 				for (int idx=0; idx<logVals.length; idx++){
 					if (logVals[idx]!=null) {

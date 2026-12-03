@@ -1,7 +1,6 @@
 package frc.robot.subsystems.swerve.states;
 
 import frc.constants.MathConstants;
-import frc.robot.statemachine.stateHandlers.SubsystemStateHandler;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
@@ -13,13 +12,13 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
-public class SwerveStateHandler extends SubsystemStateHandler<SwerveState> {
+public class SwerveHelper {
 
   private final Swerve swerve;
   private final SwerveConstants swerveConstants;
   private Optional<Supplier<Pose2d>> robotPoseSupplier;
 
-  public SwerveStateHandler(Swerve swerve) {
+  public SwerveHelper(Swerve swerve) {
     this.swerve = swerve;
     this.swerveConstants = swerve.getConstants();
     this.robotPoseSupplier = Optional.empty();

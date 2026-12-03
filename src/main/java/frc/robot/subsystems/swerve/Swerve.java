@@ -14,7 +14,7 @@ import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.robot.subsystems.swerve.states.DriveRelative;
 import frc.robot.subsystems.swerve.states.LoopMode;
 import frc.robot.subsystems.swerve.states.SwerveState;
-import frc.robot.subsystems.swerve.states.SwerveStateHandler;
+import frc.robot.subsystems.swerve.states.SwerveHelper;
 import frc.robot.subsystems.swerve.states.heading.HeadingControl;
 import frc.robot.subsystems.swerve.states.heading.HeadingStabilizer;
 import frc.utils.auto.PathPlannerUtil;
@@ -44,7 +44,7 @@ public class Swerve extends GBSubsystem {
   private final SwerveDriveKinematics kinematics;
   private final HeadingStabilizer headingStabilizer;
   private final SwerveCommandsBuilder commandsBuilder;
-  private final SwerveStateHandler stateHandler;
+  private final SwerveHelper helper;
   private final LoggedNetworkNumber calibrationVoltageTunable;
 
   private SwerveState currentState;
@@ -65,7 +65,7 @@ public class Swerve extends GBSubsystem {
     this.kinematics = new SwerveDriveKinematics(modules.getModulePositionsFromCenterMeters());
     this.headingSupplier = () -> imu.getWrappedYaw().getValue();
     this.headingStabilizer = new HeadingStabilizer(this.constants);
-    this.stateHandler = new SwerveStateHandler(this);
+    this.helper = new SwerveHelper(this);
     this.commandsBuilder = new SwerveCommandsBuilder(this);
 
     this.calibrationVoltageTunable =
@@ -94,8 +94,8 @@ public class Swerve extends GBSubsystem {
     return constants;
   }
 
-  public SwerveStateHandler getStateHandler() {
-    return stateHandler;
+  public SwerveHelper getHelper() {
+    return helper;
   }
 
   public void configPathPlanner(
@@ -253,7 +253,7 @@ public class Swerve extends GBSubsystem {
   protected void driveByState(ChassisVelocities velocities, SwerveState swerveState) {
     this.currentState = swerveState;
 
-    velocities = stateHandler.applyAimAssistOnChassisVelocities(velocities, swerveState);
+    velocities = helper.applyAimAssistOnChassisVelocities(velocities, swerveState);
     velocities = handleHeadingControl(velocities, swerveState);
     if (SwerveMath.isStill(velocities, SwerveConstants.DEADBANDS)) {
       modules.stop();
@@ -290,7 +290,7 @@ public class Swerve extends GBSubsystem {
   private void applyVelocities(ChassisVelocities velocities, SwerveState swerveState) {
     SwerveModuleVelocity[] swerveModuleVelocities =
         kinematics.toSwerveModuleVelocities(
-            velocities, stateHandler.getRotationAxis(swerveState.getRotateAxis()));
+            velocities, helper.getRotationAxis(swerveState.getRotateAxis()));
     setTargetModuleVelocities(
         swerveModuleVelocities,
         swerveState.getLoopMode().isClosedLoop(),

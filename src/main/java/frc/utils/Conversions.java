@@ -1,7 +1,6 @@
 package frc.utils;
 
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 
 public class Conversions {
@@ -144,7 +143,7 @@ public class Conversions {
 	 * @return the distance
 	 */
 	public static double angleToDistance(Angle2d angle, double wheelDiameter) {
-		return angle.getRotations() * wheelDiameter * MathConstants.COUNTER_CLOCKWISE_HALF_PI.getRadians();
+		return angle.getRotations() * wheelDiameter * Math.PI;
 	}
 
 	/**
@@ -155,7 +154,7 @@ public class Conversions {
 	 * @return the angle
 	 */
 	public static Angle2d distanceToAngle(double distance, double wheelDiameter) {
-		return Angle2d.fromRotations(distance / (wheelDiameter * MathConstants.COUNTER_CLOCKWISE_HALF_PI.getRadians()));
+		return Angle2d.fromRotations(distance / (wheelDiameter * Math.PI));
 	}
 
 	/**

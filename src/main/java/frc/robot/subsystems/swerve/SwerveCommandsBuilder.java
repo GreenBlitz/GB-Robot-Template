@@ -4,6 +4,7 @@ import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import frc.constants.field.Field;
 import frc.robot.autonomous.PathFollowingCommandsBuilder;
+import frc.robot.subsystems.SubsystemCommandsBuilder;
 import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.Modules;
@@ -23,7 +24,7 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
-public class SwerveCommandsBuilder {
+public class SwerveCommandsBuilder implements SubsystemCommandsBuilder {
 
   private final Swerve swerve;
   private final Modules modules;

@@ -1,5 +1,6 @@
 package frc.robot.subsystems.arm;
 
+import frc.robot.subsystems.SubsystemCommandsBuilder;
 import frc.utils.utilcommands.ExecuteEndCommand;
 import frc.utils.utilcommands.InitExecuteCommand;
 import java.util.function.BooleanSupplier;
@@ -9,7 +10,7 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
 import org.wpilib.math.geometry.Rotation2d;
 
-public class ArmCommandsBuilder {
+public class ArmCommandsBuilder implements SubsystemCommandsBuilder {
 
   private final Arm arm;
 

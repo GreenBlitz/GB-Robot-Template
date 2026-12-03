@@ -186,31 +186,55 @@ public class ModuleCommandsBuilder {
 	public static final double loggityEyeMult = 1.25;
 	public static final int loggityEyeDist = 17;
 	public static final int loggityEyeRaise = 10;
+	public static final int loggityStretch = 5;
 
 	public static Command loggity() {
 		return new Command() {
 
 			static {
-				Logger.recordOutput("Loggity/0", 0.0);
-				Logger.recordOutput("Loggity/1", 0.0);
-				Logger.recordOutput("Loggity/2", 0.0);
+				Logger.recordOutput("Loggity", 0.0);
 			}
 			private int cycle;
+			private Double[] logVals;
+			int arrPtr;
 
 			@Override
 			public void initialize() {
-				cycle = -loggityRadius;
+				cycle = -loggityRadius*loggityStretch;
+				arrPtr = -1;
+				logVals = new Double[9];
 			}
 
 			@Override
 			public void execute() {
-				Logger.recordOutput("Loggity/0", logOutputMouth(cycle));
-				double eye = Double.isNaN(logOutputEyes(cycle + loggityEyeDist))
-					? logOutputEyes(cycle - loggityEyeDist)
-					: logOutputEyes(cycle + loggityEyeDist);
-				Logger.recordOutput("Loggity/1", eye);
-				Logger.recordOutput("Loggity/2", logOutputFace(cycle));
+				writeToArr(logVals,cycle/loggityStretch);
+				arrPtr=(arrPtr+1)%9;
+				for (;logVals[arrPtr]==null;arrPtr=(arrPtr+1));
+				Logger.recordOutput("Loggity",logVals[arrPtr].doubleValue());
+				for (int idx=0; idx<logVals.length; idx++){
+					if (logVals[idx]!=null) {
+						Logger.recordOutput("LoggityArr/" + idx, logVals[idx]);
+					}
+				}
 				cycle++;
+			}
+			public static void writeToArr(Double[] arr, int cycle){
+				arr[0] = logOutputFace(cycle,true);
+				arr[1] = logOutputMouth(cycle,true);
+				arr[2] = null;
+				arr[3] = logOutputMouth(cycle,false);
+				arr[4] = logOutputEyes(cycle, true);
+				arr[5] = null;
+				arr[6] = logOutputEyes(cycle, false);
+				arr[7] = logOutputFace(cycle,false);
+				arr[8] = null;
+				for (int i=0; i<arr.length; i++){
+					if (arr[i]==null){
+						arr[i]=Double.NaN;
+					} else if (Double.isNaN(arr[i])){
+						arr[i] = null;
+					}
+				}
 			}
 
 			@Override
@@ -218,22 +242,30 @@ public class ModuleCommandsBuilder {
 
 			@Override
 			public boolean isFinished() {
-				return cycle > loggityRadius;
+				return cycle > loggityRadius*loggityStretch;
 			}
 
-			private static double logOutputMouth(int cycle) {
+			private static double logOutputMouth(int cycle, boolean down) {
 				double op1 = -1 * Math.sqrt(loggityMouthCycles * loggityMouthCycles - cycle * cycle - Double.MIN_VALUE) * loggitySmileLowerMult;
 				double op2 = -1 * Math.sqrt(loggityMouthCycles * loggityMouthCycles - cycle * cycle - Double.MIN_VALUE) * loggitySmileUpperMult;
-				return cycle % 2 == 0 ? op1 : op2;
+				return down? op1 : op2;
 			}
 
-			private static double logOutputEyes(int cycle) {
-				return (cycle % 2 == 0 ? -1 : 1) * Math.sqrt(loggityEyeWidth * loggityEyeWidth - cycle * cycle) * loggityEyeMult
+			private static double logOutputEyes1(int cycle, boolean down) {
+				return (down ? -1 : 1) * Math.sqrt(loggityEyeWidth * loggityEyeWidth - cycle * cycle) * loggityEyeMult
 					+ loggityEyeRaise;
 			}
 
-			private static double logOutputFace(int cycle) {
-				return (cycle % 2 == 0 ? -1 : 1) * Math.sqrt(loggityRadius * loggityRadius - cycle * cycle);
+			private static double logOutputEyes(int cycle, boolean down){
+				return Double.isNaN(logOutputEyes1(cycle + loggityEyeDist,down))
+						? logOutputEyes1(cycle - loggityEyeDist,down)
+						: logOutputEyes1(cycle + loggityEyeDist,down);
+			}
+
+
+
+			private static double logOutputFace(int cycle, boolean down) {
+				return (down ? -1 : 1) * Math.sqrt(loggityRadius * loggityRadius - cycle * cycle);
 			}
 
 		};

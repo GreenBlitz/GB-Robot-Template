@@ -54,9 +54,6 @@ public class JoysticksBindings {
 		Trigger comboButtons = usedJoystick.A.and(usedJoystick.B);
 		comboButtons.onTrue(robot.getModuleAlon().getCommandsBuilder().comboCommand());
 		//usedJoystick.A.onTrue(robot.getModuleAlon().getCommandsBuilder().driveWithLeftStick());
-		usedJoystick.A.onTrue(
-				robot.getElevator().getCommandsBuilder().setVoltage(()->{return usedJoystick.getAxisValue(Axis.LEFT_Y);})
-		);
 		usedJoystick.POV_LEFT.onTrue(robot.getModuleAlon().getCommandsBuilder().fullyCircleDrive());
 		usedJoystick.POV_UP.onTrue(ModuleCommandsBuilder.loggity());
 	}

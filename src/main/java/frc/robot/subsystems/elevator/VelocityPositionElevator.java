@@ -34,7 +34,7 @@ public class VelocityPositionElevator extends Elevator {
     private void motorGoToPosition(Rotation2d position, Rotation2d rps) {
         motor.applyRequest(velocityPositionRequest.setVelocity(rps).withSetPoint(position));
     }
-    public void motorGoToPosition(ElevatorMeasure position, ElevatorMeasure changePerSecond){
+    public void goToPosition(ElevatorMeasure position, ElevatorMeasure changePerSecond){
         motorGoToPosition(physicalProperties.convertFractionalHeightToMotorPosition(physicalProperties.getFractionalHeight(position)),physicalProperties.convertFractionalDisplacementToMotorRotation(physicalProperties.getFractionalHeight(changePerSecond)));
     }
 

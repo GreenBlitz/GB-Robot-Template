@@ -30,15 +30,15 @@ public class ElevatorMeasure {
 		this.measureType = MeasureType.MOTOR_DISPLACEMENT_ROTATIONS;
 	}
 
-	public ElevatorMeasure createFromFractional(double fractional) {
+	public static ElevatorMeasure createFromFractional(double fractional) {
 		return new ElevatorMeasure(fractional);
 	}
 
-	public ElevatorMeasure createFromPhysical(Distance height) {
+	public static ElevatorMeasure createFromPhysical(Distance height) {
 		return new ElevatorMeasure(height);
 	}
 
-	public ElevatorMeasure createFromMotorDisplacement(Rotation2d rotation) {
+	public static ElevatorMeasure createFromMotorDisplacement(Rotation2d rotation) {
 		return new ElevatorMeasure(rotation);
 	}
 

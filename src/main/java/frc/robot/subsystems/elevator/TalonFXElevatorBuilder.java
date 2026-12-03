@@ -95,15 +95,16 @@ public class TalonFXElevatorBuilder {
 			deviceID.busChain()
 		);
 		VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(new PositionVoltage(0), 1, true);
-		return new Elevator(
+		return new VelocityPositionElevator(
 			logPath,
 			motor,
 			voltageSignal,
 			currentSignal,
 			positionSignal,
 			velocitySignal,
+				physicalProperties,
 			velocityPositionRequest,
-			physicalProperties
+				ElevatorMeasure.createFromFractional(1)
 		);
 	}
 

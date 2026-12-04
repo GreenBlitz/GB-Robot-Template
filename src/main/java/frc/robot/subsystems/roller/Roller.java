@@ -28,7 +28,7 @@ public class Roller extends GBSubsystem {
 		setDefaultCommand(commandsBuilder.stop());
 	}
 
-	public RollerCommandsBuilder getCommandsBuilder() {
+	public RollerCommandsBuilder getCommandsuilder() {
 		return commandsBuilder;
 	}
 

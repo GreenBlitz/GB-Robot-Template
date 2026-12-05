@@ -8,6 +8,8 @@ import edu.wpi.first.units.measure.Mass;
 import frc.robot.subsystems.elevator.ElevatorPhysicalProperties;
 import frc.utils.math.StandardDeviations2D;
 
+import java.util.List;
+
 public class RobotConstants {
 
 	public static final double DEFAULT_SIGNALS_FREQUENCY_HERTZ = 60;
@@ -26,6 +28,7 @@ public class RobotConstants {
 	public static final FeedbackConfigs elevatorFeedbackConfigs = new FeedbackConfigs();
 	public static final Mass elevatorMass = Units.Grams.of(67);
 	public static final Distance elevatorRadius = Units.Centimeter.of(67);
+	public static final List<Distance> elevatorHeightsToPutCoral = List.of(Units.Meter.of(0.5),Units.Meter.of(1),Units.Meter.of(1.5));
 
 	public static final StandardDeviations2D DEFAULT_TAG_DISTANCE_FACTORS = new StandardDeviations2D(0.5);
 	public static final StandardDeviations2D DEFAULT_STD_DEV_FACTORS = new StandardDeviations2D(0.15);

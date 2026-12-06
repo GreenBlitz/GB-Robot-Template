@@ -15,7 +15,7 @@ public class RobotCommander extends StateHandler<RobotState> {
         new SwerveStateHandler(
             RobotCommanderConstants.LogPaths.SWERVE_STATE_HANDLER,
             RobotCommanderConstants.DefaultStates.SWERVE_STATE_HANDLER,
-            );
+            robot.getSwerve().getCommandsBuilder());
   }
 
   @Override

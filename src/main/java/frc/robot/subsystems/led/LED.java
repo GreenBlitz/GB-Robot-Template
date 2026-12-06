@@ -1,7 +1,8 @@
 package frc.robot.subsystems.led;
 
-import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.AddressableLED;
 import edu.wpi.first.wpilibj.AddressableLEDBuffer;
 import edu.wpi.first.wpilibj.LEDPattern;
@@ -14,8 +15,10 @@ import static edu.wpi.first.units.Units.Meters;
 public class LED extends GBSubsystem {
 
 	public static LEDConstants ledConstants;
-	public static double timeBetweenBlinksSeconds;
+
+	public static Time timeBetweenBlinksSeconds;
 	public static LinearVelocity metersPerSecondScrollSpeed;
+	private final Distance ledSpacing;
 
 	private LEDPattern ledPattern;
 
@@ -35,18 +38,19 @@ public class LED extends GBSubsystem {
 		super(ledConstants.LOG_PATH());
 
 		this.ledConstants = ledConstants;
-		this.timeBetweenBlinksSeconds = ledConstants.DEFAULT_TIME_BETWEEN_BLINKS_SECOND();
+		this.timeBetweenBlinksSeconds =  ledConstants.DEFAULT_TIME_BETWEEN_BLINKS();
 		this.metersPerSecondScrollSpeed = ledConstants.SCROLL_SPEED_PER_METER_PER_SECOND();
+		this.ledSpacing =  Meters.of(1.0 / ledConstants.NUMBER_OF_LEDS_PER_METER());
 
 		this.addressableLED = new AddressableLED(ledConstants.PORT_NUMBER());
-		this.addressableLED.setLength(ledConstants.NUMBER_OF_LEDS_IN_STRIP()); // very expensive function, run ONCE only
+		this.addressableLED.setLength(ledConstants.NUMBER_OF_LEDS_IN_STRIP());
 
 		this.addressableLEDBuffer = new AddressableLEDBuffer(ledConstants.NUMBER_OF_LEDS_IN_STRIP());
 		this.ledPattern = LEDPattern.solid(ledConstants.DEFAULT_COLOR());
 		addressableLED.start();
 
 		this.ledCommandsBuilder = new LEDCommandsBuilder(this);
-		setDefaultCommand(new InstantCommand(() -> setPattern(ledPattern)));
+		setDefaultCommand(new InstantCommand(() -> setNonEffectPattern(ledPattern)));
 
 		this.currentEffect = Effect.NONE;
 	}
@@ -55,7 +59,7 @@ public class LED extends GBSubsystem {
 		return ledCommandsBuilder;
 	}
 
-	public void setPattern(LEDPattern pattern) {
+	public void setNonEffectPattern(LEDPattern pattern) {
 		ledPattern = pattern;
 		currentEffect = Effect.NONE;
 	}
@@ -81,10 +85,10 @@ public class LED extends GBSubsystem {
 	}
 
 	public void setDualGradient(Color colorA, Color colorB) {
-		setPattern(LEDPattern.gradient(LEDPattern.GradientType.kContinuous, colorA, colorB));
+		setNonEffectPattern(LEDPattern.gradient(LEDPattern.GradientType.kContinuous, colorA, colorB));
 	}
 
-	public static void setTimeBetweenBlinksSeconds(double timeBetweenBlinksSeconds) {
+	public static void setTimeBetweenBlinksSeconds(Time timeBetweenBlinksSeconds) {
 		LED.timeBetweenBlinksSeconds = timeBetweenBlinksSeconds;
 	}
 
@@ -94,11 +98,11 @@ public class LED extends GBSubsystem {
 
 	private void updatePattern() {
 		if (currentEffect == Effect.BLINK) {
-			ledPattern.blink(Units.Seconds.of(ledConstants.DEFAULT_TIME_BETWEEN_BLINKS_SECOND())).applyTo(addressableLEDBuffer);
+			ledPattern.blink(ledConstants.DEFAULT_TIME_BETWEEN_BLINKS()).applyTo(addressableLEDBuffer);
 		} else if (currentEffect == Effect.SCROLL) {
 			ledPattern
 				.scrollAtAbsoluteSpeed(
-					ledConstants.SCROLL_SPEED_PER_METER_PER_SECOND(),
+					metersPerSecondScrollSpeed,
 					Meters.of(1.0 / ledConstants.NUMBER_OF_LEDS_PER_METER())
 				)
 				.applyTo(addressableLEDBuffer);

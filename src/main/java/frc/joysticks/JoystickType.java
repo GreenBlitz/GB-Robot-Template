@@ -23,5 +23,4 @@ public enum JoystickType {
 		return NONE;
 	}
 
-
 }

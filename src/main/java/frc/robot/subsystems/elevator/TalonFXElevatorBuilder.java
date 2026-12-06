@@ -29,7 +29,7 @@ import frc.utils.AngleUnit;
 
 public class TalonFXElevatorBuilder {
 
-	public static Elevator buildElevator(
+	public static VelocityPositionElevator buildElevator(
 		String logPath,
 		Phoenix6DeviceID deviceID,
 		ElevatorPhysicalProperties physicalProperties,
@@ -39,6 +39,7 @@ public class TalonFXElevatorBuilder {
 		TalonFXFollowerConfig talonFXFollowerConfig,
 		SysIdRoutine.Config sysIdRoutineConfig,
 		FeedbackConfigs feedbackConfigs,
+		ElevatorMeasure defaultVelocity,
 		double massKg,
 		double radiusMeters,
 		boolean isInverted
@@ -104,7 +105,7 @@ public class TalonFXElevatorBuilder {
 			velocitySignal,
 				physicalProperties,
 			velocityPositionRequest,
-				ElevatorMeasure.createFromFractional(1)
+				defaultVelocity
 		);
 	}
 

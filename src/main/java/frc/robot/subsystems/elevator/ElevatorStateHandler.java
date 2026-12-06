@@ -25,14 +25,14 @@ public class ElevatorStateHandler {
         );
     }
 
-    public Command setState(ElevatorState state){
-        Command command = switch (state){
+    public Command setState(ElevatorState state) {
+        Command command = switch (state) {
             case CALIBRATE -> calibrate();
             default -> elevator.getCommandsBuilder().goToPosition(state::getPosition);
         };
         return new ParallelCommandGroup(
-                new InstantCommand(()-> Logger.recordOutput(logPath+"currentState",currentState.name())),
-                new InstantCommand(()->currentState=state),
+                new InstantCommand(()-> Logger.recordOutput(logPath+"/currentState",state.name())),
+                new InstantCommand(()->{this.currentState=state;}),
                 command
         );
 

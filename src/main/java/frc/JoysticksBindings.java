@@ -51,10 +51,10 @@ public class JoysticksBindings {
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
 		// bindings...
-		usedJoystick.A.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.DOWN));
-		usedJoystick.B.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_1));
-		usedJoystick.X.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_2));
-		usedJoystick.Y.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_3));
+		usedJoystick.A.onTrue(robot.getElevatorStateHandler().setState(ElevatorState.DOWN));
+		usedJoystick.B.onTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_1));
+		usedJoystick.X.onTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_2));
+		usedJoystick.Y.onTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_3));
 		usedJoystick.POV_UP.onTrue(ModuleCommandsBuilder.loggity());
 	}
 

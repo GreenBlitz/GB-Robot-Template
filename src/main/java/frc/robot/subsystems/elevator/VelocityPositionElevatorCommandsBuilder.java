@@ -10,8 +10,8 @@ public class VelocityPositionElevatorCommandsBuilder extends ElevatorCommandsBui
 
     protected VelocityPositionElevator velocityPositionElevator;
 
-    public VelocityPositionElevatorCommandsBuilder(VelocityPositionElevator elevator){
-        super(elevator);
+    public VelocityPositionElevatorCommandsBuilder(VelocityPositionElevator elevator, String logPath){
+        super(elevator, logPath);
         this.velocityPositionElevator =elevator;
     }
 

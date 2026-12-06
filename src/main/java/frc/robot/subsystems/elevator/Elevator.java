@@ -18,7 +18,7 @@ public abstract class Elevator extends GBSubsystem {
 	private final InputSignal<Rotation2d> positionSignal;
 	private final InputSignal<Rotation2d> velocitySignal;
 	protected final ElevatorPhysicalProperties physicalProperties;
-	private final ElevatorCommandsBuilder commandsBuilder;
+	protected final ElevatorCommandsBuilder commandsBuilder;
 	private double targetPosition;
 
 	public Elevator(
@@ -36,7 +36,7 @@ public abstract class Elevator extends GBSubsystem {
 		this.currentSignal = currentSignal;
 		this.positionSignal = positionSignal;
 		this.velocitySignal = velocitySignal;
-		this.commandsBuilder = new ElevatorCommandsBuilder(this);
+		this.commandsBuilder = new ElevatorCommandsBuilder(this,logPath+"/CommandsBuilder");
 		this.targetPosition = 0;
 		this.physicalProperties = physicalProperties;
 		setDefaultCommand(commandsBuilder.stop());

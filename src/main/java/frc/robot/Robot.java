@@ -21,6 +21,7 @@ import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
 import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.ElevatorMeasure;
 import frc.robot.subsystems.elevator.ElevatorStateHandler;
 import frc.robot.subsystems.elevator.TalonFXElevatorBuilder;
 import frc.robot.subsystems.moduleAlon.ModuleAlon;
@@ -81,6 +82,7 @@ public class Robot {
 			new TalonFXFollowerConfig(),
 			new SysIdRoutine.Config(),
 			RobotConstants.elevatorFeedbackConfigs,
+			ElevatorMeasure.createFromFractional(1),
 			RobotConstants.elevatorMass.in(Units.Kilogram),
 			RobotConstants.elevatorRadius.in(Units.Meter),
 			false

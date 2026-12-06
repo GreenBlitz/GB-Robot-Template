@@ -3,6 +3,7 @@ package frc.robot.subsystems.elevator;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Distance;
+import org.littletonrobotics.junction.Logger;
 
 public record ElevatorPhysicalProperties(
 	Rotation2d motorMinPosition,
@@ -12,11 +13,11 @@ public record ElevatorPhysicalProperties(
 ) {
 
 	public Rotation2d convertFractionalHeightToMotorPosition(double fractionalHeight) {
-		return motorMaxPosition.times(fractionalHeight).plus(motorMinPosition.times(1 - fractionalHeight));
+		return Rotation2d.fromDegrees(motorMaxPosition.getDegrees()*fractionalHeight+motorMinPosition.getDegrees()*(1 - fractionalHeight));
 	}
 
 	public double convertMotorPositionToFractionalHeight(Rotation2d motorPosition) {
-		return motorPosition.minus(motorPosition).getDegrees() / motorMaxPosition.minus(motorMinPosition).getDegrees();
+		return (motorPosition.getDegrees()-motorPosition.getDegrees()) / (motorMaxPosition.getDegrees()-motorMinPosition.getDegrees());
 	}
 
 	public double convertPhysicalHeightToFractionalHeight(Distance physicalHeight) {
@@ -36,11 +37,11 @@ public record ElevatorPhysicalProperties(
 	}
 
 	public Rotation2d convertFractionalDisplacementToMotorRotation(double fractionalDisplacement) {
-		return motorMaxPosition.minus(motorMinPosition).times(fractionalDisplacement);
+		return Rotation2d.fromDegrees((motorMaxPosition.getDegrees()-motorMinPosition.getDegrees())*fractionalDisplacement);
 	}
 
 	public double convertMotorRotationToFractionalDisplacement(Rotation2d motorRotation) {
-		return motorMaxPosition.minus(motorMinPosition).getDegrees() / motorRotation.getDegrees();
+		return (motorMaxPosition.getDegrees()-motorMinPosition.getDegrees()) / motorRotation.getDegrees();
 	}
 
 	public Distance convertMotorRotationToPhysicalDisplacement(Rotation2d motorRotation) {

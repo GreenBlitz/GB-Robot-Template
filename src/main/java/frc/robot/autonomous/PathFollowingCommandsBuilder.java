@@ -100,29 +100,25 @@ public class PathFollowingCommandsBuilder {
   public static Command followPath(PathPlannerPath path, String logPath) {
     return AutoBuilder.followPath(path)
         .alongWith(
-            new InstantCommand(
-                () ->
-                    Logger.recordOutput(logPath + "/CurrentCommand", "followPath : " + path.name)));
+            new InstantCommand(() ->
+                Logger.recordOutput(logPath + "/CurrentCommand", "followPath : " + path.name)));
   }
 
   public static Command pathfindToPose(
       Pose2d targetPose, PathConstraints pathfindingConstraints, String logPath) {
     return AutoBuilder.pathfindToPose(targetPose, pathfindingConstraints)
         .alongWith(
-            new InstantCommand(
-                () ->
-                    Logger.recordOutput(
-                        logPath + "/CurrentCommand", "pathfindToPose:" + targetPose)));
+            new InstantCommand(() ->
+                Logger.recordOutput(logPath + "/CurrentCommand", "pathfindToPose:" + targetPose)));
   }
 
   public static Command pathfindThenFollowPath(
       PathPlannerPath path, PathConstraints pathfindingConstraints, String logPath) {
     return AutoBuilder.pathfindThenFollowPath(path, pathfindingConstraints)
         .alongWith(
-            new InstantCommand(
-                () ->
-                    Logger.recordOutput(
-                        logPath + "/CurrentCommand", "pathfindThenFollowPath: " + path.name)));
+            new InstantCommand(() ->
+                Logger.recordOutput(
+                    logPath + "/CurrentCommand", "pathfindThenFollowPath: " + path.name)));
   }
 
   public static Command pathfindThenFollowPath(

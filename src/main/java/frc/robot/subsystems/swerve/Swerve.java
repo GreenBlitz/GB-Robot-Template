@@ -13,8 +13,8 @@ import frc.robot.subsystems.swerve.module.Modules;
 import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.robot.subsystems.swerve.states.DriveRelative;
 import frc.robot.subsystems.swerve.states.LoopMode;
-import frc.robot.subsystems.swerve.states.SwerveStateHelper;
 import frc.robot.subsystems.swerve.states.SwerveState;
+import frc.robot.subsystems.swerve.states.SwerveStateHelper;
 import frc.robot.subsystems.swerve.states.heading.HeadingControl;
 import frc.robot.subsystems.swerve.states.heading.HeadingStabilizer;
 import frc.utils.auto.PathPlannerUtil;
@@ -424,12 +424,11 @@ public class Swerve extends GBSubsystem {
         new DeferredCommand(
             () ->
                 getCommandsBuilder()
-                    .drive(
-                        () -> {
-                          ChassisPowers powers = new ChassisPowers();
-                          powers.rotationalPower = 1;
-                          return powers;
-                        }),
+                    .drive(() -> {
+                      ChassisPowers powers = new ChassisPowers();
+                      powers.rotationalPower = 1;
+                      return powers;
+                    }),
             Set.of(this)));
   }
 }

@@ -64,27 +64,23 @@ public class Robot {
             imu.getWrappedYaw().getTimestamp());
 
     this.limelights = List.of();
-    limelights.forEach(
-        limelight ->
-            limelight.setMT1StdDevsCalculation(
-                LimelightStdDevCalculations.getMT1StdDevsCalculation(
-                    limelight,
-                    RobotConstants.DEFAULT_TAG_DISTANCE_FACTORS,
-                    RobotConstants.DEFAULT_STD_DEV_FACTORS,
-                    RobotConstants.DEFAULT_VISIBLE_TAGS_EXPONENTS,
-                    RobotConstants.DEFAULT_STD_DEV_ADDITIONS)));
-    limelights.forEach(
-        limelight ->
-            limelight.setMT1PoseFilter(
-                LimelightFilters.megaTag1Filter(
-                    limelight,
-                    timestamp ->
-                        poseEstimator
-                            .getEstimatedPoseAtTimestamp(timestamp)
-                            .map(Pose2d::getRotation),
-                    poseEstimator::isIMUOffsetCalibrated,
-                    LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
-                    LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE)));
+    limelights.forEach(limelight ->
+        limelight.setMT1StdDevsCalculation(
+            LimelightStdDevCalculations.getMT1StdDevsCalculation(
+                limelight,
+                RobotConstants.DEFAULT_TAG_DISTANCE_FACTORS,
+                RobotConstants.DEFAULT_STD_DEV_FACTORS,
+                RobotConstants.DEFAULT_VISIBLE_TAGS_EXPONENTS,
+                RobotConstants.DEFAULT_STD_DEV_ADDITIONS)));
+    limelights.forEach(limelight ->
+        limelight.setMT1PoseFilter(
+            LimelightFilters.megaTag1Filter(
+                limelight,
+                timestamp ->
+                    poseEstimator.getEstimatedPoseAtTimestamp(timestamp).map(Pose2d::getRotation),
+                poseEstimator::isIMUOffsetCalibrated,
+                LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
+                LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE)));
 
     swerve.setHeadingSupplier(() -> poseEstimator.getEstimatedPose().getRotation());
 
@@ -105,9 +101,8 @@ public class Robot {
     getLimelights().forEach(Limelight::updateHardwareInputs);
     getLimelights().forEach(Limelight::updateMT1);
     getLimelights()
-        .forEach(
-            limelight ->
-                limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
+        .forEach(limelight ->
+            limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
 
     poseEstimator.log();
 

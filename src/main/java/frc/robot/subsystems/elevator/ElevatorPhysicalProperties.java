@@ -13,7 +13,7 @@ public record ElevatorPhysicalProperties(
 ) {
 
 	public Rotation2d convertFractionalHeightToMotorPosition(double fractionalHeight) {
-		return Rotation2d.fromDegrees(motorMaxPosition.getDegrees()*fractionalHeight+motorMinPosition.getDegrees()*(1 - fractionalHeight));
+		return Rotation2d.fromDegrees(motorMaxPosition.getDegrees()*fractionalHeight + motorMinPosition.getDegrees()*(1 - fractionalHeight));
 	}
 
 	public double convertMotorPositionToFractionalHeight(Rotation2d motorPosition) {

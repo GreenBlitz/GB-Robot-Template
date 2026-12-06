@@ -28,7 +28,7 @@ public class RobotConstants {
 	public static final FeedbackConfigs elevatorFeedbackConfigs = new FeedbackConfigs();
 	public static final Mass elevatorMass = Units.Grams.of(67);
 	public static final Distance elevatorRadius = Units.Centimeter.of(67);
-	public static final List<Double> elevatorHeightsToPutCoral = List.of(Double.valueOf(.25),Double.valueOf(.25),Double.valueOf(.75));
+	public static final List<Double> elevatorHeightsToPutCoral = List.of(Double.valueOf(.25),Double.valueOf(.5),Double.valueOf(.75));
 
 	public static final StandardDeviations2D DEFAULT_TAG_DISTANCE_FACTORS = new StandardDeviations2D(0.5);
 	public static final StandardDeviations2D DEFAULT_STD_DEV_FACTORS = new StandardDeviations2D(0.15);

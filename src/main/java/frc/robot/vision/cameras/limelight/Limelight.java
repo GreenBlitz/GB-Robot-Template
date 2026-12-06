@@ -1,8 +1,10 @@
 package frc.robot.vision.cameras.limelight;
 
 import edu.wpi.first.math.geometry.*;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.vision.DetectedObjectObservation;
 import frc.robot.vision.RobotPoseObservation;
+import frc.robot.vision.VisionCamera;
 import frc.robot.vision.cameras.limelight.inputs.LimelightInputsSet;
 import frc.robot.vision.interfaces.ObjectDetector;
 import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
@@ -22,7 +24,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, OrientationRequiringRobotPoseSupplier {
+public class Limelight implements VisionCamera, ObjectDetector, IndependentRobotPoseSupplier, OrientationRequiringRobotPoseSupplier {
 
 	private final String name;
 	private final String logPath;
@@ -176,6 +178,11 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		Logger.processInputs(logPath, inputs.hardwareInputs());
 	}
 
+	public void update() {
+		updateHardwareInputs();
+		if (pipeline.isUsingMT())
+	}
+
 	public String getName() {
 		return name;
 	}
@@ -315,7 +322,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		return inputs.mt2Inputs().mtRawData;
 	}
 
-	private void setRobotRelativeCameraPose(Pose3d robotRelativeCameraPose) {
+	public void setRobotRelativeCameraPose(Pose3d robotRelativeCameraPose) {
 		LimelightHelpers.setCameraPose_RobotSpace(
 			name,
 			robotRelativeCameraPose.getX(),

@@ -13,9 +13,8 @@ public class ElevatorStateHandler {
     private final Elevator elevator;
     private ElevatorState currentState;
     private final LoggedNetworkNumber elevatorCalibrationPositionFractional = new LoggedNetworkNumber("",0);
-    private static final ElevatorMeasure defaultElevatorTolerance = ElevatorMeasure.createFromPhysical(Units.Centimeters.of(5));
     private final String logPath;
-    private ElevatorStateHandler(Elevator elevator, String logPath){
+    public ElevatorStateHandler(Elevator elevator, String logPath){
         this.elevator = elevator;
         currentState = ElevatorState.DOWN;
         this.logPath=logPath+"/ElevatorStateHandler";

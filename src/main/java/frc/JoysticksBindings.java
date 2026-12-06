@@ -6,6 +6,7 @@ import frc.joysticks.Axis;
 import frc.joysticks.JoystickPorts;
 import frc.joysticks.SmartJoystick;
 import frc.robot.Robot;
+import frc.robot.subsystems.elevator.ElevatorState;
 import frc.robot.subsystems.moduleAlon.ModuleCommandsBuilder;
 import frc.robot.subsystems.swerve.ChassisPowers;
 
@@ -50,11 +51,10 @@ public class JoysticksBindings {
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
 		// bindings...
-		robot.getModuleAlon().getCommandsBuilder().setDefaultJoystick(usedJoystick);
-		Trigger comboButtons = usedJoystick.A.and(usedJoystick.B);
-		comboButtons.onTrue(robot.getModuleAlon().getCommandsBuilder().comboCommand());
-		//usedJoystick.A.onTrue(robot.getModuleAlon().getCommandsBuilder().driveWithLeftStick());
-		usedJoystick.POV_LEFT.onTrue(robot.getModuleAlon().getCommandsBuilder().fullyCircleDrive());
+		usedJoystick.A.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.DOWN));
+		usedJoystick.B.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_1));
+		usedJoystick.X.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_2));
+		usedJoystick.Y.whileTrue(robot.getElevatorStateHandler().setState(ElevatorState.CORAL_3));
 		usedJoystick.POV_UP.onTrue(ModuleCommandsBuilder.loggity());
 	}
 

@@ -21,6 +21,7 @@ import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
 import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.ElevatorStateHandler;
 import frc.robot.subsystems.elevator.TalonFXElevatorBuilder;
 import frc.robot.subsystems.moduleAlon.ModuleAlon;
 import frc.robot.hardware.phoenix6.BusChain;
@@ -54,11 +55,11 @@ public class Robot {
 	private final Swerve swerve;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
-	private final ModuleAlon moduleAlon;
 	private final IDigitalInput digitalInput;
+	private final Elevator elevator;
+	private final ElevatorStateHandler elevatorStateHandler;
 	private final Trigger digitalInputTrigger;
 	private final DigitalInputInputsAutoLogged digitalInputInputsAutoLogged;
-	private final Elevator elevator;
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
@@ -84,6 +85,7 @@ public class Robot {
 			RobotConstants.elevatorRadius.in(Units.Meter),
 			false
 		);
+		this.elevatorStateHandler=new ElevatorStateHandler(elevator,RobotConstants.SUBSYSTEM_LOGPATH_PREFIX);
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
 			WPILibPoseEstimatorConstants.WPILIB_POSEESTIMATOR_LOGPATH,
@@ -94,9 +96,6 @@ public class Robot {
 			swerve.getIMUAccelerationG(),
 			swerve.getIMUAbsoluteYaw().getTimestamp()
 		);
-		this.moduleAlon = new ModuleAlon("moduleAlon");
-		moduleAlon.setLinearNeutral(true);
-		this.moduleAlon.setLinearNeutral(true);
 		digitalInput = RobotManager.isSimulation()
 			? new ChooserDigitalInput("digitalInput")
 			: new ChanneledDigitalInput(new DigitalInput(1), new Debouncer(0));
@@ -105,7 +104,6 @@ public class Robot {
 		digitalInputTrigger = new Trigger(() -> {
 			return digitalInputInputsAutoLogged.debouncedValue;
 		});
-		digitalInputTrigger.whileTrue(moduleAlon.getCommandsBuilder().slowModeCommand());
 		limelights.forEach(
 			limelight -> limelight.setMT1StdDevsCalculation(
 				LimelightStdDevCalculations.getMT1StdDevsCalculation(
@@ -136,8 +134,6 @@ public class Robot {
 
 	public void updateSubsystems() {
 		swerve.update();
-		moduleAlon.logAll();
-		moduleAlon.updateSimulation();
 		elevator.update();
 	}
 
@@ -164,10 +160,6 @@ public class Robot {
 		return poseEstimator;
 	}
 
-	public ModuleAlon getModuleAlon() {
-		return moduleAlon;
-	}
-
 	public Swerve getSwerve() {
 		return swerve;
 	}
@@ -183,6 +175,8 @@ public class Robot {
 	public Elevator getElevator() {
 		return elevator;
 	}
+
+	public ElevatorStateHandler getElevatorStateHandler(){ return elevatorStateHandler; }
 
 	private void configureBrakeStateChooser() {
 		SendableChooser<BrakeMode> brakeStateChooser = new SendableChooser<>();

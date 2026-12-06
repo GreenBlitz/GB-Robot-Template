@@ -4,7 +4,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
 
-public abstract class StateHandler<T extends State> {
+public abstract class StateHandler<T extends Enum<T>> {
 
   private final String logPath;
   protected Command stateCommand;
@@ -29,7 +29,7 @@ public abstract class StateHandler<T extends State> {
   }
 
   public void log() {
-    Logger.recordOutput(getLogPath() + "/currentState", getCurrentState().getName());
+    Logger.recordOutput(getLogPath() + "/currentState", getCurrentState().name());
   }
 
   public abstract void runByState(T state);

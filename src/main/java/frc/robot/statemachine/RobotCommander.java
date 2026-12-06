@@ -13,8 +13,8 @@ public class RobotCommander extends StateHandler<RobotState> {
     super(logPath, defaultState);
     this.swerveStateHandler =
         new SwerveStateHandler(
-            RobotCommanderConstants.LogPaths.SWERVE_STATE_HANDLER,
-            RobotCommanderConstants.DefaultStates.SWERVE_STATE_HANDLER,
+            StateMachineConstants.LogPaths.SWERVE_STATE_HANDLER,
+            StateMachineConstants.DefaultStates.SWERVE_STATE_HANDLER,
             robot.getSwerve().getCommandsBuilder());
   }
 

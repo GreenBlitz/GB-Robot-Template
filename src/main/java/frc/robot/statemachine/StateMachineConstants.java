@@ -2,7 +2,7 @@ package frc.robot.statemachine;
 
 import frc.robot.subsystems.swerve.states.SwerveState;
 
-public class RobotCommanderConstants {
+public class StateMachineConstants {
 
   public static class LogPaths {
 

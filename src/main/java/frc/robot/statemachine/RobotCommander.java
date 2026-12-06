@@ -4,10 +4,10 @@ import frc.robot.Robot;
 
 public class RobotCommander extends StateHandler<RobotState> {
 
-  //  other StateHandlers
+  //  swerve and other StateHandlers
 
-  public RobotCommander(String logPath, RobotState defaultState, Robot robot) {
-    super(logPath, defaultState);
+  public RobotCommander(String logPath, RobotState startingState, Robot robot) {
+    super(logPath, startingState);
   }
 
   @Override

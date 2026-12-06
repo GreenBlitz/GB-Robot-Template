@@ -4,16 +4,16 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
 
-public abstract class StateHandler<T> {
+public abstract class StateHandler<T extends State> {
 
-  protected Command stateCommand;
   private final String logPath;
+  protected Command stateCommand;
   private T currentState;
 
-  public StateHandler(String logPath, T defaultState) {
-    this.stateCommand = new RunCommand(() -> runByState(getCurrentState()));
+  public StateHandler(String logPath, T startingState) {
     this.logPath = logPath;
-    this.currentState = defaultState;
+    this.stateCommand = new RunCommand(() -> runByState(getCurrentState()));
+    this.currentState = startingState;
   }
 
   public String getLogPath() {
@@ -29,7 +29,7 @@ public abstract class StateHandler<T> {
   }
 
   public void log() {
-    Logger.recordOutput(getLogPath() + "/currentState", getCurrentState().toString());
+    Logger.recordOutput(getLogPath() + "/currentState", getCurrentState().getName());
   }
 
   public abstract void runByState(T state);

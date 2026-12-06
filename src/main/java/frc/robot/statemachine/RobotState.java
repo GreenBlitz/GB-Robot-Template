@@ -1,3 +1,10 @@
 package frc.robot.statemachine;
 
-public enum RobotState {}
+public enum RobotState implements State {
+    ;
+
+    @Override
+    public String getName() {
+        return "";
+    }
+}

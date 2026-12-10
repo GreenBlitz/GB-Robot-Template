@@ -2,69 +2,102 @@ package frc.joysticks;
 
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
-import edu.wpi.first.wpilibj2.command.button.JoystickButton;
-import edu.wpi.first.wpilibj2.command.button.POVButton;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Robot;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
-import frc.utils.math.ToleranceMath;
+import org.littletonrobotics.junction.Logger;
 
 public class SmartJoystick {
 
 	private static final double DEADZONE = 0.07;
-	private static final double DEFAULT_THRESHOLD_FOR_AXIS_BUTTON = 0.1;
-	private static final double SENSITIVE_AXIS_VALUE_POWER = 2;
+	private static final double REDETECT_JOYSTICK_TYPE_PERIOD_SECONDS = 0.2;
 
-	public final JoystickButton A, B, X, Y, L1, R1, START, BACK, L3, R3;
-	public final POVButton POV_UP, POV_RIGHT, POV_DOWN, POV_LEFT;
+	public final Trigger A, B, X, Y, L1, R1, START, BACK, L3, R3;
+	public final Trigger POV_UP, POV_RIGHT, POV_DOWN, POV_LEFT;
+	public final Axis LEFT_X, LEFT_Y, LEFT_TRIGGER, RIGHT_TRIGGER, RIGHT_X, RIGHT_Y;
+
 	private final Joystick joystick;
-	private final double deadzone;
+	private final JoystickPort port;
 	private final String logPath;
 
-	public SmartJoystick(JoystickPorts joystickPort) {
-		this(joystickPort, DEADZONE);
+	private JoystickType type = JoystickType.NONE;
+	private double lastDetectTime = Double.NEGATIVE_INFINITY;
+
+	public SmartJoystick(JoystickPort joystickPort) {
+		this(joystickPort, DEADZONE, false);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, double deadzone) {
-		this(new Joystick(joystickPort.getPort()), deadzone, false);
+	public SmartJoystick(JoystickPort joystickPort, double deadzone) {
+		this(joystickPort, deadzone, false);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPorts, boolean alertOnDisconnect) {
-		this(new Joystick(joystickPorts.getPort()), DEADZONE, alertOnDisconnect);
+	public SmartJoystick(JoystickPort joystickPort, boolean alertOnDisconnect) {
+		this(joystickPort, DEADZONE, alertOnDisconnect);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPorts, double deadzone, boolean alertOnDisconnect) {
-		this(new Joystick(joystickPorts.getPort()), deadzone, alertOnDisconnect);
-	}
+	public SmartJoystick(JoystickPort joystickPort, double deadzone, boolean alertOnDisconnect) {
+		this.port = joystickPort;
+		this.joystick = new Joystick(port.getPort());
+		this.logPath = "Joysticks/" + port;
 
-	private SmartJoystick(Joystick joystick, double deadzone, boolean alertOnDisconnect) {
-		this.deadzone = deadzone;
-		this.joystick = joystick;
-		this.logPath = "Joysticks/" + joystick.getPort();
+		this.A = button(ButtonID.A_CROSS);
+		this.B = button(ButtonID.B_CIRCLE);
+		this.X = button(ButtonID.X_SQUARE);
+		this.Y = button(ButtonID.Y_TRIANGLE);
+		this.L1 = button(ButtonID.L1);
+		this.R1 = button(ButtonID.R1);
+		this.BACK = button(ButtonID.BACK_SHARE);
+		this.START = button(ButtonID.START_OPTIONS);
+		this.L3 = button(ButtonID.L3);
+		this.R3 = button(ButtonID.R3);
 
-		this.A = new JoystickButton(this.joystick, ButtonID.A.getId());
-		this.B = new JoystickButton(this.joystick, ButtonID.B.getId());
-		this.X = new JoystickButton(this.joystick, ButtonID.X.getId());
-		this.Y = new JoystickButton(this.joystick, ButtonID.Y.getId());
+		this.POV_UP = pov(0);
+		this.POV_RIGHT = pov(90);
+		this.POV_DOWN = pov(180);
+		this.POV_LEFT = pov(270);
 
-		this.L1 = new JoystickButton(this.joystick, ButtonID.L1.getId());
-		this.R1 = new JoystickButton(this.joystick, ButtonID.R1.getId());
-
-		this.BACK = new JoystickButton(this.joystick, ButtonID.BACK.getId());
-		this.START = new JoystickButton(this.joystick, ButtonID.START.getId());
-
-		this.L3 = new JoystickButton(this.joystick, ButtonID.L3.getId());
-		this.R3 = new JoystickButton(this.joystick, ButtonID.R3.getId());
-
-		this.POV_UP = new POVButton(this.joystick, ButtonID.POV_UP.getId());
-		this.POV_RIGHT = new POVButton(this.joystick, ButtonID.POV_RIGHT.getId());
-		this.POV_DOWN = new POVButton(this.joystick, ButtonID.POV_DOWN.getId());
-		this.POV_LEFT = new POVButton(this.joystick, ButtonID.POV_LEFT.getId());
+		this.LEFT_X = new Axis(this, AxisID.LEFT_X, deadzone);
+		this.LEFT_Y = new Axis(this, AxisID.LEFT_Y, deadzone);
+		this.RIGHT_X = new Axis(this, AxisID.RIGHT_X, deadzone);
+		this.RIGHT_Y = new Axis(this, AxisID.RIGHT_Y, deadzone);
+		this.LEFT_TRIGGER = new Axis(this, AxisID.LEFT_TRIGGER, deadzone);
+		this.RIGHT_TRIGGER = new Axis(this, AxisID.RIGHT_TRIGGER, deadzone);
 
 		if (Robot.ROBOT_TYPE.isReal() && alertOnDisconnect) {
 			AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/DisconnectedAt", () -> !isConnected(), true));
 		}
+		JoystickManager.addJoystick(this);
+	}
+
+	private Trigger button(ButtonID map) {
+		return new Trigger(() -> {
+			JoystickType type = getType();
+			return type != JoystickType.NONE && joystick.getRawButton(map.getId(type));
+		});
+	}
+
+	private Trigger pov(int angle) {
+		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getPOV() == angle);
+	}
+
+	public JoystickType getType() {
+		return type;
+	}
+
+	public void redetect() {
+		double now = Timer.getFPGATimestamp();
+		if (now - lastDetectTime >= REDETECT_JOYSTICK_TYPE_PERIOD_SECONDS) {
+			type = JoystickType.detect(port);
+			lastDetectTime = now;
+		}
+		Logger.recordOutput(getLogPath(), type);
+	}
+
+	GenericHID getJoystick() {
+		return joystick;
 	}
 
 	public String getLogPath() {
@@ -72,49 +105,15 @@ public class SmartJoystick {
 	}
 
 	public boolean isConnected() {
-		return joystick.isConnected();
+		return getType() != JoystickType.NONE;
 	}
 
-	/**
-	 * @param power the power to rumble the joystick between [-1, 1]
-	 */
-	public void setRumble(GenericHID.RumbleType rumbleSide, double power) {
-		joystick.setRumble(rumbleSide, power);
+	public void setRumble(GenericHID.RumbleType side, double power) {
+		joystick.setRumble(side, power);
 	}
 
-	public void stopRumble(GenericHID.RumbleType rumbleSide) {
-		setRumble(rumbleSide, 0);
-	}
-
-	/**
-	 * Sample axis value with parabolic curve, allowing for finer control for smaller values.
-	 */
-	public double getSensitiveAxisValue(Axis axis) {
-		return sensitiveValue(getAxisValue(axis), SENSITIVE_AXIS_VALUE_POWER);
-	}
-
-	private static double sensitiveValue(double axisValue, double power) {
-		return Math.pow(Math.abs(axisValue), power) * Math.signum(axisValue);
-	}
-
-	public double getAxisValue(Axis axis) {
-		return isStickAxis(axis) ? applyDeadzone(axis.getValue(joystick), deadzone) : axis.getValue(joystick);
-	}
-
-	private static double applyDeadzone(double power, double deadzone) {
-		return ToleranceMath.applyDeadband(power, deadzone);
-	}
-
-	public AxisButton getAxisAsButton(Axis axis) {
-		return getAxisAsButton(axis, DEFAULT_THRESHOLD_FOR_AXIS_BUTTON);
-	}
-
-	public AxisButton getAxisAsButton(Axis axis, double threshold) {
-		return axis.getAsButton(joystick, threshold);
-	}
-
-	private static boolean isStickAxis(Axis axis) {
-		return (axis != Axis.LEFT_TRIGGER) && (axis != Axis.RIGHT_TRIGGER);
+	public void stopRumble(GenericHID.RumbleType side) {
+		setRumble(side, 0);
 	}
 
 }

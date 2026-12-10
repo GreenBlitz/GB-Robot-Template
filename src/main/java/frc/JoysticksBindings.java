@@ -1,19 +1,18 @@
 package frc;
 
-import frc.joysticks.Axis;
-import frc.joysticks.JoystickPorts;
+import frc.joysticks.JoystickPort;
 import frc.joysticks.SmartJoystick;
 import frc.robot.Robot;
 import frc.robot.subsystems.swerve.ChassisPowers;
 
 public class JoysticksBindings {
 
-	private static final SmartJoystick MAIN_JOYSTICK = new SmartJoystick(JoystickPorts.MAIN, true);
-	private static final SmartJoystick SECOND_JOYSTICK = new SmartJoystick(JoystickPorts.SECOND);
-	private static final SmartJoystick THIRD_JOYSTICK = new SmartJoystick(JoystickPorts.THIRD);
-	private static final SmartJoystick FOURTH_JOYSTICK = new SmartJoystick(JoystickPorts.FOURTH);
-	private static final SmartJoystick FIFTH_JOYSTICK = new SmartJoystick(JoystickPorts.FIFTH);
-	private static final SmartJoystick SIXTH_JOYSTICK = new SmartJoystick(JoystickPorts.SIXTH);
+	private static final SmartJoystick MAIN_JOYSTICK = new SmartJoystick(JoystickPort.MAIN, true);
+	private static final SmartJoystick SECOND_JOYSTICK = new SmartJoystick(JoystickPort.SECOND);
+	private static final SmartJoystick THIRD_JOYSTICK = new SmartJoystick(JoystickPort.THIRD);
+	private static final SmartJoystick FOURTH_JOYSTICK = new SmartJoystick(JoystickPort.FOURTH);
+	private static final SmartJoystick FIFTH_JOYSTICK = new SmartJoystick(JoystickPort.FIFTH);
+	private static final SmartJoystick SIXTH_JOYSTICK = new SmartJoystick(JoystickPort.SIXTH);
 
 	private static final ChassisPowers chassisDriverInputs = new ChassisPowers();
 
@@ -30,13 +29,13 @@ public class JoysticksBindings {
 
 	public static void updateChassisDriverInputs() {
 		if (MAIN_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.getAxisValue(Axis.RIGHT_X);
+			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.getValue();
+			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.getValue();
+			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.RIGHT_X.getValue();
 		} else if (THIRD_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.getAxisValue(Axis.RIGHT_X);
+			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.getValue();
+			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.getValue();
+			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.getValue();
 		} else {
 			chassisDriverInputs.xPower = 0;
 			chassisDriverInputs.yPower = 0;

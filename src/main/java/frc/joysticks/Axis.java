@@ -1,30 +1,42 @@
 package frc.joysticks;
 
-import edu.wpi.first.wpilibj.Joystick;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.utils.math.ToleranceMath;
 
-public enum Axis {
+public class Axis {
 
-	LEFT_X(0, true),
-	LEFT_Y(1, true),
-	LEFT_TRIGGER(2, false),
-	RIGHT_TRIGGER(3, false),
-	RIGHT_X(4, true),
-	RIGHT_Y(5, true);
+	private static final double DEFAULT_THRESHOLD_FOR_AXIS_BUTTON = 0.1;
 
-	private final int id;
-	private final int invertedSign;
+	private final SmartJoystick joystick;
+	private final AxisID id;
+	private final double deadzone;
 
-	Axis(int id, boolean isInverted) {
+	Axis(SmartJoystick joystick, AxisID id, double deadzone) {
+		this.joystick = joystick;
 		this.id = id;
-		this.invertedSign = isInverted ? -1 : 1;
+		this.deadzone = deadzone;
 	}
 
-	AxisButton getAsButton(Joystick joystick, double threshold) {
-		return new AxisButton(joystick, id, threshold);
+	public double getRawValue() {
+		JoystickType type = joystick.getType();
+		if (type == JoystickType.NONE) {
+			return 0;
+		}
+
+		double reading = joystick.getJoystick().getRawAxis(id.getId(type));
+		return id.toWantedRange(reading, type);
 	}
 
-	double getValue(Joystick joystick) {
-		return invertedSign * joystick.getRawAxis(id);
+	public double getValue() {
+		return ToleranceMath.applyDeadband(getRawValue(), deadzone);
+	}
+
+	public Trigger getAsButton(double threshold) {
+		return new Trigger(() -> Math.abs(getValue()) > threshold);
+	}
+
+	public Trigger getAsButton() {
+		return getAsButton(DEFAULT_THRESHOLD_FOR_AXIS_BUTTON);
 	}
 
 }

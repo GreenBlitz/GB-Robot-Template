@@ -12,10 +12,10 @@ import java.util.Map;
  */
 public enum AxisID {
 
-	LEFT_X(SIGNED, xbox(0, SIGNED, true), ps5(0, SIGNED, false)),
-	LEFT_Y(SIGNED, xbox(1, SIGNED, true), ps5(1, SIGNED, false)),
-	RIGHT_X(SIGNED, xbox(4, SIGNED, true), ps5(2, SIGNED, false)),
-	RIGHT_Y(SIGNED, xbox(5, SIGNED, true), ps5(5, SIGNED, false)),
+	LEFT_X(SIGNED, xbox(0, SIGNED, true), ps5(0, SIGNED, true)),
+	LEFT_Y(SIGNED, xbox(1, SIGNED, true), ps5(1, SIGNED, true)),
+	RIGHT_X(SIGNED, xbox(4, SIGNED, true), ps5(2, SIGNED, true)),
+	RIGHT_Y(SIGNED, xbox(5, SIGNED, true), ps5(5, SIGNED, true)),
 	LEFT_TRIGGER(UNSIGNED, xbox(2, UNSIGNED, false), ps5(3, SIGNED, false)),
 	RIGHT_TRIGGER(UNSIGNED, xbox(3, UNSIGNED, false), ps5(4, SIGNED, false));
 

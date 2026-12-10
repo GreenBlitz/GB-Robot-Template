@@ -9,10 +9,13 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.constants.field.Field;
 import frc.joysticks.JoystickManager;
 import frc.robot.Robot;
+import frc.robot.statemachine.RobotState;
 import frc.utils.GamePeriodUtils;
 import frc.utils.HubUtil;
 import frc.utils.alerts.Alert;
@@ -87,6 +90,7 @@ public class RobotManager extends LoggedRobot {
 		}
 		robot.getLimelights().forEach(limelight -> limelight.setThrottleState(false));
 		robot.getRobotCommander().getShooterStateHandler().setUpResetting();
+		CommandScheduler.getInstance().schedule(robot.getRobotCommander().setState(RobotState.RESET_SUBSYSTEMS).withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming));
 	}
 
 	@Override

@@ -2,6 +2,8 @@ package frc.robot.hardware.phoenix6.signal;
 
 import com.ctre.phoenix6.StatusSignal;
 import frc.robot.hardware.signal.AngleSignal;
+import frc.utils.angle2d.Angle2d;
+import frc.utils.TimedValue;
 import frc.utils.AngleUnit;
 import frc.utils.TimedValue;
 import frc.utils.time.TimeUtil;
@@ -23,8 +25,8 @@ public class Phoenix6AngleSignal extends AngleSignal implements SignalGetter {
   }
 
   @Override
-  protected void updateValue(TimedValue<Rotation2d> timedValue) {
-    timedValue.setValue(angleUnit.toRotation2d(statusSignal.getValueAsDouble()));
+  protected void updateValue(TimedValue<Angle2d> timedValue) {
+    timedValue.setValue(angleUnit.toAngle2d(statusSignal.getValueAsDouble()));
     timedValue.setTimestamp(
         TimeUtil.getCurrentTimeSeconds() - statusSignal.getTimestamp().getLatency());
   }

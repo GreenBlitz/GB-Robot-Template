@@ -17,6 +17,7 @@ import frc.robot.subsystems.swerve.states.SwerveState;
 import frc.robot.subsystems.swerve.states.SwerveStateHandler;
 import frc.robot.subsystems.swerve.states.heading.HeadingControl;
 import frc.robot.subsystems.swerve.states.heading.HeadingStabilizer;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.auto.PathPlannerUtil;
 import frc.utils.battery.BatteryUtil;
 import java.util.Optional;
@@ -48,7 +49,7 @@ public class Swerve extends GBSubsystem {
   private final LoggedNetworkNumber calibrationVoltageTunable;
 
   private SwerveState currentState;
-  private Supplier<Rotation2d> headingSupplier;
+  private Supplier<Angle2d> headingSupplier;
   private ChassisPowers driversPowerInputs;
 
   public Swerve(SwerveConstants constants, Modules modules, IMUWrapper imu) {
@@ -113,7 +114,7 @@ public class Swerve extends GBSubsystem {
         this);
   }
 
-  public void setHeadingSupplier(Supplier<Rotation2d> headingSupplier) {
+  public void setHeadingSupplier(Supplier<Angle2d> headingSupplier) {
     this.headingSupplier = headingSupplier;
   }
 
@@ -121,7 +122,7 @@ public class Swerve extends GBSubsystem {
     this.driversPowerInputs = powers;
   }
 
-  public void setHeading(Rotation2d heading) {
+  public void setHeading(Angle2d heading) {
     imu.setYaw(heading);
     imu.updateIMU();
     headingStabilizer.unlockTarget();
@@ -178,16 +179,16 @@ public class Swerve extends GBSubsystem {
     return driveRadiusMeters;
   }
 
-  public Rotation2d getAbsoluteHeading() {
+  public Angle2d getAbsoluteHeading() {
     double inputtedHeadingRadians = MathUtil.angleModulus(headingSupplier.get().getRadians());
-    return Rotation2d.fromRadians(inputtedHeadingRadians);
+    return Angle2d.fromRadians(inputtedHeadingRadians);
   }
 
-  public Rotation2d getAllianceRelativeHeading() {
-    Rotation2d currentHeading = headingSupplier.get();
+  public Angle2d getAllianceRelativeHeading() {
+    Angle2d currentHeading = headingSupplier.get();
     return Field.isFieldConventionAlliance()
         ? currentHeading
-        : currentHeading.rotateBy(MathConstants.HALF_CIRCLE);
+        : currentHeading.plus(MathConstants.COUNTER_CLOCKWISE_180DEG);
   }
 
   public ChassisVelocities getRobotRelativeVelocity() {
@@ -213,8 +214,7 @@ public class Swerve extends GBSubsystem {
     double yVelocityMetersPerSecond =
         constants.yMetersPIDController().calculate(currentPose.getY(), targetPose.getY());
     int direction = Field.isFieldConventionAlliance() ? 1 : -1;
-    Rotation2d rotationVelocityPerSecond =
-        Rotation2d.fromDegrees(
+    Angle2d angularVelocityPerSecond = Angle2d.fromDegrees(
             constants
                 .rotationDegreesPIDController()
                 .calculate(
@@ -224,22 +224,20 @@ public class Swerve extends GBSubsystem {
         new ChassisVelocities(
             xVelocityMetersPerSecond * direction,
             yVelocityMetersPerSecond * direction,
-            rotationVelocityPerSecond.getRadians());
+            angularVelocityPerSecond.getRadians());
     driveByState(targetAllianceRelativeVelocities, SwerveState.DEFAULT_DRIVE);
   }
 
-  protected void turnToHeading(Rotation2d targetHeading, SwerveState swerveState) {
-    ChassisVelocities targetVelocities =
-        new ChassisVelocities(
-            0,
-            0,
-            Rotation2d.fromDegrees(
-                    constants
-                        .rotationDegreesPIDController()
-                        .calculate(headingSupplier.get().getDegrees(), targetHeading.getDegrees()))
-                .getRadians());
-    driveByState(targetVelocities, swerveState);
-  }
+	protected void turnToHeading(Angle2d targetHeading, SwerveState swerveState) {
+		ChassisSpeeds targetVelocities = new ChassisVelocities(
+			0,
+			0,
+			Angle2d
+				.fromDegrees(constants.rotationDegreesPIDController().calculate(headingSupplier.get().getDegrees(), targetHeading.getDegrees()))
+				.getRadians()
+		);
+		driveByState(targetVelocities, swerveState);
+	}
 
   protected void driveByDriversTargetsPowers(SwerveState swerveState) {
     driveByState(driversPowerInputs, swerveState);
@@ -308,13 +306,13 @@ public class Swerve extends GBSubsystem {
   }
 
   public boolean isAtHeading(
-      Rotation2d targetHeading, Rotation2d tolerance, Rotation2d velocityDeadbandAnglesPerSecond) {
+      Angle2d targetHeading, Angle2d tolerance, Angle2d velocityDeadbandAPS) {
     double headingDeltaDegrees = Math.abs(targetHeading.minus(headingSupplier.get()).getDegrees());
     boolean isAtHeading = headingDeltaDegrees < tolerance.getDegrees();
 
-    double rotationVelocityRadiansPerSecond = getRobotRelativeVelocity().omega;
+    double angularVelocityRadiansPerSecond = getRobotRelativeVelocity().omega;
     boolean isStopping =
-        Math.abs(rotationVelocityRadiansPerSecond) < velocityDeadbandAnglesPerSecond.getRadians();
+        Math.abs(angularVelocityRadiansPerSecond) < velocityDeadbandAPS.getRadians();
 
     return isAtHeading && isStopping;
   }
@@ -375,8 +373,8 @@ public class Swerve extends GBSubsystem {
     // Remember to test the drive pid ff calib with the POVS commands
 
     // Rotational pid tests
-    joystick.R1.whileTrue(getCommandsBuilder().turnToHeading(MathConstants.HALF_CIRCLE));
-    joystick.L1.whileTrue(getCommandsBuilder().turnToHeading(new Rotation2d()));
+    joystick.R1.whileTrue(getCommandsBuilder().turnToHeading(MathConstants.COUNTER_CLOCKWISE_180DEG));
+    joystick.L1.whileTrue(getCommandsBuilder().turnToHeading(new Angle2d()));
 
     // Translation pid tests
     joystick
@@ -387,7 +385,7 @@ public class Swerve extends GBSubsystem {
                     getCommandsBuilder()
                         .moveToPoseByPID(
                             robotPoseSupplier,
-                            robotPoseSupplier.get().plus(new Transform2d(1, 1, new Rotation2d()))),
+                            robotPoseSupplier.get().plus(new Transform2d(1, 1, new Angle2d().toRotation2d()))),
                 Set.of(this)));
     joystick
         .getAxisAsButton(Axis.RIGHT_TRIGGER)
@@ -399,7 +397,7 @@ public class Swerve extends GBSubsystem {
                             robotPoseSupplier,
                             robotPoseSupplier
                                 .get()
-                                .plus(new Transform2d(-1, -1, new Rotation2d()))),
+                                .plus(new Transform2d(-1, -1, new Angle2d().toRotation2d()))),
                 Set.of(this)));
 
     // max velocity at 12 volts (put a really high value in max vel and max rot vel for it to work)

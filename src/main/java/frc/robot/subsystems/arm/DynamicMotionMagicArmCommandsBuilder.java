@@ -1,10 +1,10 @@
 package frc.robot.subsystems.arm;
 
+import frc.utils.angle2d.Angle2d;
 import frc.utils.utilcommands.InitExecuteCommand;
 import java.util.function.Supplier;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class DynamicMotionMagicArmCommandsBuilder extends ArmCommandsBuilder {
 
@@ -16,28 +16,28 @@ public class DynamicMotionMagicArmCommandsBuilder extends ArmCommandsBuilder {
   }
 
   @Override
-  public Command setTargetPosition(Rotation2d position) {
+  public Command setTargetPosition(Angle2d position) {
     return arm.asSubsystemCommand(
         new InitExecuteCommand(() -> arm.setTargetPosition(position), () -> {}),
         "Set target position to: " + position);
   }
 
-  public Command setTargetPosition(Supplier<Rotation2d> position) {
+  public Command setTargetPosition(Supplier<Angle2d> position) {
     return arm.asSubsystemCommand(
         new RunCommand(() -> arm.setTargetPosition(position.get())),
         "Set target position by supplier");
   }
 
   public Command setTargetPosition(
-      Rotation2d position, Rotation2d maxVelocityRPS, Rotation2d maxAccelerationRPSSquared) {
+      Angle2d position, Angle2d maxVelocityAPS, Angle2d maxAccelerationAPSSquared) {
     return arm.asSubsystemCommand(
         new InitExecuteCommand(
             () -> {},
-            () -> arm.setTargetPosition(position, maxVelocityRPS, maxAccelerationRPSSquared)),
+            () -> arm.setTargetPosition(position, maxVelocityAPS, maxAccelerationAPSSquared)),
         "Set target position with "
-            + maxAccelerationRPSSquared
+            + maxAccelerationAPSSquared
             + " acceleration per Second Squared and with "
-            + maxVelocityRPS
+            + maxVelocityAPS
             + " velocity per second to:"
             + position);
   }

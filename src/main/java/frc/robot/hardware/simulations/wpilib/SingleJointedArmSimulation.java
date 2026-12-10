@@ -1,5 +1,6 @@
 package frc.robot.hardware.simulations.wpilib;
 
+import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.simulation.SingleJointedArmSim;
@@ -16,13 +17,13 @@ public class SingleJointedArmSimulation implements WPILibMechanismSimulation {
   }
 
   @Override
-  public Rotation2d getMechanismPosition() {
-    return Rotation2d.fromRadians(singleJointedArmSimulation.getAngle());
+  public Angle2d getMechanismPosition() {
+    return Angle2d.fromRadians(singleJointedArmSimulation.getAngle());
   }
 
   @Override
-  public Rotation2d getMechanismVelocityRPS() {
-    return Rotation2d.fromRadians(singleJointedArmSimulation.getVelocity());
+  public Angle2d getMechanismVelocityAPS() {
+    return Angle2d.fromRadians(singleJointedArmSimulation.getVelocity());
   }
 
   @Override

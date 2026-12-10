@@ -1,7 +1,7 @@
 package frc.robot.poseestimator;
 
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 
 public interface IOdometryEstimator {
 
@@ -13,5 +13,5 @@ public interface IOdometryEstimator {
 
   Pose2d getOdometryPose();
 
-  void setHeading(Rotation2d newHeading);
+  void setHeading(Angle2d newHeading);
 }

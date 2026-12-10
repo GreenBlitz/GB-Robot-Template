@@ -5,12 +5,14 @@ import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.states.aimassist.AimAssist;
-import java.util.Optional;
-import java.util.function.Supplier;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+
+import java.util.Optional;
+import java.util.function.Supplier;
 
 public class SwerveStateHandler {
 
@@ -63,7 +65,7 @@ public class SwerveStateHandler {
   }
 
   public RotateAxis getFarRotateAxis(boolean isLeft) {
-    Rotation2d currentAllianceRelativeHeading = swerve.getAllianceRelativeHeading();
+    Angle2d currentAllianceRelativeHeading = swerve.getAllianceRelativeHeading();
     // -45 <= x <= 45
     if (Math.abs(currentAllianceRelativeHeading.getDegrees())
         <= MathConstants.EIGHTH_CIRCLE.getDegrees()) {

@@ -4,7 +4,7 @@ import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkMax;
 import frc.robot.hardware.rev.REVUtil;
 import frc.utils.Conversions;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public class SparkMaxWrapper extends SparkMax {
 
@@ -20,8 +20,8 @@ public class SparkMaxWrapper extends SparkMax {
     return getAppliedOutput().get() * getBusVoltage().get();
   }
 
-  public Rotation2d getVelocityRPS() {
-    return Rotation2d.fromRotations(
+  public Angle2d getVelocityAPS() {
+    return Angle2d.fromRotations(
         Conversions.perMinuteToPerSecond(getEncoder().getVelocity().get()));
   }
 

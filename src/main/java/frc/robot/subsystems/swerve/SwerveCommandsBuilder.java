@@ -10,6 +10,7 @@ import frc.robot.subsystems.swerve.module.Modules;
 import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.robot.subsystems.swerve.states.RotateAxis;
 import frc.robot.subsystems.swerve.states.SwerveState;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.auto.PathPlannerUtil;
 import frc.utils.calibration.swervecalibration.WheelRadiusCharacterization;
 import frc.utils.calibration.sysid.SysIdCalibrator;
@@ -58,16 +59,16 @@ public class SwerveCommandsBuilder {
 
     return swerve.asSubsystemCommand(
         new SequentialCommandGroup(
-            pointWheels(new Rotation2d(), false)
+            pointWheels(new Angle2d(), false)
                 .until(() ->
                     modules.isSteerAtTargetPositions(
                         SwerveConstants.CALIBRATION_MODULE_ANGLE_TOLERANCE,
                         SwerveConstants.CALIBRATION_MODULE_ANGULAR_VELOCITY_PER_SECOND_DEADBAND)),
-            new ParallelDeadlineGroup(sysIdCommand, pointWheels(new Rotation2d(), false))),
+            new ParallelDeadlineGroup(sysIdCommand, pointWheels(new Angle2d(), false))),
         "Drive calibration");
   }
 
-  public Command pointWheels(Rotation2d targetSteerPosition, boolean optimize) {
+  public Command pointWheels(Angle2d targetSteerPosition, boolean optimize) {
     return swerve.asSubsystemCommand(
         new RunCommand(() -> modules.pointWheels(targetSteerPosition, optimize)),
         "Point wheels to: " + targetSteerPosition);
@@ -118,11 +119,11 @@ public class SwerveCommandsBuilder {
         "Wheel radius calibration");
   }
 
-  public Command turnToHeading(Rotation2d targetHeading) {
+  public Command turnToHeading(Angle2d targetHeading) {
     return turnToHeading(targetHeading, RotateAxis.MIDDLE_OF_CHASSIS);
   }
 
-  public Command turnToHeading(Rotation2d targetHeading, RotateAxis rotateAxis) {
+  public Command turnToHeading(Angle2d targetHeading, RotateAxis rotateAxis) {
     return swerve.asSubsystemCommand(
         new InitExecuteCommand(
             swerve::resetPIDControllers,

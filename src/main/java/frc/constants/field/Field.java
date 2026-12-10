@@ -1,5 +1,6 @@
 package frc.constants.field;
 
+import frc.utils.angle2d.Angle2d;
 import frc.utils.driverstation.DriverStationUtil;
 import frc.utils.math.AngleTransform;
 import frc.utils.math.FieldMath;
@@ -37,7 +38,9 @@ public class Field {
         : FieldMath.transformAngle(rotation, AngleTransform.INVERT);
   }
 
-  public static Pose3d getAllianceRelative(Pose3d pose) {
+  public static Angle2d getAllianceRelative(Angle2d angle) {
+		return isFieldConventionAlliance() ? angle : FieldMath.transformAngle(angle, AngleTransform.INVERT);
+	}public static Pose3d getAllianceRelative(Pose3d pose) {
     return new Pose3d(
         getAllianceRelative(pose.getTranslation()), getAllianceRelative(pose.getRotation()));
   }

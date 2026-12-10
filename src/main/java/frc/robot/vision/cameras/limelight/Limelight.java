@@ -7,8 +7,9 @@ import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.robot.vision.interfaces.ObjectDetector;
 import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
 import frc.utils.Conversions;
-import frc.utils.Filter;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.limelight.LimelightHelpers;
+import frc.utils.Filter;
 import frc.utils.math.StandardDeviations2D;
 import frc.utils.time.TimeUtil;
 import java.util.ArrayList;
@@ -93,8 +94,8 @@ public class Limelight
                       ObjectDetectionMath.getDetectedObjectObservation(
                           robotRelativeCameraPose,
                           objectType,
-                          Rotation2d.fromDegrees(rawDetection.txnc()),
-                          Rotation2d.fromDegrees(rawDetection.tync()),
+                          Angle2d.fromDegrees(rawDetection.txnc()),
+                          Angle2d.fromDegrees(rawDetection.tync()),
                           getTarget2dTimestampSeconds(getTarget2dValues()));
 
                   if (doesObservationExist(observation)) {
@@ -127,8 +128,8 @@ public class Limelight
                       ObjectDetectionMath.getDetectedObjectObservation(
                           robotRelativeCameraPose,
                           objectType,
-                          Rotation2d.fromDegrees(rawTarget.txnc()),
-                          Rotation2d.fromDegrees(rawTarget.tync()),
+                          Angle2d.fromDegrees(rawTarget.txnc()),
+                          Angle2d.fromDegrees(rawTarget.tync()),
                           getTarget2dTimestampSeconds(getTarget2dValues()));
 
                   if (doesObservationExist(observation)) {

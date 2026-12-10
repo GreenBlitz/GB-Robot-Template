@@ -1,10 +1,10 @@
 package frc.robot.subsystems.swerve.module.records;
 
+import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.InputSignal;
-import org.wpilib.math.geometry.Rotation2d;
 
 public record DriveSignals(
-    InputSignal<Rotation2d> position,
-    InputSignal<Rotation2d> velocity,
+    InputSignal<Angle2d> position,
+    InputSignal<Angle2d> velocity,
     InputSignal<Double> current,
     InputSignal<Double> voltage) {}

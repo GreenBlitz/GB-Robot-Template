@@ -1,13 +1,15 @@
 package frc.robot.subsystems.swerve.module;
 
 import frc.utils.time.TimeUtil;
-import java.util.Arrays;
+import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+
+import java.util.Arrays;
 
 public class Modules {
 
@@ -45,7 +47,7 @@ public class Modules {
     }
   }
 
-  public void pointWheels(Rotation2d targetSteerPosition, boolean optimize) {
+  public void pointWheels(Angle2d targetSteerPosition, boolean optimize) {
     for (Module module : modules) {
       module.pointSteer(targetSteerPosition, optimize);
     }
@@ -130,8 +132,8 @@ public class Modules {
         .toArray(SwerveModuleVelocity[]::new);
   }
 
-  public Rotation2d[] getDrivesPositions() {
-    return Arrays.stream(modules).map(Module::getDrivePosition).toArray(Rotation2d[]::new);
+  public Angle2d[] getDrivesPositions() {
+    return Arrays.stream(modules).map(Module::getDrivePosition).toArray(Angle2d[]::new);
   }
 
   public SwerveModulePosition[] getWheelPositions(int odometrySampleIndex) {
@@ -152,7 +154,7 @@ public class Modules {
   }
 
   public boolean isSteerAtTargetPositions(
-      Rotation2d steerPositionTolerance, Rotation2d steerVelocityPerSecondDeadband) {
+      Angle2d steerPositionTolerance, Angle2d steerVelocityPerSecondDeadband) {
     for (Module module : modules) {
       if (!module.isSteerAtTargetPosition(steerPositionTolerance, steerVelocityPerSecondDeadband)) {
         return false;
@@ -162,8 +164,8 @@ public class Modules {
   }
 
   public boolean isAtTargetVelocities(
-      Rotation2d steerPositionTolerance,
-      Rotation2d steerVelocityPerSecondDeadband,
+      Angle2d steerPositionTolerance,
+      Angle2d steerVelocityPerSecondDeadband,
       double speedToleranceMetersPerSecond) {
     return isSteerAtTargetPositions(steerPositionTolerance, steerVelocityPerSecondDeadband)
         && isAtTargetVelocities(speedToleranceMetersPerSecond);

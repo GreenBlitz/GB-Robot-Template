@@ -1,12 +1,14 @@
 package frc.robot.subsystems.roller;
 
 import frc.utils.utilcommands.InitExecuteCommand;
-import java.util.Set;
-import java.util.function.Supplier;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.DeferredCommand;
 import org.wpilib.command2.RunCommand;
 import org.wpilib.math.geometry.Rotation2d;
+
+import java.util.Set;
+import java.util.function.Supplier;
 
 public class RollerCommandsBuilder {
 
@@ -49,7 +51,7 @@ public class RollerCommandsBuilder {
                 new InitExecuteCommand(
                         () ->
                             motor.updateTargetPosition(
-                                Rotation2d.fromRotations(
+                                Angle2d.fromRotations(
                                     rotations + motor.getPosition().getRotations())),
                         () -> motor.setVoltage(finalVoltage))
                     .until(motor::isPastTargetPosition),
@@ -65,7 +67,7 @@ public class RollerCommandsBuilder {
                 new InitExecuteCommand(
                         () ->
                             motor.updateTargetPosition(
-                                Rotation2d.fromRotations(
+                                Angle2d.fromRotations(
                                     motor.getPosition().getRotations() - rotations)),
                         () -> motor.setVoltage(finalVoltage))
                     .until(motor::isBehindTargetPosition),

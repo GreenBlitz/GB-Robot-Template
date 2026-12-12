@@ -81,6 +81,10 @@ public class TalonFXArmBuilder {
 	}
 
 	public TalonFXArmBuilder withGearRatioToSensor(double rotorToSensor) {
+		if (config.Feedback.FeedbackSensorSource != FeedbackSensorSourceValue.RotorSensor) {
+			config.Feedback.RotorToSensorRatio = rotorToSensor;
+			return this;
+		}
 		config.Feedback.SensorToMechanismRatio = rotorToSensor;
 		return this;
 	}

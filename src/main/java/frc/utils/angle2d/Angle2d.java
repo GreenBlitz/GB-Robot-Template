@@ -121,7 +121,7 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 
 	@Override
 	public boolean equals(Object obj) {
-		return obj instanceof Angle2d other && MathUtil.isNear(valueRads, other.valueRads, 1E-9);
+		return obj instanceof Angle2d other && Math.abs(getRotations() - other.getRotations()) < 1E-9;
 	}
 
 	@Override

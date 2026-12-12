@@ -21,10 +21,9 @@ public class Roller extends GBSubsystem {
 		this.signals = signals;
 		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new RollerCommandsBuilder(this);
-		this.motor.resetPosition(Angle2d.fromRotations(0));
 
 		this.targetPosition = MathConstants.ZERO_DEGREES;
-		motor.resetPosition(targetPosition);
+		this.motor.resetPosition(targetPosition);
 		setDefaultCommand(commandsBuilder.stop());
 	}
 

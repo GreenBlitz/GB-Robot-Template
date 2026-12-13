@@ -3,24 +3,23 @@ package frc.robot.vision;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.robot.vision.interfaces.ObjectDetector;
-import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
-import frc.utils.angle2d.Angle2d;
 import frc.utils.math.StandardDeviations2D;
 import org.littletonrobotics.junction.Logger;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.targeting.PhotonTrackedTarget;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
-public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, IndependentRobotPoseSupplier, OrientationRequiringRobotPoseSupplier {
+public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, IndependentRobotPoseSupplier {
 
     private final String name;
     private final String logPath;
@@ -29,7 +28,8 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
     private final PhotonCamera camera;
     private final PhotonPoseEstimator poseEstimator;
     private Optional<RobotPoseObservation> independentRobotPoseObservation;
-    private Function<EstimatedRobotPose, StandardDeviations2D> calculateIndependentStdDevs;
+    private Optional<DetectedObjectObservation> detectedObjectObservation;
+    private Supplier<StandardDeviations2D> calculateMultiTagStdDevs;
 
     public PhotonCameraWrapper(String name, String logPath, Pose3d robotRelativeCameraPose){
         this.name = name;
@@ -37,7 +37,7 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
         this.camera = new PhotonCamera(name);
         this.poseEstimator = new PhotonPoseEstimator(AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark),new Transform3d(robotRelativeCameraPose.getTranslation(),robotRelativeCameraPose.getRotation()));
         this.robotRelativeCameraPose = robotRelativeCameraPose;
-        this.calculateIndependentStdDevs = estimatedRobotPose -> VisionStdDevCalculations.DEFAULT_STD_DEVS;
+        this.calculateMultiTagStdDevs = () -> VisionStdDevCalculations.DEFAULT_STD_DEVS;
     }
 
     @Override
@@ -65,8 +65,7 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
         return name;
     }
 
-    @Override
-    public void update() {
+    public void updateMultiTag() {
         independentRobotPoseObservation = Optional.empty();
         PhotonPipelineResult result = camera.getAllUnreadResults().get(0);
 
@@ -79,7 +78,7 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
             independentRobotPoseObservation = Optional.of(new RobotPoseObservation(
                     estimatedPose.timestampSeconds,
                     estimatedPose.estimatedPose.toPose2d(),
-                    calculateIndependentStdDevs.apply(estimatedPose),
+                    calculateMultiTagStdDevs.get(),
                     name
             ));
         }
@@ -90,17 +89,42 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
     }
 
     @Override
-    public void setRobotOrientation(Rotation3d robotOrientation) {
+    public void update(){
 
     }
 
     @Override
-    public void setRobotOrientation(Angle2d robotYaw) {
-        OrientationRequiringRobotPoseSupplier.super.setRobotOrientation(robotYaw);
+    public void periodic() {
+        List<PhotonPipelineResult> results = camera.getAllUnreadResults();
+
+        if (!results.isEmpty()) {
+            // Grab the most recent frame
+            var latestResult = results.get(results.size() - 1);
+
+            if (latestResult.hasTargets()) {
+                // Get the best target based on the sort order set in the PhotonVision UI
+                PhotonTrackedTarget bestTarget = latestResult.getBestTarget();
+
+                hasObject = true;
+                targetYaw = bestTarget.getYaw();       // Horizontal angle (degrees)
+                targetPitch = bestTarget.getPitch();   // Vertical angle (degrees)
+                targetClassId = bestTarget.getDetectedObjectClassID();
+                targetConfidence = bestTarget.getDetectedObjectConfidence();
+            } else {
+                hasObject = false;
+            }
+        }
     }
 
-    @Override
-    public Optional<RobotPoseObservation> getOrientationRequiringRobotPose() {
-        return Optional.empty();
+    public void setCalculateMultiTagStdDevs(Supplier<StandardDeviations2D> calculateMultiTagStdDevs) {
+        this.calculateMultiTagStdDevs = calculateMultiTagStdDevs;
     }
+
+    public List<DetectedObjectObservation> getRobotRelativeNeuralDetections() {
+        if (pipeline.isNeuralDetecting()) {
+            return (ArrayList<DetectedObjectObservation>) neuralDetections.clone();
+        }
+        return new ArrayList<>();
+    }
+
 }

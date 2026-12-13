@@ -1,10 +1,8 @@
 package frc.robot.hardware.phoenix6.request;
 
 import com.ctre.phoenix6.controls.ControlRequest;
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IDynamicMotionMagicRequest;
-import org.wpilib.math.geometry.Rotation2d;
-
+import frc.utils.angle2d.Angle2d;
 import java.util.function.Consumer;
 
 public class Phoenix6DynamicMotionMagicRequest extends Phoenix6MotionMagicRequest
@@ -51,7 +49,8 @@ public class Phoenix6DynamicMotionMagicRequest extends Phoenix6MotionMagicReques
   }
 
   @Override
-  public IDynamicMotionMagicRequest withMaxAccelerationAPSSquared(Angle2d maxAccelerationAPSSquared) {
+  public IDynamicMotionMagicRequest withMaxAccelerationAPSSquared(
+      Angle2d maxAccelerationAPSSquared) {
     maxAcceleration = maxAccelerationAPSSquared;
     setMaxAcceleration.accept(maxAcceleration);
     return this;

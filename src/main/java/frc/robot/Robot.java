@@ -24,7 +24,6 @@ import frc.utils.brakestate.BrakeMode;
 import frc.utils.brakestate.BrakeStateManager;
 import java.util.List;
 import org.wpilib.command2.CommandScheduler;
-import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
 
@@ -78,12 +77,15 @@ public class Robot {
             LimelightFilters.megaTag1Filter(
                 limelight,
                 timestamp ->
-                    poseEstimator.getEstimatedPoseAtTimestamp(timestamp).map(pose -> Angle2d.fromRotation2d(pose.getRotation())),
+                    poseEstimator
+                        .getEstimatedPoseAtTimestamp(timestamp)
+                        .map(pose -> Angle2d.fromRotation2d(pose.getRotation())),
                 poseEstimator::isIMUOffsetCalibrated,
                 LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
                 LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE)));
 
-    swerve.setHeadingSupplier(() -> Angle2d.fromRotation2d(poseEstimator.getEstimatedPose().getRotation()));
+    swerve.setHeadingSupplier(
+        () -> Angle2d.fromRotation2d(poseEstimator.getEstimatedPose().getRotation()));
 
     configureBrakeStateChooser();
   }

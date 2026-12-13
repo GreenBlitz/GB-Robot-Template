@@ -1,8 +1,8 @@
 package frc.robot.subsystems.swerve.states.heading;
 
-import frc.utils.angle2d.Angle2d;
 import frc.constants.MathConstants;
 import frc.robot.subsystems.swerve.SwerveConstants;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.controller.PIDController;
 
 public class HeadingStabilizer {
@@ -16,8 +16,7 @@ public class HeadingStabilizer {
             constants.rotationDegreesPIDController().getP(),
             constants.rotationDegreesPIDController().getI(),
             constants.rotationDegreesPIDController().getD());
-    headingController
-			.enableContinuousInput(
+    headingController.enableContinuousInput(
         MathConstants.CLOCKWISE_180DEG.getDegrees(),
         MathConstants.COUNTER_CLOCKWISE_180DEG.getDegrees());
 

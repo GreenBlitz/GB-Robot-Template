@@ -4,10 +4,9 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import frc.robot.hardware.signal.AngleSignal;
 import frc.utils.AngleUnit;
-import frc.utils.angle2d.Angle2d;
 import frc.utils.TimedValue;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class Phoenix6LatencySignal extends AngleSignal implements SignalGetter {
 

@@ -1,14 +1,12 @@
 package frc.robot.subsystems.roller;
 
-import frc.utils.utilcommands.InitExecuteCommand;
 import frc.utils.angle2d.Angle2d;
+import frc.utils.utilcommands.InitExecuteCommand;
+import java.util.Set;
+import java.util.function.Supplier;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.DeferredCommand;
 import org.wpilib.command2.RunCommand;
-import org.wpilib.math.geometry.Rotation2d;
-
-import java.util.Set;
-import java.util.function.Supplier;
 
 public class RollerCommandsBuilder {
 

@@ -1,8 +1,7 @@
 package frc.robot.subsystems.arm;
 
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.InputSignal;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public record ArmSignals(
     InputSignal<Double> voltage,

@@ -1,39 +1,38 @@
 package frc.utils.angle2d;
 
-import edu.wpi.first.math.proto.Geometry2D.ProtobufRotation2d;
-import edu.wpi.first.util.protobuf.Protobuf;
+import org.wpilib.math.geometry.proto.detail.ProtobufRotation2d;
+import org.wpilib.util.protobuf.Protobuf;
 import us.hebi.quickbuf.Descriptors.Descriptor;
 
 public final class Angle2dProto implements Protobuf<Angle2d, ProtobufRotation2d> {
 
-	@Override
-	public Class<Angle2d> getTypeClass() {
-		return Angle2d.class;
-	}
+  @Override
+  public Class<Angle2d> getTypeClass() {
+    return Angle2d.class;
+  }
 
-	@Override
-	public Descriptor getDescriptor() {
-		return ProtobufRotation2d.getDescriptor();
-	}
+  @Override
+  public Descriptor getDescriptor() {
+    return ProtobufRotation2d.getDescriptor();
+  }
 
-	@Override
-	public ProtobufRotation2d createMessage() {
-		return ProtobufRotation2d.newInstance();
-	}
+  @Override
+  public ProtobufRotation2d createMessage() {
+    return ProtobufRotation2d.newInstance();
+  }
 
-	@Override
-	public Angle2d unpack(ProtobufRotation2d message) {
-		return new Angle2d(message.getValue());
-	}
+  @Override
+  public Angle2d unpack(ProtobufRotation2d message) {
+    return new Angle2d(message.getValue());
+  }
 
-	@Override
-	public void pack(ProtobufRotation2d message, Angle2d value) {
-		message.setValue(value.getRadians());
-	}
+  @Override
+  public void pack(ProtobufRotation2d message, Angle2d value) {
+    message.setValue(value.getRadians());
+  }
 
-	@Override
-	public boolean isImmutable() {
-		return true;
-	}
-
+  @Override
+  public boolean isImmutable() {
+    return true;
+  }
 }

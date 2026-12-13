@@ -1,8 +1,7 @@
 package frc.utils.pose;
 
-import frc.utils.math.ToleranceMath;
 import frc.utils.angle2d.Angle2d;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.math.ToleranceMath;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
@@ -16,10 +15,7 @@ public class PoseUtil {
   }
 
   public static boolean isTilted(
-      Angle2d imuRoll,
-      Angle2d imuPitch,
-      Angle2d minimumTiltIMURoll,
-      Angle2d minimumTiltIMUPitch) {
+      Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {
     return Math.abs(imuRoll.getRadians()) >= minimumTiltIMURoll.getRadians()
         || Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
   }

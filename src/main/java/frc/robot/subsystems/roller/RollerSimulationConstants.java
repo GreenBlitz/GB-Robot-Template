@@ -1,10 +1,10 @@
 package frc.robot.subsystems.roller;
 
-public record RollerSimulationConstants(double momentOfInertiaKgMeterSquared, RollerType rollerType) {
+public record RollerSimulationConstants(
+    double momentOfInertiaKgMeterSquared, RollerType rollerType) {
 
-	public enum RollerType {
-		FLYWHEEL,
-		SIMPLE
-	}
-
+  public enum RollerType {
+    FLYWHEEL,
+    SIMPLE
+  }
 }

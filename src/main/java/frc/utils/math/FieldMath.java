@@ -32,10 +32,10 @@ public class FieldMath {
 
   public static Rotation2d transformAngle(Rotation2d angle, AngleTransform angleTransform) {
     return transformAngle(Angle2d.fromRotation2d(angle), angleTransform).toRotation2d();
-	}
+  }
 
-	public static Angle2d transformAngle(Angle2d angle, AngleTransform angleTransform) {
-		return switch (angleTransform) {
+  public static Angle2d transformAngle(Angle2d angle, AngleTransform angleTransform) {
+    return switch (angleTransform) {
       case KEEP -> angle;
       case MIRROR_X -> MathConstants.COUNTER_CLOCKWISE_180DEG.minus(angle);
       case MIRROR_Y -> MathConstants.FULL_CIRCLE.minus(angle);
@@ -48,8 +48,7 @@ public class FieldMath {
       AngleTransform rollTransform,
       AngleTransform pitchTransform,
       AngleTransform yawTransform) {
-    double roll =
-        transformAngle(Angle2d.fromRadians(rotation.getX()), rollTransform).getRadians();
+    double roll = transformAngle(Angle2d.fromRadians(rotation.getX()), rollTransform).getRadians();
     double pitch =
         transformAngle(Angle2d.fromRadians(rotation.getY()), pitchTransform).getRadians();
     double yaw = transformAngle(Angle2d.fromRadians(rotation.getZ()), yawTransform).getRadians();

@@ -3,10 +3,8 @@ package frc.robot.hardware.phoenix6.request;
 import com.ctre.phoenix6.controls.*;
 import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
-import org.wpilib.math.controller.BangBangController;
-import org.wpilib.math.geometry.Rotation2d;
-
 import java.util.function.Supplier;
+import org.wpilib.math.controller.BangBangController;
 
 public class Phoenix6RequestBuilder {
 
@@ -81,23 +79,22 @@ public class Phoenix6RequestBuilder {
         torqueCurrentFOC.Output, torqueCurrentFOC, torqueCurrentFOC::withOutput);
   }
 
-	public static Phoenix6Request<Angle2d> buildBangBangRequest(
-		Supplier<Angle2d> currentVelocity,
-		double maxForwardPower,
-		double maxBackwardPower,
-		boolean enableFOC
-	) {
-		BangBangController bangBangController = new BangBangController();
-		DutyCycleOut dutyCycleOut = new DutyCycleOut(0).withEnableFOC(enableFOC);
-		return new Phoenix6Request<>(
-			MathConstants.ZERO_DEGREES,
-			dutyCycleOut,
-			(Angle2d targetVelocity) -> dutyCycleOut.withOutput(
-				bangBangController.calculate(currentVelocity.get().getRotations(), targetVelocity.getRotations()) == 0
-					? maxBackwardPower
-					: maxForwardPower
-			)
-		);
-	}
-
+  public static Phoenix6Request<Angle2d> buildBangBangRequest(
+      Supplier<Angle2d> currentVelocity,
+      double maxForwardPower,
+      double maxBackwardPower,
+      boolean enableFOC) {
+    BangBangController bangBangController = new BangBangController();
+    DutyCycleOut dutyCycleOut = new DutyCycleOut(0).withEnableFOC(enableFOC);
+    return new Phoenix6Request<>(
+        MathConstants.ZERO_DEGREES,
+        dutyCycleOut,
+        (Angle2d targetVelocity) ->
+            dutyCycleOut.withOutput(
+                bangBangController.calculate(
+                            currentVelocity.get().getRotations(), targetVelocity.getRotations())
+                        == 0
+                    ? maxBackwardPower
+                    : maxForwardPower));
+  }
 }

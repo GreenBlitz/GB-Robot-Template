@@ -8,7 +8,6 @@ import frc.utils.angle2d.Angle2d;
 import frc.utils.math.FieldMath;
 import frc.utils.math.ToleranceMath;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
@@ -32,7 +31,9 @@ public class AimAssistMath {
               pidOutputVelocityPerSecond, SwerveMath.getDriveMagnitude(velocities));
     }
 
-		Angle2d clampedAngularVelocityPerSecond = ToleranceMath.clamp(pidOutputVelocityPerSecond, swerveConstants.maxAngularVelocityPerSecond());
+    Angle2d clampedAngularVelocityPerSecond =
+        ToleranceMath.clamp(
+            pidOutputVelocityPerSecond, swerveConstants.maxAngularVelocityPerSecond());
 
     return new ChassisVelocities(
         velocities.vx, velocities.vy, clampedAngularVelocityPerSecond.getRadians());
@@ -55,7 +56,8 @@ public class AimAssistMath {
       double magnitudeCompensationFactor,
       boolean slowDownByRotation) {
     Pose2d robotPoseWithTargetHeading =
-        new Pose2d(robotPose.getX(), robotPose.getY(), allianceRelativeTargetHeading.toRotation2d());
+        new Pose2d(
+            robotPose.getX(), robotPose.getY(), allianceRelativeTargetHeading.toRotation2d());
     Translation2d objectRelativeToRobot =
         FieldMath.getRelativeTranslation(robotPoseWithTargetHeading, objectTranslation);
     double neededHorizontalVelocityRelativeToObjectMetersPerSecond =
@@ -64,7 +66,8 @@ public class AimAssistMath {
     Angle2d targetHeadingHingeSystemAngle =
         switch (swerveState.getDriveRelative()) {
           case ALLIANCE_RELATIVE -> Field.getAllianceRelative(allianceRelativeTargetHeading);
-          case ROBOT_RELATIVE -> allianceRelativeTargetHeading.minus(Angle2d.fromRotation2d(robotPose.getRotation()));
+          case ROBOT_RELATIVE ->
+              allianceRelativeTargetHeading.minus(Angle2d.fromRotation2d(robotPose.getRotation()));
         };
 
     ChassisVelocities targetHeadingRelativeVelocities =
@@ -92,8 +95,7 @@ public class AimAssistMath {
         assistedVelocities, targetHeadingHingeSystemAngle);
   }
 
-  private static Angle2d applyMagnitudeCompensation(
-      Angle2d velocityPerSecond, double magnitude) {
+  private static Angle2d applyMagnitudeCompensation(Angle2d velocityPerSecond, double magnitude) {
     return velocityPerSecond
         .times(SwerveConstants.AIM_ASSIST_MAGNITUDE_FACTOR)
         .div(magnitude + SwerveConstants.AIM_ASSIST_MAGNITUDE_FACTOR);

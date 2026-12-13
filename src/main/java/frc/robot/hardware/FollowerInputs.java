@@ -2,7 +2,6 @@ package frc.robot.hardware;
 
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.AutoLog;
-import org.wpilib.math.geometry.Rotation2d;
 
 @AutoLog
 public class FollowerInputs {

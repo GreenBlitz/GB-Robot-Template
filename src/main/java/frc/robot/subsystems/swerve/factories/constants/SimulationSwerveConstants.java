@@ -1,9 +1,8 @@
 package frc.robot.subsystems.swerve.factories.constants;
 
 import com.pathplanner.lib.config.PIDConstants;
-import frc.utils.angle2d.Angle2d;
 import frc.robot.subsystems.swerve.SwerveConstants;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public class SimulationSwerveConstants {
 

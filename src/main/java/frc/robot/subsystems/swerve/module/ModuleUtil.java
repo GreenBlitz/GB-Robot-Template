@@ -1,8 +1,7 @@
 package frc.robot.subsystems.swerve.module;
 
-import frc.utils.angle2d.Angle2d;
 import frc.utils.Conversions;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public class ModuleUtil {
 
@@ -39,18 +38,20 @@ public class ModuleUtil {
     }
   }
 
-	public static double velocityToOpenLoopVoltage(
-		double driveVelocityMetersPerSecond,
-		Angle2d steerVelocityPerSecond,
-		double couplingRatio,
-		Angle2d maxDriveVelocityPerSecond,
-		double wheelDiameterMeters,
-		double voltageCompensationSaturation
-	) {
-		Angle2d driveVelocityPerSecond = Conversions.distanceToAngle(driveVelocityMetersPerSecond, wheelDiameterMeters);
-		Angle2d driveCoupledVelocityPerSecond = coupleDriveAngle(driveVelocityPerSecond, steerVelocityPerSecond, couplingRatio);
-		return velocityToVoltage(driveCoupledVelocityPerSecond, maxDriveVelocityPerSecond, voltageCompensationSaturation);
-	}
+  public static double velocityToOpenLoopVoltage(
+      double driveVelocityMetersPerSecond,
+      Angle2d steerVelocityPerSecond,
+      double couplingRatio,
+      Angle2d maxDriveVelocityPerSecond,
+      double wheelDiameterMeters,
+      double voltageCompensationSaturation) {
+    Angle2d driveVelocityPerSecond =
+        Conversions.distanceToAngle(driveVelocityMetersPerSecond, wheelDiameterMeters);
+    Angle2d driveCoupledVelocityPerSecond =
+        coupleDriveAngle(driveVelocityPerSecond, steerVelocityPerSecond, couplingRatio);
+    return velocityToVoltage(
+        driveCoupledVelocityPerSecond, maxDriveVelocityPerSecond, voltageCompensationSaturation);
+  }
 
   public static double velocityToVoltage(
       Angle2d velocityPerSecond,

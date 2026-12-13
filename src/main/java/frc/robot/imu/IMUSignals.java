@@ -18,11 +18,9 @@ public record IMUSignals(
 
   public Angle3d getLatestAngularVelocity() {
     return new Angle3d(
-      rollAngularVelocitySignal.getLatestValue(),
-      pitchAngularVelocitySignal.getLatestValue(),
-      yawAngularVelocitySignal.getLatestValue()
-    );
-	};
+        rollAngularVelocitySignal.getLatestValue(),
+        pitchAngularVelocitySignal.getLatestValue(),
+        yawAngularVelocitySignal.getLatestValue());
   }
 
   public Rotation3d[] getAllOrientations() {

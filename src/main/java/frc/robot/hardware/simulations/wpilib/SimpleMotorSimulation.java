@@ -2,7 +2,6 @@ package frc.robot.hardware.simulations.wpilib;
 
 import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.simulation.DCMotorSim;
 
 public class SimpleMotorSimulation implements WPILibMechanismSimulation {

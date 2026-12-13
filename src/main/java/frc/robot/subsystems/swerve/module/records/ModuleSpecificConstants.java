@@ -4,7 +4,6 @@ import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 
 public record ModuleSpecificConstants(

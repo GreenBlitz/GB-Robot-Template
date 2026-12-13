@@ -39,8 +39,12 @@ public class Field {
   }
 
   public static Angle2d getAllianceRelative(Angle2d angle) {
-		return isFieldConventionAlliance() ? angle : FieldMath.transformAngle(angle, AngleTransform.INVERT);
-	}public static Pose3d getAllianceRelative(Pose3d pose) {
+    return isFieldConventionAlliance()
+        ? angle
+        : FieldMath.transformAngle(angle, AngleTransform.INVERT);
+  }
+
+  public static Pose3d getAllianceRelative(Pose3d pose) {
     return new Pose3d(
         getAllianceRelative(pose.getTranslation()), getAllianceRelative(pose.getRotation()));
   }

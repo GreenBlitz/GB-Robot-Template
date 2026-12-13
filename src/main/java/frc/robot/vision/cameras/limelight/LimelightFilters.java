@@ -35,7 +35,8 @@ public class LimelightFilters {
                     () -> limelight.getMT1RawData().timestampSeconds(), wantedYawAtTimestamp)
                 .implies(
                     MegaTagFilters.isYawAtExpectedAngle(
-                        () -> Angle2d.fromRotation2d(limelight.getMT1RawData().pose().getRotation()),
+                        () ->
+                            Angle2d.fromRotation2d(limelight.getMT1RawData().pose().getRotation()),
                         () ->
                             wantedYawAtTimestamp
                                 .apply(limelight.getMT1RawData().timestampSeconds())
@@ -57,14 +58,17 @@ public class LimelightFilters {
                     () -> limelight.getMT2RawData().timestampSeconds(), wantedYawAtTimestamp)
                 .implies(
                     MegaTagFilters.isYawAtExpectedAngle(
-                        () -> Angle2d.fromRotation2d(limelight.getMT2RawData().pose().getRotation()),
+                        () ->
+                            Angle2d.fromRotation2d(limelight.getMT2RawData().pose().getRotation()),
                         () ->
                             wantedYawAtTimestamp
                                 .apply(limelight.getMT2RawData().timestampSeconds())
                                 .get(),
                         isYawCalibrated,
                         yawAtAngleTolerance)))
-        .and(MegaTagFilters.isYawNotZero(() -> Angle2d.fromRotation2d(limelight.getMT2RawData().pose().getRotation())));
+        .and(
+            MegaTagFilters.isYawNotZero(
+                () -> Angle2d.fromRotation2d(limelight.getMT2RawData().pose().getRotation())));
   }
 
   private static class ObjectDetectionFilters {

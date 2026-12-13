@@ -1,14 +1,13 @@
 package frc.utils.calibration.camera;
 
+import frc.utils.angle2d.Angle2d;
 import frc.utils.limelight.LimelightHelpers;
 import frc.utils.math.AngleTransform;
 import frc.utils.math.FieldMath;
-import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.Command;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation3d;
 
@@ -35,9 +34,10 @@ public class CameraPoseCalibration extends Command {
   private int currentCycle;
 
   /**
-   * limelight is funny so we unaryMinus the solution's y-axis </br> Important specifications: tag pose
-   * in the field (tagPoseFieldRelative) yaw must be 180 degrees, Y difference from the tag should
-   * be 0, the robot's face that the camera is on should be facing the tag and parallel to it.
+   * limelight is funny so we unaryMinus the solution's y-axis </br> Important specifications: tag
+   * pose in the field (tagPoseFieldRelative) yaw must be 180 degrees, Y difference from the tag
+   * should be 0, the robot's face that the camera is on should be facing the tag and parallel to
+   * it.
    *
    * @param cameraName - name of the limelight in use
    * @param neededNumberOfCycles - number of measurements decided by user

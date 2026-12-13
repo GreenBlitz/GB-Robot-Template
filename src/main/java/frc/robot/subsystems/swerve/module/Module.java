@@ -13,12 +13,10 @@ import frc.robot.subsystems.swerve.module.records.SteerRequests;
 import frc.robot.subsystems.swerve.module.records.SteerSignals;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
-import frc.utils.math.ToleranceMath;
 import frc.utils.calibration.sysid.SysIdCalibrator;
 import frc.utils.math.ToleranceMath;
 import java.util.Arrays;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
@@ -105,14 +103,17 @@ public class Module {
             steerSignals.velocity().getLatestValue(),
             constants.couplingRatio());
 
-		driveInputs.uncoupledPositions = new Angle2d[driveSignals.position().asArray().length];
-		for (int i = 0; i < driveInputs.uncoupledPositions.length; i++) {
-			Angle2d steerDelta = Angle2d
-				.fromRotations(steerSignals.position().asArray()[i].getRotations() - startingSteerPosition.getRotations());
-			driveInputs.uncoupledPositions[i] = ModuleUtil
-				.uncoupleDriveAngle(driveSignals.position().asArray()[i], steerDelta, constants.couplingRatio());
-		}
-	}
+    driveInputs.uncoupledPositions = new Angle2d[driveSignals.position().asArray().length];
+    for (int i = 0; i < driveInputs.uncoupledPositions.length; i++) {
+      Angle2d steerDelta =
+          Angle2d.fromRotations(
+              steerSignals.position().asArray()[i].getRotations()
+                  - startingSteerPosition.getRotations());
+      driveInputs.uncoupledPositions[i] =
+          ModuleUtil.uncoupleDriveAngle(
+              driveSignals.position().asArray()[i], steerDelta, constants.couplingRatio());
+    }
+  }
 
   public void updateInputs() {
     steer.updateSimulation();
@@ -132,8 +133,7 @@ public class Module {
 
     fixDriveInputsCoupling();
 
-    driveInputs.velocityMetersPerSecond =
-        toDriveMeters(driveInputs.uncoupledVelocityAPS);
+    driveInputs.velocityMetersPerSecond = toDriveMeters(driveInputs.uncoupledVelocityAPS);
     driveInputs.positionsMeters =
         Arrays.stream(driveInputs.uncoupledPositions).mapToDouble(this::toDriveMeters).toArray();
 
@@ -203,19 +203,20 @@ public class Module {
     pointSteer(Angle2d.fromRadians(angleRadians), true);
   }
 
-	public void pointSteer(Angle2d steerTargetPosition, boolean optimize) {
-		SwerveModuleState moduleState = new SwerveModuleState(0, steerTargetPosition.toRotation2d());
-		if (optimize) {
-			moduleState.optimize(getSteerPosition().toRotation2d());
-		}
-		targetState.angle = moduleState.angle;
-		moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
-		setTargetSteerPosition(Angle2d.fromRotation2d(targetState.angle));
-	}
+  public void pointSteer(Angle2d steerTargetPosition, boolean optimize) {
+    SwerveModuleVelocity moduleState =
+        new SwerveModuleVelocity(0, steerTargetPosition.toRotation2d());
+    if (optimize) {
+      moduleState = moduleState.optimize(getSteerPosition().toRotation2d());
+    }
+    targetVelocity.angle = moduleState.angle;
+    moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
+    setTargetSteerPosition(Angle2d.fromRotation2d(targetVelocity.angle));
+  }
 
   public void setTargetState(SwerveModuleVelocity targetVelocity, boolean isClosedLoop) {
-    targetVelocity = targetVelocity.optimize(getSteerPosition());
-    targetVelocity = targetVelocity.cosineScale(getSteerPosition());
+    targetVelocity = targetVelocity.optimize(getSteerPosition().toRotation2d());
+    targetVelocity = targetVelocity.cosineScale(getSteerPosition().toRotation2d());
 
     this.targetVelocity = targetVelocity;
     moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
@@ -260,20 +261,19 @@ public class Module {
     setDriveVoltage(voltage, true);
   }
 
-
-	/**
-	 * The odometry thread can update itself faster than the main code loop (which is 50 hertz). Instead of using the latest odometry update, the
-	 * accumulated odometry positions since the last loop to get a more accurate position.
-	 *
-	 * @param odometryUpdateIndex the index of the odometry update
-	 * @return the position of the module at the given odometry update index
-	 */
-	public SwerveModulePosition getOdometryPosition(int odometryUpdateIndex) {
-		return new SwerveModulePosition(
-			driveInputs.positionsMeters[odometryUpdateIndex],
-			steerSignals.position().asArray()[odometryUpdateIndex].toRotation2d()
-		);
-	}
+  /**
+   * The odometry thread can update itself faster than the main code loop (which is 50 hertz).
+   * Instead of using the latest odometry update, the accumulated odometry positions since the last
+   * loop to get a more accurate position.
+   *
+   * @param odometryUpdateIndex the index of the odometry update
+   * @return the position of the module at the given odometry update index
+   */
+  public SwerveModulePosition getOdometryPosition(int odometryUpdateIndex) {
+    return new SwerveModulePosition(
+        driveInputs.positionsMeters[odometryUpdateIndex],
+        steerSignals.position().asArray()[odometryUpdateIndex].toRotation2d());
+  }
 
   public int getNumberOfOdometrySamples() {
     return Math.min(driveInputs.positionsMeters.length, steerSignals.position().asArray().length);
@@ -284,7 +284,8 @@ public class Module {
   }
 
   public SwerveModuleVelocity getCurrentVelocity() {
-    return new SwerveModuleVelocity(getDriveVelocityMetersPerSecond(), getSteerPosition().toRotation2d());
+    return new SwerveModuleVelocity(
+        getDriveVelocityMetersPerSecond(), getSteerPosition().toRotation2d());
   }
 
   public Angle2d getDrivePosition() {
@@ -306,15 +307,21 @@ public class Module {
         speedToleranceMetersPerSecond);
   }
 
-	public boolean isSteerAtTargetPosition(Angle2d steerPositionTolerance, Angle2d steerVelocityPerSecondDeadband) {
-		boolean isStopping = steerSignals.velocity().getLatestValue().getRadians() <= steerVelocityPerSecondDeadband.getRadians();
-		if (!isStopping) {
-			return false;
-		}
-		boolean isAtSteerPosition = ToleranceMath
-			.isNearWrapped(Angle2d.fromRotation2d(getTargetVelocity().angle), getSteerPosition(), steerPositionTolerance);
-		return isAtSteerPosition;
-	}
+  public boolean isSteerAtTargetPosition(
+      Angle2d steerPositionTolerance, Angle2d steerVelocityPerSecondDeadband) {
+    boolean isStopping =
+        steerSignals.velocity().getLatestValue().getRadians()
+            <= steerVelocityPerSecondDeadband.getRadians();
+    if (!isStopping) {
+      return false;
+    }
+    boolean isAtSteerPosition =
+        ToleranceMath.isNearWrapped(
+            Angle2d.fromRotation2d(getTargetVelocity().angle),
+            getSteerPosition(),
+            steerPositionTolerance);
+    return isAtSteerPosition;
+  }
 
   public boolean isAtTargetState(
       Angle2d steerPositionTolerance,

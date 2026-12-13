@@ -5,7 +5,6 @@ import frc.robot.vision.DetectedObjectType;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.FieldMath;
 import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 
 public class ObjectDetectionMath {

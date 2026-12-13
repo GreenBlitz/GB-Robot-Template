@@ -1,9 +1,8 @@
 package frc.robot.hardware.phoenix6.imu;
 
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IIMU;
 import frc.robot.hardware.phoenix6.Phoenix6Device;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public class Pigeon2IMU extends Phoenix6Device implements IIMU {
 

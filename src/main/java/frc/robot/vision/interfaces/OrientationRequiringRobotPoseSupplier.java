@@ -2,10 +2,8 @@ package frc.robot.vision.interfaces;
 
 import frc.robot.vision.RobotPoseObservation;
 import frc.utils.angle2d.Angle2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Rotation3d;
-
 import java.util.Optional;
+import org.wpilib.math.geometry.Rotation3d;
 
 public interface OrientationRequiringRobotPoseSupplier {
 

@@ -20,7 +20,6 @@ import java.util.function.Supplier;
 import org.wpilib.command2.*;
 import org.wpilib.command2.sysid.SysIdRoutine;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 

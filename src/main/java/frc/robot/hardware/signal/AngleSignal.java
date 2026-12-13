@@ -2,12 +2,11 @@ package frc.robot.hardware.signal;
 
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.utils.AngleUnit;
-import frc.utils.angle2d.Angle2d;
 import frc.utils.TimedValue;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.math.ToleranceMath;
 import frc.utils.time.TimeUtil;
 import org.littletonrobotics.junction.LogTable;
-import org.wpilib.math.geometry.Rotation2d;
 
 public abstract class AngleSignal implements InputSignal<Angle2d> {
 

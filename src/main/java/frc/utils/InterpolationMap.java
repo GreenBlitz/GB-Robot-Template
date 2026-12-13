@@ -1,12 +1,10 @@
 package frc.utils;
 
 import frc.utils.angle2d.Angle2d;
-
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.stream.Stream;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.interpolation.InterpolatingTreeMap;
 import org.wpilib.math.interpolation.Interpolator;
 import org.wpilib.math.interpolation.InverseInterpolator;
@@ -41,10 +39,12 @@ public class InterpolationMap<K, V> extends InterpolatingTreeMap<K, V> {
     return Arrays.stream(keys).map(super::get);
   }
 
-	public static Interpolator<Angle2d> interpolatorForAngle2d() {
-		return (startValue, endValue, t) -> Angle2d
-			.fromDegrees(Interpolator.forDouble().interpolate(startValue.getDegrees(), endValue.getDegrees(), t));
-	}
+  public static Interpolator<Angle2d> interpolatorForAngle2d() {
+    return (startValue, endValue, t) ->
+        Angle2d.fromDegrees(
+            Interpolator.forDouble()
+                .interpolate(startValue.getDegrees(), endValue.getDegrees(), t));
+  }
 
   public static InverseInterpolator<Angle2d> inverseInterpolatorForAngle2d() {
     return (startValue, endValue, t) ->

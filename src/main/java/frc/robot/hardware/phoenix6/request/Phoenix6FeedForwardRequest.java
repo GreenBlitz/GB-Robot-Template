@@ -1,10 +1,9 @@
 package frc.robot.hardware.phoenix6.request;
 
 import com.ctre.phoenix6.controls.ControlRequest;
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IFeedForwardRequest;
+import frc.utils.angle2d.Angle2d;
 import java.util.function.Consumer;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class Phoenix6FeedForwardRequest extends Phoenix6Request<Angle2d>
     implements IFeedForwardRequest {

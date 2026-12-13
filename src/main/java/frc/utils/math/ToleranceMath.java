@@ -3,7 +3,6 @@ package frc.utils.math;
 import frc.robot.subsystems.swerve.SwerveMath;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.MathUtil;
@@ -22,11 +21,11 @@ public class ToleranceMath {
 
   public static boolean isNear(Pose2d wantedPose, Pose2d pose, Pose2d tolerance) {
     return isNear(wantedPose.getTranslation(), pose.getTranslation(), tolerance.getTranslation())
-        && isNearWrapped(Angle2d.fromRotation2d(wantedPose.getRotation()),
-				Angle2d.fromRotation2d(pose.getRotation()),
-				Angle2d.fromRotation2d(tolerance.getRotation())
-  );
-	}
+        && isNearWrapped(
+            Angle2d.fromRotation2d(wantedPose.getRotation()),
+            Angle2d.fromRotation2d(pose.getRotation()),
+            Angle2d.fromRotation2d(tolerance.getRotation()));
+  }
 
   public static boolean isNear(
       Translation2d wantedTranslation, Translation2d translation, double toleranceMeters) {
@@ -39,8 +38,7 @@ public class ToleranceMath {
         && isNear(wantedTranslation.getY(), translation.getY(), tolerance.getY());
   }
 
-  public static boolean isNearWrapped(
-      Angle2d wantedAngle, Angle2d angle, Angle2d tolerance) {
+  public static boolean isNearWrapped(Angle2d wantedAngle, Angle2d angle, Angle2d tolerance) {
     return Math.abs(MathUtil.angleModulus(wantedAngle.minus(angle).getRadians()))
         <= tolerance.getRadians();
   }

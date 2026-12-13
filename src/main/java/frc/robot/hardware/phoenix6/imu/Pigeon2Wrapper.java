@@ -5,11 +5,10 @@ import static org.wpilib.units.Units.Degrees;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.hardware.Pigeon2;
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.Phoenix6Util;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.util.MathUtil;
 
 public class Pigeon2Wrapper extends Pigeon2 {

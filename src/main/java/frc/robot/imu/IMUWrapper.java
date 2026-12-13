@@ -8,7 +8,6 @@ import frc.utils.Angle3d;
 import frc.utils.TimedValue;
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.math.util.MathUtil;

@@ -1,8 +1,7 @@
 package frc.robot.hardware.empties;
 
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IAngleEncoder;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public class EmptyAngleEncoder extends EmptyDevice implements IAngleEncoder {
 

@@ -1,10 +1,10 @@
 package frc.robot.hardware.phoenix6.angleencoder;
 
 import com.ctre.phoenix6.hardware.CANcoder;
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IAngleEncoder;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6Device;
+import frc.utils.angle2d.Angle2d;
 
 public class CANCoderEncoder extends Phoenix6Device implements IAngleEncoder {
 

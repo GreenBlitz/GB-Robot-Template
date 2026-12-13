@@ -3,7 +3,6 @@ package frc.robot.subsystems.roller;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class VelocityRollerCommandsBuilder extends RollerCommandsBuilder {
 

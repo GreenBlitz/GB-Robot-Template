@@ -154,8 +154,7 @@ public class Conversions {
    * @return the angle
    */
   public static Angle2d distanceToAngle(double distance, double wheelDiameter) {
-    return Angle2d.fromRotations(
-        distance / (wheelDiameter * Math.PI));
+    return Angle2d.fromRotations(distance / (wheelDiameter * Math.PI));
   }
 
   /**

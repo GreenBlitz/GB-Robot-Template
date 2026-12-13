@@ -214,7 +214,8 @@ public class Swerve extends GBSubsystem {
     double yVelocityMetersPerSecond =
         constants.yMetersPIDController().calculate(currentPose.getY(), targetPose.getY());
     int direction = Field.isFieldConventionAlliance() ? 1 : -1;
-    Angle2d angularVelocityPerSecond = Angle2d.fromDegrees(
+    Angle2d angularVelocityPerSecond =
+        Angle2d.fromDegrees(
             constants
                 .rotationDegreesPIDController()
                 .calculate(
@@ -228,16 +229,18 @@ public class Swerve extends GBSubsystem {
     driveByState(targetAllianceRelativeVelocities, SwerveState.DEFAULT_DRIVE);
   }
 
-	protected void turnToHeading(Angle2d targetHeading, SwerveState swerveState) {
-		ChassisSpeeds targetVelocities = new ChassisVelocities(
-			0,
-			0,
-			Angle2d
-				.fromDegrees(constants.rotationDegreesPIDController().calculate(headingSupplier.get().getDegrees(), targetHeading.getDegrees()))
-				.getRadians()
-		);
-		driveByState(targetVelocities, swerveState);
-	}
+  protected void turnToHeading(Angle2d targetHeading, SwerveState swerveState) {
+    ChassisVelocities targetVelocities =
+        new ChassisVelocities(
+            0,
+            0,
+            Angle2d.fromDegrees(
+                    constants
+                        .rotationDegreesPIDController()
+                        .calculate(headingSupplier.get().getDegrees(), targetHeading.getDegrees()))
+                .getRadians());
+    driveByState(targetVelocities, swerveState);
+  }
 
   protected void driveByDriversTargetsPowers(SwerveState swerveState) {
     driveByState(driversPowerInputs, swerveState);
@@ -373,7 +376,8 @@ public class Swerve extends GBSubsystem {
     // Remember to test the drive pid ff calib with the POVS commands
 
     // Rotational pid tests
-    joystick.R1.whileTrue(getCommandsBuilder().turnToHeading(MathConstants.COUNTER_CLOCKWISE_180DEG));
+    joystick.R1.whileTrue(
+        getCommandsBuilder().turnToHeading(MathConstants.COUNTER_CLOCKWISE_180DEG));
     joystick.L1.whileTrue(getCommandsBuilder().turnToHeading(new Angle2d()));
 
     // Translation pid tests
@@ -385,7 +389,9 @@ public class Swerve extends GBSubsystem {
                     getCommandsBuilder()
                         .moveToPoseByPID(
                             robotPoseSupplier,
-                            robotPoseSupplier.get().plus(new Transform2d(1, 1, new Angle2d().toRotation2d()))),
+                            robotPoseSupplier
+                                .get()
+                                .plus(new Transform2d(1, 1, new Angle2d().toRotation2d()))),
                 Set.of(this)));
     joystick
         .getAxisAsButton(Axis.RIGHT_TRIGGER)

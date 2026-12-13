@@ -37,8 +37,7 @@ public class FlywheelSimulation implements WPILibMechanismSimulation {
     Angle2d lastVelocity = currentVelocity;
     currentVelocity = getMechanismVelocityAPS();
     Angle2d averageVelocity =
-        Angle2d.fromRotations(
-            (currentVelocity.getRotations() + lastVelocity.getRotations()) / 2);
+        Angle2d.fromRotations((currentVelocity.getRotations() + lastVelocity.getRotations()) / 2);
     updatePosition(averageVelocity);
   }
 

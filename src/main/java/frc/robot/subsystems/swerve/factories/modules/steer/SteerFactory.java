@@ -36,10 +36,14 @@ public class SteerFactory {
 
 	public static SteerSignals createSignals(ControllableMotor steer) {
 		TalonFXMotor motor = (TalonFXMotor) steer;
-		if (Robot.ROBOT_TYPE.isReplay() || motor.getBusChain() == BusChain.CHASSIS) {
-			return KrakenX60SteerBuilder.buildThreadedSignals(motor);
-		}
-		return KrakenX60SteerBuilder.buildSignals(motor);
+		return switch (Robot.ROBOT_TYPE) {
+			case REAL ->
+				motor.getBusChain() == BusChain.CHASSIS
+					? KrakenX60SteerBuilder.buildThreadedSignals(motor)
+					: KrakenX60SteerBuilder.buildSignals(motor);
+			case REPLAY -> KrakenX60SteerBuilder.buildThreadedSignals(motor);
+			case SIMULATION -> KrakenX60SteerBuilder.buildSignals(motor);
+		};
 	}
 
 }

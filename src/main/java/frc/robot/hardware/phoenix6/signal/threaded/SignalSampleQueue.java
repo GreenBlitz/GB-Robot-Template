@@ -6,7 +6,6 @@ class SignalSampleQueue {
 
 	static final int CAPACITY = 100;
 	private static final double[] EMPTY_DOUBLES = {};
-	private static final boolean[] EMPTY_FLAGS = {};
 
 	private final Phoenix6SignalThread thread;
 	private final double[] bufferedValues;
@@ -14,14 +13,10 @@ class SignalSampleQueue {
 
 	private int oldestIndex;
 	private int bufferedCount;
-	private final double[] sourceTimesSeconds = new double[CAPACITY];
-	private final boolean[] freshSamples = new boolean[CAPACITY];
 	private double latestValue;
 	private double latestTimeSeconds = Double.NaN;
 	private double cycleLatestValue;
 	private double cycleLatestTimeSeconds = Double.NaN;
-	private double[] cycleSourceTimesSeconds = EMPTY_DOUBLES;
-	private boolean[] cycleFreshSamples = EMPTY_FLAGS;
 
 	private double[] cycleValues;
 	private double[] cycleTimestampsSeconds;
@@ -36,17 +31,19 @@ class SignalSampleQueue {
 		this.cycleTimestampsSeconds = EMPTY_DOUBLES;
 	}
 
+	boolean isThreadStarted() {
+		return thread != null && thread.hasStarted();
+	}
+
 	void updateLatest(double value, double timestampSeconds) {
 		latestValue = value;
 		latestTimeSeconds = timestampSeconds;
 	}
 
-	boolean insert(double value, double timestampSeconds, double sourceTimestampSeconds, boolean fresh) {
+	boolean insert(double value, double timestampSeconds) {
 		int writeIndex = (oldestIndex + bufferedCount) % CAPACITY;
 		bufferedValues[writeIndex] = value;
 		bufferedTimestampsSeconds[writeIndex] = timestampSeconds;
-		sourceTimesSeconds[writeIndex] = sourceTimestampSeconds;
-		freshSamples[writeIndex] = fresh;
 		if (bufferedCount < bufferedValues.length) {
 			bufferedCount++;
 			return false;
@@ -59,8 +56,6 @@ class SignalSampleQueue {
 		cycleLatestValue = latestValue;
 		cycleLatestTimeSeconds = latestTimeSeconds;
 		if (bufferedCount == 0) {
-			cycleSourceTimesSeconds = EMPTY_DOUBLES;
-			cycleFreshSamples = EMPTY_FLAGS;
 			cycleValues = EMPTY_DOUBLES;
 			cycleTimestampsSeconds = EMPTY_DOUBLES;
 			return;
@@ -68,13 +63,9 @@ class SignalSampleQueue {
 
 		double[] values = new double[bufferedCount];
 		double[] timestampsSeconds = new double[bufferedCount];
-		cycleSourceTimesSeconds = new double[bufferedCount];
-		cycleFreshSamples = new boolean[bufferedCount];
 		for (int i = 0; i < bufferedCount; i++) {
 			int bufferIndex = (oldestIndex + i) % bufferedValues.length;
 			values[i] = bufferedValues[bufferIndex];
-			cycleSourceTimesSeconds[i] = sourceTimesSeconds[bufferIndex];
-			cycleFreshSamples[i] = freshSamples[bufferIndex];
 			timestampsSeconds[i] = bufferedTimestampsSeconds[bufferIndex];
 		}
 		oldestIndex = 0;
@@ -106,14 +97,6 @@ class SignalSampleQueue {
 
 	double getCycleLatestValue() {
 		return cycleLatestValue;
-	}
-
-	double[] getCycleSourceTimesSeconds() {
-		return cycleSourceTimesSeconds;
-	}
-
-	boolean[] getCycleFreshSamples() {
-		return cycleFreshSamples;
 	}
 
 }

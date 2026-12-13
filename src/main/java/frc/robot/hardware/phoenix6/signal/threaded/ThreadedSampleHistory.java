@@ -4,7 +4,6 @@ import frc.utils.TimedValue;
 import frc.utils.time.TimeUtil;
 import org.littletonrobotics.junction.LogTable;
 
-import java.util.Arrays;
 import java.util.function.DoubleFunction;
 import java.util.function.IntFunction;
 
@@ -16,21 +15,47 @@ class ThreadedSampleHistory<T> {
 	private final TimedValue<T> latest;
 	private final IntFunction<T[]> newArray;
 	private final DoubleFunction<T> convert;
+	private final String samplesKey;
+	private final String frameCountKey;
+	private final String latestTimestampKey;
+	private final String timestampsKey;
+
 	private T[] values;
 	private double[] timestampsSeconds;
-	private double[] sourceTimesSeconds = {};
-	private boolean[] fresh = {};
+	private double[] rawValues = EMPTY_TIMESTAMPS;
 	private int frameCount;
-	private boolean legacyHistory;
-	private long replayCycleMicros = Long.MIN_VALUE;
-	private T previousValue;
-	private double previousTimeSeconds;
 
-	ThreadedSampleHistory(SignalSampleQueue queue, TimedValue<T> latest, IntFunction<T[]> newArray, DoubleFunction<T> convert) {
+	ThreadedSampleHistory(String name, SignalSampleQueue queue, TimedValue<T> latest, IntFunction<T[]> newArray, DoubleFunction<T> convert) {
 		this.queue = queue;
 		this.latest = latest;
 		this.newArray = newArray;
 		this.convert = convert;
+		this.samplesKey = name + "Samples";
+		this.frameCountKey = name + "FrameCount";
+		this.latestTimestampKey = name + "LatestTimestamp";
+		this.timestampsKey = name + "Timestamps";
+		showLatest();
+	}
+
+	String samplesKey() {
+		return samplesKey;
+	}
+
+	boolean isThreadStarted() {
+		return queue != null && queue.isThreadStarted();
+	}
+
+	void updateCycle() {
+		if (queue != null) {
+			queue.updateCycleSamples();
+		}
+	}
+
+	void setDirectSample(T value, double timestampSeconds) {
+		latest.setValue(value);
+		latest.setTimestamp(timestampSeconds);
+		frameCount = 1;
+		rawValues = EMPTY_TIMESTAMPS;
 		showLatest();
 	}
 
@@ -41,15 +66,13 @@ class ThreadedSampleHistory<T> {
 	}
 
 	void update() {
-		queue.updateCycleSamples();
+		updateCycle();
 		if (Double.isFinite(queue.getCycleLatestTimeSeconds())) {
 			latest.setValue(convert.apply(queue.getCycleLatestValue()));
 			latest.setTimestamp(queue.getCycleLatestTimeSeconds());
 		}
-		double[] rawValues = queue.getCycleValues();
+		rawValues = queue.getCycleValues();
 		frameCount = rawValues.length;
-		sourceTimesSeconds = queue.getCycleSourceTimesSeconds();
-		fresh = queue.getCycleFreshSamples();
 		if (frameCount == 0) {
 			showLatest();
 			return;
@@ -61,44 +84,30 @@ class ThreadedSampleHistory<T> {
 		timestampsSeconds = queue.getCycleTimestampsSeconds();
 	}
 
-	void writeTiming(LogTable table, String name) {
-		table.put(name + "FrameCount", frameCount);
-		table.put(name + "LatestTimestamp", latest.getTimestamp());
-		table.put(name + "Timestamps", frameCount == 0 ? EMPTY_TIMESTAMPS : timestampsSeconds);
-		table.put(name + "SourceTimestamps", sourceTimesSeconds);
-		table.put(name + "Fresh", fresh);
+	void writeTiming(LogTable table) {
+		table.put(frameCountKey, frameCount);
+		table.put(latestTimestampKey, latest.getTimestamp());
+		table.put(timestampsKey, frameCount == 0 ? EMPTY_TIMESTAMPS : timestampsSeconds);
 	}
 
-	void restore(LogTable table, String name, T liveValue, T[] recordedValues) {
-		if (table.getTimestamp() != replayCycleMicros) {
-			previousValue = latest.getValue();
-			previousTimeSeconds = latest.getTimestamp();
-			replayCycleMicros = table.getTimestamp();
-		}
+	void restore(LogTable table, T liveValue, T[] recordedValues) {
 		latest.setValue(liveValue);
-		boolean hasCount = table.get(name + "FrameCount") != null;
-		boolean hasSamples = table.get(name + "Samples") != null;
-		legacyHistory = !hasCount && hasSamples;
+		boolean hasCount = table.get(frameCountKey) != null;
+		boolean hasSamples = table.get(samplesKey) != null;
 		if (!hasCount && !hasSamples) {
 			latest.setTimestamp(TimeUtil.getCurrentTimeSeconds());
 			frameCount = 1;
 			showLatest();
 			return;
 		}
-		double[] times = table.get(name + "Timestamps", new double[0]);
+		double[] times = table.get(timestampsKey, EMPTY_TIMESTAMPS);
 		boolean paired = times.length == recordedValues.length && times.length > 0;
-		double lastTimeSeconds = paired ? times[times.length - 1] : previousTimeSeconds;
-		latest.setTimestamp(table.get(name + "LatestTimestamp", lastTimeSeconds));
-		frameCount = table.get(name + "FrameCount", recordedValues.length);
-		if (
-			!paired
-				|| frameCount != recordedValues.length
-				|| (legacyHistory && recordedValues.length == 1 && lastTimeSeconds <= previousTimeSeconds)
-		) {
+		double fallbackTimestamp = paired ? times[times.length - 1] : TimeUtil.getCurrentTimeSeconds();
+		latest.setTimestamp(table.get(latestTimestampKey, fallbackTimestamp));
+		frameCount = table.get(frameCountKey, recordedValues.length);
+		if (!paired || frameCount != recordedValues.length) {
 			frameCount = 0;
 		}
-		sourceTimesSeconds = table.get(name + "SourceTimestamps", new double[0]);
-		fresh = table.get(name + "Fresh", new boolean[0]);
 		if (frameCount == 0) {
 			showLatest();
 		} else {
@@ -115,20 +124,12 @@ class ThreadedSampleHistory<T> {
 		return values;
 	}
 
-	double[] timestampsSeconds() {
-		return timestampsSeconds;
+	double[] rawValues() {
+		return rawValues;
 	}
 
-	T frameValue(int index, double frameTimeSeconds) {
-		if (!legacyHistory && values.length == 1) {
-			return values[0];
-		}
-		if (!legacyHistory && index < values.length) {
-			return values[index];
-		}
-		int match = Arrays.binarySearch(timestampsSeconds, frameTimeSeconds);
-		int preceding = match >= 0 ? match : -match - 2;
-		return preceding >= 0 ? values[preceding] : previousValue;
+	double[] timestampsSeconds() {
+		return timestampsSeconds;
 	}
 
 }

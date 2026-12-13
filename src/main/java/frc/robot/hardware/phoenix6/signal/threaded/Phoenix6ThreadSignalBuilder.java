@@ -34,10 +34,6 @@ public class Phoenix6ThreadSignalBuilder {
 		}
 	}
 
-	public static ThreadedDoubleSignal build(StatusSignal<?> signal, double frequencyHertz, BusChain busChain) {
-		return buildDouble(signal, frequencyHertz, busChain, SignalRequirement.ESSENTIAL);
-	}
-
 	public static ThreadedDoubleSignal buildAuxiliary(StatusSignal<?> signal, double frequencyHertz, BusChain busChain) {
 		return buildDouble(signal, frequencyHertz, busChain, SignalRequirement.AUXILIARY);
 	}
@@ -111,7 +107,6 @@ public class Phoenix6ThreadSignalBuilder {
 	) {
 		ClonedSignal cloned = cloneWithFrequency(signal, frequencyHertz);
 		StatusSignal<?> slopeSignal = signalSlope.getSignal();
-		boolean slopeConfigured = setFrequencyWithRetry(slopeSignal, frequencyHertz);
 		refreshIfActive(cloned.signal(), slopeSignal);
 		Phoenix6SignalThread thread = Phoenix6SignalThread.getOrCreate(busChain);
 		SignalSampleQueue queue = thread.createQueue();
@@ -122,15 +117,7 @@ public class Phoenix6ThreadSignalBuilder {
 			angleUnit,
 			queue
 		);
-		thread.registerSignal(
-			queue,
-			threadedSignal,
-			requirement,
-			frequencyHertz,
-			cloned.frequencyConfigured() && slopeConfigured,
-			cloned.signal(),
-			slopeSignal
-		);
+		thread.registerSignal(queue, threadedSignal, requirement, frequencyHertz, cloned.frequencyConfigured(), cloned.signal(), slopeSignal);
 		return threadedSignal;
 	}
 

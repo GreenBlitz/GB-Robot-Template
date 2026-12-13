@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Threads;
 import frc.robot.Robot;
 import frc.robot.hardware.phoenix6.BusChain;
+import frc.utils.Conversions;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
@@ -21,15 +22,15 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.BooleanSupplier;
 
 class Phoenix6SignalThread extends Thread {
 
-	static final int THREAD_REAL_TIME_PRIORITY = 1;
+	static final int THREAD_REAL_TIME_PRIORITY = 15;
 
 	private static final double FREQUENCY_WINDOW_SECONDS = 1.0;
 	private static final double MAX_SIGNAL_STALE_PERIODS = 5.0;
 	private static final double MAX_NEGATIVE_LATENCY_TOLERANCE_SECONDS = 0.005;
+	private static final double WAIT_TIMEOUT_PERIODS = 2.0;
 	private static final long MAX_FAILURE_BACKOFF_MILLIS = 20L;
 	private static final int MAX_BACKOFF_SHIFT = 3;
 	private static final int STALLED_CYCLE_THRESHOLD = 5;
@@ -57,11 +58,15 @@ class Phoenix6SignalThread extends Thread {
 		int[] statusSignalIndices
 	) {}
 
-	private record ActiveBatch(BaseStatusSignal[] statusSignals, RegisteredSignal[] registeredSignals) {}
+	private record ActiveBatch(
+		BaseStatusSignal[] statusSignals,
+		BaseStatusSignal[] essentialSignals,
+		BaseStatusSignal[] auxiliaryOnlySignals,
+		RegisteredSignal[] registeredSignals
+	) {}
 
 	private final ReentrantLock lock;
 	private final CANBus canBus;
-	private final BooleanSupplier networkFdDetector;
 	private final String logPath;
 	private final List<BaseStatusSignal> statusSignals;
 	private final List<RegisteredSignal> registeredSignals;
@@ -78,6 +83,7 @@ class Phoenix6SignalThread extends Thread {
 	private volatile double minAppliedFrequencyHertz;
 
 	private boolean builderFrequencyConfigOK;
+	private boolean auxiliaryHealthy;
 	private double lastCycleStartTimeSeconds;
 	private boolean isAlertRegistered;
 	private boolean hasReportedFaultToDriverStation;
@@ -87,11 +93,11 @@ class Phoenix6SignalThread extends Thread {
 	private boolean[] signalCommittedMask;
 	private double[] lastAcceptedSystemTimestampsSeconds;
 	private double[] lastAcceptedDeviceTimestampsSeconds;
+	private double[] lastLiveSystemTimesSeconds;
 	private boolean[] stagedSignalFreshMask;
 	private double[] stagedValues;
 	private double[] stagedSourceTimesSeconds;
 	private boolean[] stagedLiveUpdates;
-	private double[] lastLiveSystemTimesSeconds;
 	private double lastFrameTimeSeconds = Double.NEGATIVE_INFINITY;
 	private double[] lastPhoenixSourceTimesSeconds;
 	private double[] stagedTimestampsSeconds;
@@ -108,23 +114,14 @@ class Phoenix6SignalThread extends Thread {
 	private double effectiveFrequencyHertz;
 
 	Phoenix6SignalThread(BusChain busChain) {
-		this(busChain.getCANBus().getName(), busChain.getCANBus());
-	}
-
-	Phoenix6SignalThread(String busName, CANBus canBus) {
-		this(busName, canBus, canBus != null ? canBus::isNetworkFD : () -> false);
-	}
-
-	Phoenix6SignalThread(String busName, CANBus canBus, BooleanSupplier networkFdDetector) {
-		super("Phoenix6SignalThread-" + busName);
+		super("Phoenix6SignalThread-" + busChain.getCANBus().getName());
 		setDaemon(true);
 		this.lock = new ReentrantLock();
-		this.canBus = canBus;
-		this.networkFdDetector = networkFdDetector;
-		this.logPath = "Bus/" + busName + "/SignalThread";
+		this.canBus = busChain.getCANBus();
+		this.logPath = "Bus/" + canBus.getName() + "/SignalThread";
 		this.statusSignals = new ArrayList<>();
 		this.registeredSignals = new ArrayList<>();
-		this.activeBatch = new ActiveBatch(new BaseStatusSignal[0], new RegisteredSignal[0]);
+		this.activeBatch = new ActiveBatch(new BaseStatusSignal[0], new BaseStatusSignal[0], new BaseStatusSignal[0], new RegisteredSignal[0]);
 		this.hasStarted = false;
 		this.isRunning = false;
 		this.isFaulted = false;
@@ -135,17 +132,15 @@ class Phoenix6SignalThread extends Thread {
 		this.targetFrequencyHertz = Phoenix6ThreadSignalBuilder.ODOMETRY_FREQUENCY_HERTZ;
 		this.minAppliedFrequencyHertz = 0.0;
 		this.builderFrequencyConfigOK = true;
+		this.auxiliaryHealthy = true;
 		this.lastCycleStartTimeSeconds = Double.NaN;
 		this.isAlertRegistered = false;
 		this.hasReportedFaultToDriverStation = false;
 		this.isDegradedCycle = false;
-		this.signalFreshMask = new boolean[0];
-		this.signalCommittedMask = new boolean[0];
-		this.lastAcceptedSystemTimestampsSeconds = new double[0];
-		this.lastAcceptedDeviceTimestampsSeconds = new double[0];
-		this.stagedSignalFreshMask = new boolean[0];
-		this.stagedValues = new double[0];
-		this.stagedTimestampsSeconds = new double[0];
+	}
+
+	boolean hasStarted() {
+		return hasStarted;
 	}
 
 	SignalSampleQueue createQueue() {
@@ -323,11 +318,10 @@ class Phoenix6SignalThread extends Thread {
 			new PeriodicAlert(
 				Alert.AlertType.WARNING,
 				logPath + "/StalledAt",
-				() -> isRunning && consecutiveEmptyCycles >= STALLED_CYCLE_THRESHOLD,
-				true
+				() -> isRunning && consecutiveEmptyCycles >= STALLED_CYCLE_THRESHOLD
 			)
 		);
-		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, logPath + "/DegradedAt", () -> isRunning && isDegradedCycle, true));
+		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, logPath + "/DegradedAt", () -> isRunning && isDegradedCycle));
 	}
 
 	ThreadState resolveThreadState() {
@@ -355,9 +349,9 @@ class Phoenix6SignalThread extends Thread {
 			if (hasStarted || statusSignals.isEmpty()) {
 				return;
 			}
-			isCANFD = networkFdDetector.getAsBoolean();
-			activeBatch = new ActiveBatch(statusSignals.toArray(BaseStatusSignal[]::new), registeredSignals.toArray(RegisteredSignal[]::new));
-			syncStagingBuffers(activeBatch);
+			isCANFD = canBus.isNetworkFD();
+			activeBatch = buildActiveBatch();
+			allocateStagingBuffers(activeBatch);
 			isFrequencyConfigOK = builderFrequencyConfigOK;
 			windowStartTimeSeconds = TimeUtil.getRealTimeSeconds();
 			hasStarted = true;
@@ -369,6 +363,36 @@ class Phoenix6SignalThread extends Thread {
 		super.start();
 	}
 
+	private ActiveBatch buildActiveBatch() {
+		BaseStatusSignal[] allSignals = statusSignals.toArray(BaseStatusSignal[]::new);
+		RegisteredSignal[] allRecorders = registeredSignals.toArray(RegisteredSignal[]::new);
+		boolean[] isEssentialSignal = new boolean[allSignals.length];
+		for (RegisteredSignal recorder : allRecorders) {
+			if (recorder.requirement() == SignalRequirement.ESSENTIAL) {
+				for (int index : recorder.statusSignalIndices()) {
+					isEssentialSignal[index] = true;
+				}
+			}
+		}
+
+		List<BaseStatusSignal> essential = new ArrayList<>();
+		List<BaseStatusSignal> auxiliaryOnly = new ArrayList<>();
+		for (int i = 0; i < allSignals.length; i++) {
+			if (isEssentialSignal[i]) {
+				essential.add(allSignals[i]);
+			} else {
+				auxiliaryOnly.add(allSignals[i]);
+			}
+		}
+
+		return new ActiveBatch(
+			allSignals,
+			essential.toArray(BaseStatusSignal[]::new),
+			auxiliaryOnly.toArray(BaseStatusSignal[]::new),
+			allRecorders
+		);
+	}
+
 	@Override
 	public void run() {
 		try {
@@ -378,7 +402,7 @@ class Phoenix6SignalThread extends Thread {
 			while (isRunning && !Thread.currentThread().isInterrupted()) {
 				updateBusMode(frozenBatch.statusSignals());
 				double waitStartSeconds = TimeUtil.getRealTimeSeconds();
-				StatusCode statusCode = waitForNextBatch(frozenBatch.statusSignals());
+				StatusCode statusCode = waitForNextBatch(frozenBatch);
 				if (Thread.currentThread().isInterrupted() || !isRunning) {
 					break;
 				}
@@ -406,34 +430,41 @@ class Phoenix6SignalThread extends Thread {
 	}
 
 	private void updateBusMode(BaseStatusSignal[] signals) {
-		if (!isCANFD && canBus != null && networkFdDetector.getAsBoolean()) {
+		if (!isCANFD && canBus != null && canBus.isNetworkFD()) {
 			isCANFD = true;
 			configureBatchFrequencies(signals);
 		}
 	}
 
-	private StatusCode waitForNextBatch(BaseStatusSignal[] activeSignals) {
+	private StatusCode waitForNextBatch(ActiveBatch batch) {
 		if (isCANFD) {
-			double waitTimeoutSeconds = 2.0 / targetFrequencyHertz;
-			return BaseStatusSignal.waitForAll(waitTimeoutSeconds, activeSignals);
+			double waitTimeoutSeconds = WAIT_TIMEOUT_PERIODS / targetFrequencyHertz;
+			if (auxiliaryHealthy || batch.essentialSignals().length == 0) {
+				return BaseStatusSignal.waitForAll(waitTimeoutSeconds, batch.statusSignals());
+			}
+			StatusCode essentialStatus = BaseStatusSignal.waitForAll(waitTimeoutSeconds, batch.essentialSignals());
+			if (batch.auxiliaryOnlySignals().length > 0) {
+				BaseStatusSignal.refreshAll(batch.auxiliaryOnlySignals());
+			}
+			return essentialStatus;
 		}
 
-		long sleepMillis = Math.max(1L, Math.round(1000.0 / targetFrequencyHertz));
+		long sleepMillis = Math.max(1L, Math.round(Conversions.secondsToMilliSeconds(1.0 / targetFrequencyHertz)));
 		try {
 			Thread.sleep(sleepMillis);
 		} catch (InterruptedException interruptedException) {
 			Thread.currentThread().interrupt();
 			return StatusCode.GeneralError;
 		}
-		return BaseStatusSignal.refreshAll(activeSignals);
+		return BaseStatusSignal.refreshAll(batch.statusSignals());
 	}
 
-	boolean applyFailureBackoff(double elapsedWaitSeconds) {
+	private boolean applyFailureBackoff(double elapsedWaitSeconds) {
 		int failures = Math.max(1, consecutiveFailedBatches);
-		long basePeriodMillis = Math.max(1L, Math.round(1000.0 / targetFrequencyHertz));
+		long basePeriodMillis = Math.max(1L, Math.round(Conversions.secondsToMilliSeconds(1.0 / targetFrequencyHertz)));
 		int shift = Math.min(failures - 1, MAX_BACKOFF_SHIFT);
 		long targetIntervalMillis = Math.min(MAX_FAILURE_BACKOFF_MILLIS, basePeriodMillis << shift);
-		long elapsedMillis = Math.round(elapsedWaitSeconds * 1000.0);
+		long elapsedMillis = Math.round(Conversions.secondsToMilliSeconds(elapsedWaitSeconds));
 		long remainingSleepMillis = targetIntervalMillis - elapsedMillis;
 		if (remainingSleepMillis <= 0) {
 			return true;
@@ -453,7 +484,7 @@ class Phoenix6SignalThread extends Thread {
 			return;
 		}
 		double currentMinHertz = computeMinAppliedFrequencyHertz(signals);
-		if (isCANFD || currentMinHertz < targetFrequencyHertz) {
+		if (currentMinHertz < targetFrequencyHertz) {
 			StatusCode frequencyStatus = BaseStatusSignal.setUpdateFrequencyForAll(targetFrequencyHertz, signals);
 			isFrequencyConfigOK = builderFrequencyConfigOK && frequencyStatus.isOK();
 			currentMinHertz = computeMinAppliedFrequencyHertz(signals);
@@ -481,10 +512,9 @@ class Phoenix6SignalThread extends Thread {
 			|| batchStatus == StatusCode.MultiSignalNotSupported;
 	}
 
-	boolean processAcquiredBatch(ActiveBatch currentBatch, StatusCode batchStatus) {
+	private boolean processAcquiredBatch(ActiveBatch currentBatch, StatusCode batchStatus) {
 		BaseStatusSignal[] signals = currentBatch.statusSignals();
 		RegisteredSignal[] recorders = currentBatch.registeredSignals();
-		syncStagingBuffers(currentBatch);
 
 		if (signals.length == 0 || recorders.length == 0 || isTransportFailure(batchStatus)) {
 			recordRejectedBatch();
@@ -517,6 +547,7 @@ class Phoenix6SignalThread extends Thread {
 		}
 		if (frameReady) {
 			commitAcceptedSignalTimestamps(signals, recorders);
+			auxiliaryHealthy = !degraded;
 			isTimesyncActive = !degraded && areCommittedSignalsTimesynced(signals);
 			lastFrameTimeSeconds = frameTimeSeconds;
 		}
@@ -645,8 +676,7 @@ class Phoenix6SignalThread extends Thread {
 					queue.updateLatest(stagedValues[m], stagedTimestampsSeconds[m]);
 				}
 				if (frameReady) {
-					anyQueueOverflowed |= queue
-						.insert(stagedValues[m], stagedTimestampsSeconds[m], stagedSourceTimesSeconds[m], stagedSignalFreshMask[m]);
+					anyQueueOverflowed |= queue.insert(stagedValues[m], stagedTimestampsSeconds[m]);
 				}
 			}
 			if (!frameReady) {
@@ -683,32 +713,25 @@ class Phoenix6SignalThread extends Thread {
 		consecutiveFailedBatches++;
 	}
 
-	private void syncStagingBuffers(ActiveBatch batch) {
+	private void allocateStagingBuffers(ActiveBatch batch) {
 		int signalCount = batch.statusSignals().length;
-		if (lastAcceptedSystemTimestampsSeconds.length != signalCount) {
-			int prevLen = lastAcceptedSystemTimestampsSeconds.length;
-			lastAcceptedSystemTimestampsSeconds = Arrays.copyOf(lastAcceptedSystemTimestampsSeconds, signalCount);
-			lastAcceptedDeviceTimestampsSeconds = Arrays.copyOf(lastAcceptedDeviceTimestampsSeconds, signalCount);
-			if (signalCount > prevLen) {
-				Arrays.fill(lastAcceptedSystemTimestampsSeconds, prevLen, signalCount, Double.NEGATIVE_INFINITY);
-				Arrays.fill(lastAcceptedDeviceTimestampsSeconds, prevLen, signalCount, Double.NEGATIVE_INFINITY);
-			}
-			lastLiveSystemTimesSeconds = new double[signalCount];
-			Arrays.fill(lastLiveSystemTimesSeconds, Double.NEGATIVE_INFINITY);
-			signalFreshMask = new boolean[signalCount];
-			signalCommittedMask = new boolean[signalCount];
-		}
+		lastAcceptedSystemTimestampsSeconds = new double[signalCount];
+		lastAcceptedDeviceTimestampsSeconds = new double[signalCount];
+		lastLiveSystemTimesSeconds = new double[signalCount];
+		Arrays.fill(lastAcceptedSystemTimestampsSeconds, Double.NEGATIVE_INFINITY);
+		Arrays.fill(lastAcceptedDeviceTimestampsSeconds, Double.NEGATIVE_INFINITY);
+		Arrays.fill(lastLiveSystemTimesSeconds, Double.NEGATIVE_INFINITY);
+		signalFreshMask = new boolean[signalCount];
+		signalCommittedMask = new boolean[signalCount];
 
 		int recorderCount = batch.registeredSignals().length;
-		if (stagedValues.length != recorderCount) {
-			stagedSignalFreshMask = new boolean[recorderCount];
-			stagedValues = new double[recorderCount];
-			stagedSourceTimesSeconds = new double[recorderCount];
-			lastPhoenixSourceTimesSeconds = new double[recorderCount];
-			Arrays.fill(lastPhoenixSourceTimesSeconds, Double.NaN);
-			stagedLiveUpdates = new boolean[recorderCount];
-			stagedTimestampsSeconds = new double[recorderCount];
-		}
+		stagedSignalFreshMask = new boolean[recorderCount];
+		stagedValues = new double[recorderCount];
+		stagedSourceTimesSeconds = new double[recorderCount];
+		lastPhoenixSourceTimesSeconds = new double[recorderCount];
+		Arrays.fill(lastPhoenixSourceTimesSeconds, Double.NaN);
+		stagedLiveUpdates = new boolean[recorderCount];
+		stagedTimestampsSeconds = new double[recorderCount];
 	}
 
 }

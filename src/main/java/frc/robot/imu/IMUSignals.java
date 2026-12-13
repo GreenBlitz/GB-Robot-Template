@@ -3,30 +3,33 @@ package frc.robot.imu;
 import frc.robot.hardware.interfaces.BufferedInputSignal;
 import edu.wpi.first.math.geometry.*;
 import frc.robot.hardware.interfaces.InputSignal;
+import frc.utils.Angle3d;
+import frc.utils.angle2d.Angle2d;
 
 public record IMUSignals(
-	InputSignal<Rotation2d> rollSignal,
-	InputSignal<Rotation2d> pitchSignal,
-	InputSignal<Rotation2d> yawSignal,
-	InputSignal<Rotation2d> rollAngularVelocitySignal,
-	InputSignal<Rotation2d> pitchAngularVelocitySignal,
-	InputSignal<Rotation2d> yawAngularVelocitySignal,
+	InputSignal<Angle2d> rollSignal,
+	InputSignal<Angle2d> pitchSignal,
+	InputSignal<Angle2d> yawSignal,
+	InputSignal<Angle2d> rollAngularVelocitySignal,
+	InputSignal<Angle2d> pitchAngularVelocitySignal,
+	InputSignal<Angle2d> yawAngularVelocitySignal,
 	InputSignal<Double> xAccelerationGSignal,
 	InputSignal<Double> yAccelerationGSignal,
 	InputSignal<Double> zAccelerationGSignal
 ) {
 
-	public Rotation2d[] getLatestAngularVelocity() {
-		return new Rotation2d[] {
+	public Angle3d getLatestAngularVelocity() {
+		return new Angle3d(
 			rollAngularVelocitySignal.getLatestValue(),
 			pitchAngularVelocitySignal.getLatestValue(),
-			yawAngularVelocitySignal.getLatestValue()};
+			yawAngularVelocitySignal.getLatestValue()
+		);
 	}
 
 	public Rotation3d[] getAllOrientations() {
-		Rotation2d[] allRollValues = rollSignal.asArray();
-		Rotation2d[] allPitchValues = pitchSignal.asArray();
-		Rotation2d[] allYawValues = yawSignal.asArray();
+		Angle2d[] allRollValues = rollSignal.asArray();
+		Angle2d[] allPitchValues = pitchSignal.asArray();
+		Angle2d[] allYawValues = yawSignal.asArray();
 		Rotation3d[] allOrientations = new Rotation3d[Math.min(Math.min(allRollValues.length, allPitchValues.length), allYawValues.length)];
 
 		for (int i = 0; i < allOrientations.length; i++) {
@@ -35,19 +38,19 @@ public record IMUSignals(
 		return allOrientations;
 	}
 
-	public Rotation3d getOrientation(int index, double timestampSeconds) {
+	public Rotation3d getOrientation(int index) {
 		return new Rotation3d(
-			BufferedInputSignal.frameValue(rollSignal, index, timestampSeconds).getRadians(),
-			BufferedInputSignal.frameValue(pitchSignal, index, timestampSeconds).getRadians(),
-			BufferedInputSignal.frameValue(yawSignal, index, timestampSeconds).getRadians()
+			BufferedInputSignal.frameValue(rollSignal, index).getRadians(),
+			BufferedInputSignal.frameValue(pitchSignal, index).getRadians(),
+			BufferedInputSignal.frameValue(yawSignal, index).getRadians()
 		);
 	}
 
-	public Translation3d getAccelerationG(int index, double timestampSeconds) {
+	public Translation3d getAccelerationG(int index) {
 		return new Translation3d(
-			BufferedInputSignal.frameValue(xAccelerationGSignal, index, timestampSeconds),
-			BufferedInputSignal.frameValue(yAccelerationGSignal, index, timestampSeconds),
-			BufferedInputSignal.frameValue(zAccelerationGSignal, index, timestampSeconds)
+			BufferedInputSignal.frameValue(xAccelerationGSignal, index),
+			BufferedInputSignal.frameValue(yAccelerationGSignal, index),
+			BufferedInputSignal.frameValue(zAccelerationGSignal, index)
 		);
 	}
 

@@ -1,7 +1,7 @@
 
 package frc.robot.subsystems.swerve.factories.modules.drive;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.hardware.phoenix6.signal.threaded.ThreadedLatencySignal;
 import frc.robot.hardware.phoenix6.signal.threaded.ThreadedAngleSignal;
@@ -156,11 +156,7 @@ public class KrakenX60DriveBuilder {
 		return buildSignals(drive, positionSignal, velocitySignal);
 	}
 
-	private static DriveSignals buildSignals(
-		TalonFXMotor drive,
-		InputSignal<Rotation2d> positionSignal,
-		InputSignal<Rotation2d> velocitySignal
-	) {
+	private static DriveSignals buildSignals(TalonFXMotor drive, InputSignal<Angle2d> positionSignal, InputSignal<Angle2d> velocitySignal) {
 		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
 			.buildDoubleSignal(drive.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
 		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder

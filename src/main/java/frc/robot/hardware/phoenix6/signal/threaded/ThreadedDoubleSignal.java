@@ -1,11 +1,11 @@
 package frc.robot.hardware.phoenix6.signal.threaded;
 
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.Utils;
 import frc.robot.Robot;
 import frc.robot.hardware.interfaces.BufferedInputSignal;
 import frc.robot.hardware.signal.DoubleSignal;
 import frc.utils.TimedValue;
+import frc.utils.time.TimeUtil;
 import org.littletonrobotics.junction.LogTable;
 
 import java.util.Arrays;
@@ -20,14 +20,13 @@ public class ThreadedDoubleSignal extends DoubleSignal implements BufferedInputS
 	ThreadedDoubleSignal(String name, StatusSignal<?> signal, SignalSampleQueue sampleQueue) {
 		super(name);
 		this.signal = signal;
-		TimedValue<Double> latest = getLatestTimedValue();
-		if (!Robot.ROBOT_TYPE.isReplay() && signal != null) {
-			latest.setValue(signal.getValueAsDouble());
-			if (ThreadedSignalSampler.hasMeasurementTime(signal.getTimestamp())) {
-				latest.setTimestamp(Utils.currentTimeToFPGATime(signal.getTimestamp().getTime()));
-			}
+		this.history = new ThreadedSampleHistory<>(name, sampleQueue, getLatestTimedValue(), Double[]::new, Double::valueOf);
+	}
+
+	private void updateDirectSample() {
+		if (signal != null) {
+			history.setDirectSample(signal.getValueAsDouble(), TimeUtil.getCurrentTimeSeconds() - signal.getTimestamp().getLatency());
 		}
-		history = new ThreadedSampleHistory<>(sampleQueue, latest, Double[]::new, Double::valueOf);
 	}
 
 	@Override
@@ -51,33 +50,37 @@ public class ThreadedDoubleSignal extends DoubleSignal implements BufferedInputS
 	}
 
 	@Override
-	public Double getFrameValue(int index, double frameTimestampSeconds) {
-		return history.frameValue(index, frameTimestampSeconds);
-	}
-
-	@Override
 	protected void updateValue(TimedValue<Double> timedValue) {
-		if (!Robot.ROBOT_TYPE.isReplay()) {
-			history.update();
+		if (Robot.ROBOT_TYPE.isReplay()) {
+			return;
 		}
+		if (!history.isThreadStarted()) {
+			history.updateCycle();
+			if (!history.isThreadStarted()) {
+				updateDirectSample();
+				return;
+			}
+		}
+		history.update();
 	}
 
 	@Override
 	public void toLog(LogTable table) {
 		updateValue(getLatestTimedValue());
 		table.put(getName(), getLatestValue());
-		table.put(
-			getName() + "Samples",
-			getFrameCount() == 0 ? EMPTY_SAMPLES : Arrays.stream(asArray()).mapToDouble(Double::doubleValue).toArray()
-		);
-		history.writeTiming(table, getName());
+		double[] rawValues = history.rawValues();
+		double[] samples = getFrameCount() == 0
+			? EMPTY_SAMPLES
+			: (rawValues.length == getFrameCount() ? rawValues : new double[] {getLatestValue()});
+		table.put(history.samplesKey(), samples);
+		history.writeTiming(table);
 	}
 
 	@Override
 	public void fromLog(LogTable table) {
 		Double liveValue = table.get(getName(), getLatestValue());
-		Double[] values = Arrays.stream(table.get(getName() + "Samples", new double[0])).boxed().toArray(Double[]::new);
-		history.restore(table, getName(), liveValue, values);
+		Double[] values = Arrays.stream(table.get(history.samplesKey(), EMPTY_SAMPLES)).boxed().toArray(Double[]::new);
+		history.restore(table, liveValue, values);
 	}
 
 }

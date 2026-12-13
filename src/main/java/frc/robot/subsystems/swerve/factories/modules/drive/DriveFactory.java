@@ -28,10 +28,14 @@ public class DriveFactory {
 
 	public static DriveSignals createSignals(ControllableMotor drive) {
 		TalonFXMotor motor = (TalonFXMotor) drive;
-		if (Robot.ROBOT_TYPE.isReplay() || motor.getBusChain() == BusChain.CHASSIS) {
-			return KrakenX60DriveBuilder.buildThreadedSignals(motor);
-		}
-		return KrakenX60DriveBuilder.buildSignals(motor);
+		return switch (Robot.ROBOT_TYPE) {
+			case REAL ->
+				motor.getBusChain() == BusChain.CHASSIS
+					? KrakenX60DriveBuilder.buildThreadedSignals(motor)
+					: KrakenX60DriveBuilder.buildSignals(motor);
+			case REPLAY -> KrakenX60DriveBuilder.buildThreadedSignals(motor);
+			case SIMULATION -> KrakenX60DriveBuilder.buildSignals(motor);
+		};
 	}
 
 }

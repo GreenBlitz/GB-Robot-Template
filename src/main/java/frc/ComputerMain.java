@@ -14,6 +14,7 @@ public class ComputerMain {
 
 	private static void startComputerPrograms(String connectedIP) {
 		CMDHandler.runPythonClass(Path.of("BatteryMessage"), connectedIP);
+		CMDHandler.runPythonClass(Path.of("KeyboardToNetworkTables"), connectedIP);
 	}
 
 }

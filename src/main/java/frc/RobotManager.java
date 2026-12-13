@@ -99,6 +99,7 @@ public class RobotManager extends LoggedRobot {
 		JoysticksBindings.updateChassisDriverInputs();
 		robot.periodic();
 		AlertManager.reportAlerts();
+		JoysticksBindings.updateKeyboardInputs();
 		logCriticalAlerts();
 	}
 

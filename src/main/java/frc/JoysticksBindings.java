@@ -3,6 +3,7 @@ package frc;
 import frc.controllers.joysticks.Axis;
 import frc.controllers.joysticks.JoystickPorts;
 import frc.controllers.joysticks.SmartJoystick;
+import frc.controllers.keyboard.SmartKeyboard;
 import frc.robot.Robot;
 import frc.robot.subsystems.swerve.ChassisPowers;
 
@@ -14,6 +15,8 @@ public class JoysticksBindings {
 	private static final SmartJoystick FOURTH_JOYSTICK = new SmartJoystick(JoystickPorts.FOURTH);
 	private static final SmartJoystick FIFTH_JOYSTICK = new SmartJoystick(JoystickPorts.FIFTH);
 	private static final SmartJoystick SIXTH_JOYSTICK = new SmartJoystick(JoystickPorts.SIXTH);
+
+	private static final SmartKeyboard KEYBOARD = new SmartKeyboard();
 
 	private static final ChassisPowers chassisDriverInputs = new ChassisPowers();
 
@@ -44,8 +47,14 @@ public class JoysticksBindings {
 		}
 	}
 
+	public static void updateKeyboardInputs() {
+		KEYBOARD.getPressedKeys();
+	}
+
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
+		usedKeyboard.getPressedKeys();
 		// bindings...
 	}
 

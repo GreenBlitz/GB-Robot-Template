@@ -2,6 +2,7 @@ package frc.robot.statemachine;
 
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.RunCommand;
 
 public abstract class StateHandler<T extends Enum<T>> {
@@ -14,6 +15,7 @@ public abstract class StateHandler<T extends Enum<T>> {
     this.logPath = logPath;
     this.stateCommand = new RunCommand(() -> runByState(getCurrentState()));
     this.currentState = startingState;
+    CommandScheduler.getInstance().schedule(stateCommand);
   }
 
   public String getLogPath() {

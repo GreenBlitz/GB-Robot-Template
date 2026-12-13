@@ -1,6 +1,5 @@
 package frc.robot.subsystems.swerve;
 
-import frc.robot.hardware.interfaces.BufferedInputSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.pathplanner.lib.config.RobotConfig;
 import edu.wpi.first.math.MathUtil;
@@ -32,7 +31,6 @@ import frc.utils.battery.BatteryUtil;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -43,6 +41,7 @@ public class Swerve extends GBSubsystem {
 	private final double driveRadiusMeters;
 	private final Modules modules;
 	private final IMUWrapper imu;
+	private final OdometrySampleCollector odometryCollector = new OdometrySampleCollector();
 
 	private final SwerveDriveKinematics kinematics;
 	private final HeadingStabilizer headingStabilizer;
@@ -50,6 +49,7 @@ public class Swerve extends GBSubsystem {
 	private final SwerveStateHandler stateHandler;
 	private final LoggedNetworkNumber calibrationVoltageTunable;
 
+	private OdometryData[] odometryData;
 	private SwerveState currentState;
 	private Supplier<Angle2d> headingSupplier;
 	private ChassisPowers driversPowerInputs;
@@ -144,36 +144,20 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
 
+		odometryData = odometryCollector.collect(modules, imu);
 		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
+		Logger.recordOutput(getLogPath() + "/OdometryYawStale", odometryCollector.staleYaw());
+		Logger.recordOutput(getLogPath() + "/StaleYawSamples", odometryCollector.staleCount());
+		Logger.recordOutput(getLogPath() + "/LastValidYawTimestamp", odometryCollector.lastYawTime());
 
 		Logger.recordOutput(getLogPath() + "/isCollisionDetected", isCollisionDetected());
 	}
 
-	private boolean hasBufferedIMU() {
-		return !imu.isEmpty() && imu.getYawSignal() instanceof BufferedInputSignal<?>;
-	}
-
 	public int getNumberOfOdometrySamples() {
-		int moduleSamples = modules.getNumberOfOdometrySamples();
-		return hasBufferedIMU() ? Math.min(BufferedInputSignal.frameCount(imu.getYawSignal()), moduleSamples) : moduleSamples;
+		return odometryData.length;
 	}
 
 	public OdometryData[] getAllOdometryData() {
-		int sampleCount = getNumberOfOdometrySamples();
-		OdometryData[] odometryData = new OdometryData[sampleCount];
-		double[] timestamps = hasBufferedIMU() ? imu.getYawSignal().getTimestamps() : modules.getOdometryTimestampsSeconds();
-		boolean useIMU = !imu.isEmpty() && imu.isConnected();
-
-		for (int i = 0; i < sampleCount; i++) {
-			odometryData[i] = new OdometryData(
-				timestamps[i],
-				modules.getWheelPositions(i),
-				modules.getOdometryStates(i),
-				useIMU ? Optional.of(imu.getOrientation(i)) : Optional.empty(),
-				useIMU ? Optional.of(imu.getAccelerationG(i)) : Optional.empty()
-			);
-		}
-
 		return odometryData;
 	}
 

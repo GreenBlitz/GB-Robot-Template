@@ -41,16 +41,6 @@ class ThreadedSampleHistory<T> {
 		return samplesKey;
 	}
 
-	boolean isThreadStarted() {
-		return queue != null && queue.isThreadStarted();
-	}
-
-	void updateCycle() {
-		if (queue != null) {
-			queue.updateCycleSamples();
-		}
-	}
-
 	void setDirectSample(T value, double timestampSeconds) {
 		latest.setValue(value);
 		latest.setTimestamp(timestampSeconds);
@@ -59,14 +49,21 @@ class ThreadedSampleHistory<T> {
 		showLatest();
 	}
 
-	void showLatest() {
+	private void showLatest() {
 		values = newArray.apply(1);
 		values[0] = latest.getValue();
 		timestampsSeconds = new double[] {latest.getTimestamp()};
 	}
 
-	void update() {
-		updateCycle();
+	/** Returns false only during startup, when the signal still needs a direct read. */
+	boolean updateIfStarted() {
+		if (queue == null) {
+			return false;
+		}
+		queue.updateCycleSamples();
+		if (!queue.isThreadStarted()) {
+			return false;
+		}
 		if (Double.isFinite(queue.getCycleLatestTimeSeconds())) {
 			latest.setValue(convert.apply(queue.getCycleLatestValue()));
 			latest.setTimestamp(queue.getCycleLatestTimeSeconds());
@@ -75,13 +72,14 @@ class ThreadedSampleHistory<T> {
 		frameCount = rawValues.length;
 		if (frameCount == 0) {
 			showLatest();
-			return;
+			return true;
 		}
 		values = newArray.apply(frameCount);
 		for (int i = 0; i < frameCount; i++) {
 			values[i] = convert.apply(rawValues[i]);
 		}
 		timestampsSeconds = queue.getCycleTimestampsSeconds();
+		return true;
 	}
 
 	void writeTiming(LogTable table) {

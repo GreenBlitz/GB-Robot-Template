@@ -54,17 +54,9 @@ public class ThreadedAngleSignal extends AngleSignal implements BufferedInputSig
 
 	@Override
 	protected void updateValue(TimedValue<Angle2d> timedValue) {
-		if (Robot.ROBOT_TYPE.isReplay()) {
-			return;
+		if (!Robot.ROBOT_TYPE.isReplay() && !history.updateIfStarted()) {
+			updateDirectSample();
 		}
-		if (!history.isThreadStarted()) {
-			history.updateCycle();
-			if (!history.isThreadStarted()) {
-				updateDirectSample();
-				return;
-			}
-		}
-		history.update();
 	}
 
 	@Override

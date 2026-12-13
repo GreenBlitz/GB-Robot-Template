@@ -4,7 +4,9 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import frc.robot.RobotConstants;
+import frc.robot.Robot;
 import frc.robot.hardware.empties.EmptyIMU;
+import frc.robot.hardware.interfaces.BufferedInputSignal;
 import frc.robot.hardware.interfaces.IIMU;
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.utils.Angle3d;
@@ -12,10 +14,13 @@ import frc.utils.TimedValue;
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 
+import java.util.Optional;
+
 public class IMUWrapper {
 
 	private final IIMU imu;
 	private final IMUSignals imuSignals;
+	private final YawStatusAutoLogged yawStatus = new YawStatusAutoLogged();
 
 	public IMUWrapper(IIMU imu, IMUSignals imuSignals) {
 		this.imu = imu;
@@ -48,6 +53,26 @@ public class IMUWrapper {
 
 	public Translation3d getAccelerationG(int index) {
 		return imuSignals.getAccelerationG(index);
+	}
+
+	public Optional<Rotation3d> getOdometryOrientation(int index) {
+		if (!yawStatus.regularYawFresh || !BufferedInputSignal.hasFrame(imuSignals.yawSignal(), index)) {
+			return Optional.empty();
+		}
+		// A missing auxiliary tilt slot holds the last reading. Only measured yaw can supply heading.
+		Rotation3d orientation = getOrientation(index);
+		return Double.isFinite(orientation.getZ()) ? Optional.of(orientation) : Optional.empty();
+	}
+
+	public Optional<Translation3d> getOdometryAccelerationG(int index) {
+		if (
+			!BufferedInputSignal.hasFrame(imuSignals.xAccelerationGSignal(), index)
+				|| !BufferedInputSignal.hasFrame(imuSignals.yAccelerationGSignal(), index)
+				|| !BufferedInputSignal.hasFrame(imuSignals.zAccelerationGSignal(), index)
+		) {
+			return Optional.empty();
+		}
+		return Optional.of(getAccelerationG(index));
 	}
 
 	public Rotation3d getLatestOrientation() {
@@ -89,6 +114,12 @@ public class IMUWrapper {
 			imuSignals.yAccelerationGSignal(),
 			imuSignals.zAccelerationGSignal()
 		);
+		if (!isEmpty()) {
+			if (!Robot.ROBOT_TYPE.isReplay()) {
+				yawStatus.regularYawFresh = imu.hasFreshYaw(getYawSignal());
+			}
+			Logger.processInputs(imu.getLogPath() + "YawStatus", yawStatus);
+		}
 		Logger.recordOutput(imu.getLogPath() + "Acceleration", getLatestAccelerationMetersPerSecondSquared());
 		Logger.recordOutput(imu.getLogPath() + "isConnected", isConnected());
 	}

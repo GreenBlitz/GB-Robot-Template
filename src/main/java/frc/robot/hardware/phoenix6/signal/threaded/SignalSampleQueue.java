@@ -40,10 +40,15 @@ class SignalSampleQueue {
 		latestTimeSeconds = timestampSeconds;
 	}
 
-	boolean insert(double value, double timestampSeconds) {
+	boolean insertFrame(double value, double timestampSeconds, boolean fresh) {
+		if (fresh) {
+			updateLatest(value, timestampSeconds);
+		}
+		// A stale auxiliary signal still needs a slot so all queues retain the same wheel frame indices.
+		// NaN marks that slot as unavailable in both live data and replay without overwriting the latest good reading.
 		int writeIndex = (oldestIndex + bufferedCount) % CAPACITY;
-		bufferedValues[writeIndex] = value;
-		bufferedTimestampsSeconds[writeIndex] = timestampSeconds;
+		bufferedValues[writeIndex] = latestValue;
+		bufferedTimestampsSeconds[writeIndex] = fresh ? timestampSeconds : Double.NaN;
 		if (bufferedCount < bufferedValues.length) {
 			bufferedCount++;
 			return false;

@@ -51,17 +51,9 @@ public class ThreadedDoubleSignal extends DoubleSignal implements BufferedInputS
 
 	@Override
 	protected void updateValue(TimedValue<Double> timedValue) {
-		if (Robot.ROBOT_TYPE.isReplay()) {
-			return;
+		if (!Robot.ROBOT_TYPE.isReplay() && !history.updateIfStarted()) {
+			updateDirectSample();
 		}
-		if (!history.isThreadStarted()) {
-			history.updateCycle();
-			if (!history.isThreadStarted()) {
-				updateDirectSample();
-				return;
-			}
-		}
-		history.update();
 	}
 
 	@Override

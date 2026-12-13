@@ -578,9 +578,7 @@ class Phoenix6SignalThread extends Thread {
 		stagedValues[i] = value;
 		stagedSourceTimesSeconds[i] = sourceTimeSeconds;
 		stagedTimestampsSeconds[i] = valueTimeSeconds;
-		stagedLiveUpdates[i] = Double.isFinite(value)
-			&& Double.isFinite(valueTimeSeconds)
-			&& hasNewLiveInput(signals, recorder.statusSignalIndices());
+		stagedLiveUpdates[i] = fresh && hasNewLiveInput(signals, recorder.statusSignalIndices());
 		return fresh;
 	}
 
@@ -672,11 +670,10 @@ class Phoenix6SignalThread extends Thread {
 			boolean anyQueueOverflowed = false;
 			for (int m = 0; m < recorders.length; m++) {
 				SignalSampleQueue queue = recorders[m].queue();
-				if ((stagedLiveUpdates[m] || frameReady) && Double.isFinite(stagedTimestampsSeconds[m])) {
-					queue.updateLatest(stagedValues[m], stagedTimestampsSeconds[m]);
-				}
 				if (frameReady) {
-					anyQueueOverflowed |= queue.insert(stagedValues[m], stagedTimestampsSeconds[m]);
+					anyQueueOverflowed |= queue.insertFrame(stagedValues[m], stagedTimestampsSeconds[m], stagedSignalFreshMask[m]);
+				} else if (stagedLiveUpdates[m]) {
+					queue.updateLatest(stagedValues[m], stagedTimestampsSeconds[m]);
 				}
 			}
 			if (!frameReady) {

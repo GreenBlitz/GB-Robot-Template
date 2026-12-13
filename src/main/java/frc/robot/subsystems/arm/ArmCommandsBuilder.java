@@ -72,7 +72,9 @@ public class ArmCommandsBuilder {
   }
 
   public Command setCurrentWithoutLimit(double current) {
-    return setCurrentWithoutLimit(() -> current);
+    return arm.asSubsystemCommand(
+        new RunCommand(() -> arm.setCurrentWithoutLimit(current)),
+        "Set current without limit to:" + current);
   }
 
   public Command setCurrentWithoutLimit(Supplier<Double> current) {

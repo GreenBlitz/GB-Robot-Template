@@ -4,12 +4,12 @@ import edu.wpi.first.math.geometry.Pose3d;
 
 public interface VisionCamera {
 
-    Pose3d getRobotRelativeCameraPose();
+	Pose3d getRobotRelativeCameraPose();
 
-    void setRobotRelativeCameraPose(Pose3d robotRelativeCameraPose);
+	void setRobotRelativeCameraPose(Pose3d robotRelativeCameraPose);
 
-    String getName();
+	String getName();
 
-    void update();
+	void update();
 
 }

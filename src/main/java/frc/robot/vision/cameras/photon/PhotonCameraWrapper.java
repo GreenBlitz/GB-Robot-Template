@@ -28,120 +28,136 @@ import java.util.function.Supplier;
 
 public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, IndependentRobotPoseSupplier {
 
-    private final String name;
-    private final String logPath;
-    private Pose3d robotRelativeCameraPose;
+	private final String name;
+	private final String logPath;
+	private Pose3d robotRelativeCameraPose;
 
-    private final PhotonCamera camera;
-    private final PhotonPoseEstimator poseEstimator;
-    private VisionCameraPipeline pipeline;
+	private final PhotonCamera camera;
+	private final PhotonPoseEstimator poseEstimator;
+	private VisionCameraPipeline pipeline;
 
-    private Optional<RobotPoseObservation> independentRobotPoseObservation;
-    private Optional<DetectedObjectObservation> neuralDetections;
-
-
-    private Supplier<StandardDeviations2D> calculateMultiTagStdDevs;
-
-    public PhotonCameraWrapper(String name, String logPath, Pose3d robotRelativeCameraPose,VisionCameraPipeline pipeline){
-        this.name = name;
-        this.logPath = logPath;
-        this.camera = new PhotonCamera(name);
-        this.poseEstimator = new PhotonPoseEstimator(AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark),new Transform3d(robotRelativeCameraPose.getTranslation(),robotRelativeCameraPose.getRotation()));
-        this.robotRelativeCameraPose = robotRelativeCameraPose;
-        this.pipeline = pipeline;
-        this.calculateMultiTagStdDevs = () -> VisionStdDevCalculations.DEFAULT_STD_DEVS;
-        this.neuralDetections = Optional.empty();
-    }
-
-    @Override
-    public Optional<RobotPoseObservation> getIndependentRobotPose() {
-        return independentRobotPoseObservation;
-    }
-
-    @Override
-    public List<DetectedObjectObservation> getRobotRelativeObjectTranslations() {
-        return null;
-    }
-
-    @Override
-    public Pose3d getRobotRelativeCameraPose() {
-        return robotRelativeCameraPose;
-    }
-
-    @Override
-    public void setRobotRelativeCameraPose(Pose3d robotRelativeCameraPose) {
-        this.robotRelativeCameraPose = robotRelativeCameraPose;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    public void updateMultiTag() {
-        independentRobotPoseObservation = Optional.empty();
-        PhotonPipelineResult result = camera.getAllUnreadResults().get(0);
-
-        Optional<EstimatedRobotPose> estimatedRobotPose = poseEstimator.estimateCoprocMultiTagPose(result)
-                .or(() -> poseEstimator.estimateLowestAmbiguityPose(result));
-
-        if (estimatedRobotPose.isPresent()) {
-            EstimatedRobotPose estimatedPose = estimatedRobotPose.get();
-
-            independentRobotPoseObservation = Optional.of(new RobotPoseObservation(
-                    estimatedPose.timestampSeconds,
-                    estimatedPose.estimatedPose.toPose2d(),
-                    calculateMultiTagStdDevs.get(),
-                    name
-            ));
-        }
-
-        if (independentRobotPoseObservation.isPresent()) {
-            Logger.recordOutput(logPath + "/IndependentRobotPoseObservation", independentRobotPoseObservation.get());
-        }
-    }
+	private Optional<RobotPoseObservation> independentRobotPoseObservation;
+	private final ArrayList<DetectedObjectObservation> objectDetections;
 
 
-    @Override
-    public void update() {
-        if (pipeline.isUsingTags()) {
-            updateMultiTag();
-        }
-        if (pipeline.isNeuralDetecting()) {
-            updateNeuralObjectDetection();
-        }
-        if (pipeline.isColorDetecting()) {
-            updateColorObjectDetection();
-        }
-    }
+	private Supplier<StandardDeviations2D> calculateMultiTagStdDevs;
 
-        public void updateNeuralObjectDetection(List<PhotonPipelineResult> unreadResults) {
-        neuralDetections = Optional.empty();
-            if (!unreadResults.isEmpty()) {
-                for(PhotonPipelineResult result : (PhotonPipelineResult[]) unreadResults.toArray()){
-                    if (result.hasTargets()) {
-                        PhotonTrackedTarget bestTarget = result.ge();
-                        pipeline.getDetectedObjectType(bestTarget.fiducialId).ifPresent(objectType -> {
-                            DetectedObjectObservation observation = ObjectDetectionMath.getDetectedObjectObservation(
-                                    robotRelativeCameraPose,
-                                    objectType,
-                                    Angle2d.fromDegrees(bestTarget.),
-                                    Angle2d.fromDegrees(bestTarget.tync()),
-                                    bestTarget(getTarget2dValues())
-                            );
-                }
+	public PhotonCameraWrapper(String name, String logPath, Pose3d robotRelativeCameraPose, VisionCameraPipeline pipeline) {
+		this.name = name;
+		this.logPath = logPath;
+		this.camera = new PhotonCamera(name);
+		this.poseEstimator = new PhotonPoseEstimator(
+			AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark),
+			new Transform3d(robotRelativeCameraPose.getTranslation(), robotRelativeCameraPose.getRotation())
+		);
+		this.robotRelativeCameraPose = robotRelativeCameraPose;
+		this.pipeline = pipeline;
+        this.objectDetections = new ArrayList<>();
+        this.independentRobotPoseObservation = Optional.empty();
+		this.calculateMultiTagStdDevs = () -> VisionStdDevCalculations.DEFAULT_STD_DEVS;
+        camera.setPipelineIndex(pipeline.getPipelineIndex());
+	}
+
+	@Override
+	public Optional<RobotPoseObservation> getIndependentRobotPose() {
+		return independentRobotPoseObservation;
+	}
+
+	@Override
+	public ArrayList<DetectedObjectObservation> getRobotRelativeObjectTranslations() {
+		if (pipeline.isNeuralDetecting()) {
+			return (ArrayList<DetectedObjectObservation>) objectDetections.clone();
+		}
+		return new ArrayList<>();
+	}
+
+	@Override
+	public Pose3d getRobotRelativeCameraPose() {
+		return robotRelativeCameraPose;
+	}
+
+	@Override
+	public void setRobotRelativeCameraPose(Pose3d robotRelativeCameraPose) {
+		this.robotRelativeCameraPose = robotRelativeCameraPose;
+        poseEstimator.setRobotToCameraTransform(new Transform3d(robotRelativeCameraPose.getTranslation(), robotRelativeCameraPose.getRotation()));
+	}
+
+	@Override
+	public String getName() {
+		return name;
+	}
+
+	public void updateMultiTag(List<PhotonPipelineResult> unreadResult) {
+		independentRobotPoseObservation = Optional.empty();
+        if (!unreadResult.isEmpty()) {
+            PhotonPipelineResult result = unreadResult.get(unreadResult.size() - 1);
+
+            Optional<EstimatedRobotPose> estimatedRobotPose = poseEstimator.estimateCoprocMultiTagPose(result)
+                    .or(() -> poseEstimator.estimateLowestAmbiguityPose(result));
+
+            if (estimatedRobotPose.isPresent()) {
+                EstimatedRobotPose estimatedPose = estimatedRobotPose.get();
+
+                independentRobotPoseObservation = Optional.of(
+                        new RobotPoseObservation(
+                                estimatedPose.timestampSeconds,
+                                estimatedPose.estimatedPose.toPose2d(),
+                                calculateMultiTagStdDevs.get(),
+                                name
+                        )
+                );
+            }
+
+            if (independentRobotPoseObservation.isPresent()) {
+                Logger.recordOutput(logPath + "/IndependentRobotPoseObservation", independentRobotPoseObservation.get());
             }
         }
+	}
 
-    public void setCalculateMultiTagStdDevs(Supplier<StandardDeviations2D> calculateMultiTagStdDevs) {
-        this.calculateMultiTagStdDevs = calculateMultiTagStdDevs;
-    }
 
-    public List<DetectedObjectObservation> getRobotRelativeNeuralDetections() {
-        if (pipeline.isNeuralDetecting()) {
-            return (ArrayList<DetectedObjectObservation>) neuralDetections.clone();
-        }
-        return new ArrayList<>();
+	@Override
+	public void update() {
+		List<PhotonPipelineResult> unreadResults = camera.getAllUnreadResults();
+		if (pipeline.isUsingTags()) {
+			updateMultiTag(unreadResults);
+		}
+		if (pipeline.isNeuralDetecting()) {
+			updateObjectDetection(unreadResults);
+		}
+	}
+
+	public void updateObjectDetection(List<PhotonPipelineResult> unreadResults) {
+		if (!unreadResults.isEmpty()) {
+			for (PhotonPipelineResult result : unreadResults) {
+				if (result.hasTargets()) {
+					objectDetections.clear();
+					List<PhotonTrackedTarget> bestTargets = result.getTargets();
+					for (PhotonTrackedTarget target : bestTargets) {
+						pipeline.getDetectedObjectType(target.objDetectId).ifPresent(objectType -> {
+							objectDetections.add(
+								ObjectDetectionMath.getDetectedObjectObservation(
+									robotRelativeCameraPose,
+									objectType,
+									Angle2d.fromDegrees(target.yaw),
+									Angle2d.fromDegrees(target.pitch),
+									result.getTimestampSeconds()
+								)
+							);
+						});
+					}
+					return;
+				}
+			}
+		}
+	}
+
+	public void setCalculateMultiTagStdDevs(Supplier<StandardDeviations2D> calculateMultiTagStdDevs) {
+		this.calculateMultiTagStdDevs = calculateMultiTagStdDevs;
+	}
+
+    public void setPipeline(VisionCameraPipeline pipeline) {
+        this.pipeline = pipeline;
+        camera.setPipelineIndex(pipeline.getPipelineIndex());
     }
 
 }

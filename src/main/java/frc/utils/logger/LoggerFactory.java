@@ -2,9 +2,6 @@ package frc.utils.logger;
 
 import com.ctre.phoenix6.SignalLogger;
 import frc.robot.Robot;
-import frc.utils.alerts.Alert;
-import frc.utils.alerts.AlertManager;
-import frc.utils.alerts.PeriodicAlert;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
@@ -36,7 +33,7 @@ public class LoggerFactory {
 		SignalLogger.enableAutoLogging(true); // must be true to BusStatus to work
 
 //		if (LogSavePath.USB.isWritable()) {
-			startLoggerOnUSB();
+		startLoggerOnUSB();
 //		} else {
 //			new Alert(Alert.AlertType.WARNING, LOG_PATH + "/Didn't find USB", true).report();
 //			startLoggerOnRoborio();

@@ -1,11 +1,10 @@
 package frc.robot.vision.cameras.limelight;
 
 import edu.wpi.first.math.geometry.*;
-import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.vision.DetectedObjectObservation;
 import frc.robot.vision.RobotPoseObservation;
-import frc.robot.vision.VisionCamera;
 import frc.robot.vision.VisionStdDevCalculations;
+import frc.robot.vision.cameras.VisionCameraPipeline;
 import frc.robot.vision.cameras.limelight.inputs.LimelightInputsSet;
 import frc.robot.vision.interfaces.ObjectDetector;
 import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
@@ -47,9 +46,9 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 	private Supplier<StandardDeviations2D> calculateMT1StdDevs;
 	private Supplier<StandardDeviations2D> calculateMT2StdDevs;
 
-	private LimelightPipeline pipeline;
+	private VisionCameraPipeline pipeline;
 
-	public Limelight(String name, String logPathPrefix, Pose3d robotRelativeCameraPose, LimelightPipeline pipeline) {
+	public Limelight(String name, String logPathPrefix, Pose3d robotRelativeCameraPose, VisionCameraPipeline pipeline) {
 		this.name = name;
 		this.logPath = logPathPrefix + "/" + name;
 
@@ -138,7 +137,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 	}
 
 	public void updateMT1() {
-		if (pipeline.isUsingMT()) {
+		if (pipeline.isUsingTags()) {
 			inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
 			inputs.mt1Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
 			Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
@@ -156,7 +155,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 	}
 
 	public void updateMT2() {
-		if (pipeline.isUsingMT()) {
+		if (pipeline.isUsingTags()) {
 			inputs.mt2Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
 			inputs.mt2Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
 			Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
@@ -199,7 +198,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 
 	@Override
 	public Optional<RobotPoseObservation> getIndependentRobotPose() {
-		if (pipeline.isUsingMT() && doesObservationExist(mt1PoseObservation) && mt1PoseFilter.passesFilter()) {
+		if (pipeline.isUsingTags() && doesObservationExist(mt1PoseObservation) && mt1PoseFilter.passesFilter()) {
 			return Optional.of(mt1PoseObservation);
 		}
 		return Optional.empty();
@@ -207,7 +206,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 
 	@Override
 	public Optional<RobotPoseObservation> getOrientationRequiringRobotPose() {
-		if (pipeline.isUsingMT() && doesObservationExist(mt2PoseObservation) && mt2PoseFilter.passesFilter()) {
+		if (pipeline.isUsingTags() && doesObservationExist(mt2PoseObservation) && mt2PoseFilter.passesFilter()) {
 			return Optional.of(mt2PoseObservation);
 		}
 		return Optional.empty();
@@ -256,7 +255,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		);
 	}
 
-	public void setPipeline(LimelightPipeline pipeline) {
+	public void setPipeline(VisionCameraPipeline pipeline) {
 		this.pipeline = pipeline;
 		LimelightHelpers.setPipelineIndex(name, pipeline.getPipelineIndex());
 	}

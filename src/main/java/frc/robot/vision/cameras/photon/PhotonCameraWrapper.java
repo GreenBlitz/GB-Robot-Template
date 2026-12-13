@@ -1,11 +1,18 @@
-package frc.robot.vision;
+package frc.robot.vision.cameras.photon;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import frc.robot.vision.DetectedObjectObservation;
+import frc.robot.vision.RobotPoseObservation;
+import frc.robot.vision.VisionCamera;
+import frc.robot.vision.VisionStdDevCalculations;
+import frc.robot.vision.cameras.VisionCameraPipeline;
+import frc.robot.vision.cameras.limelight.ObjectDetectionMath;
 import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.robot.vision.interfaces.ObjectDetector;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.math.StandardDeviations2D;
 import org.littletonrobotics.junction.Logger;
 import org.photonvision.EstimatedRobotPose;
@@ -27,17 +34,23 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
 
     private final PhotonCamera camera;
     private final PhotonPoseEstimator poseEstimator;
+    private VisionCameraPipeline pipeline;
+
     private Optional<RobotPoseObservation> independentRobotPoseObservation;
-    private Optional<DetectedObjectObservation> detectedObjectObservation;
+    private Optional<DetectedObjectObservation> neuralDetections;
+
+
     private Supplier<StandardDeviations2D> calculateMultiTagStdDevs;
 
-    public PhotonCameraWrapper(String name, String logPath, Pose3d robotRelativeCameraPose){
+    public PhotonCameraWrapper(String name, String logPath, Pose3d robotRelativeCameraPose,VisionCameraPipeline pipeline){
         this.name = name;
         this.logPath = logPath;
         this.camera = new PhotonCamera(name);
         this.poseEstimator = new PhotonPoseEstimator(AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark),new Transform3d(robotRelativeCameraPose.getTranslation(),robotRelativeCameraPose.getRotation()));
         this.robotRelativeCameraPose = robotRelativeCameraPose;
+        this.pipeline = pipeline;
         this.calculateMultiTagStdDevs = () -> VisionStdDevCalculations.DEFAULT_STD_DEVS;
+        this.neuralDetections = Optional.empty();
     }
 
     @Override
@@ -88,33 +101,37 @@ public class PhotonCameraWrapper implements VisionCamera, ObjectDetector, Indepe
         }
     }
 
-    @Override
-    public void update(){
-
-    }
 
     @Override
-    public void periodic() {
-        List<PhotonPipelineResult> results = camera.getAllUnreadResults();
-
-        if (!results.isEmpty()) {
-            // Grab the most recent frame
-            var latestResult = results.get(results.size() - 1);
-
-            if (latestResult.hasTargets()) {
-                // Get the best target based on the sort order set in the PhotonVision UI
-                PhotonTrackedTarget bestTarget = latestResult.getBestTarget();
-
-                hasObject = true;
-                targetYaw = bestTarget.getYaw();       // Horizontal angle (degrees)
-                targetPitch = bestTarget.getPitch();   // Vertical angle (degrees)
-                targetClassId = bestTarget.getDetectedObjectClassID();
-                targetConfidence = bestTarget.getDetectedObjectConfidence();
-            } else {
-                hasObject = false;
-            }
+    public void update() {
+        if (pipeline.isUsingTags()) {
+            updateMultiTag();
+        }
+        if (pipeline.isNeuralDetecting()) {
+            updateNeuralObjectDetection();
+        }
+        if (pipeline.isColorDetecting()) {
+            updateColorObjectDetection();
         }
     }
+
+        public void updateNeuralObjectDetection(List<PhotonPipelineResult> unreadResults) {
+        neuralDetections = Optional.empty();
+            if (!unreadResults.isEmpty()) {
+                for(PhotonPipelineResult result : (PhotonPipelineResult[]) unreadResults.toArray()){
+                    if (result.hasTargets()) {
+                        PhotonTrackedTarget bestTarget = result.ge();
+                        pipeline.getDetectedObjectType(bestTarget.fiducialId).ifPresent(objectType -> {
+                            DetectedObjectObservation observation = ObjectDetectionMath.getDetectedObjectObservation(
+                                    robotRelativeCameraPose,
+                                    objectType,
+                                    Angle2d.fromDegrees(bestTarget.),
+                                    Angle2d.fromDegrees(bestTarget.tync()),
+                                    bestTarget(getTarget2dValues())
+                            );
+                }
+            }
+        }
 
     public void setCalculateMultiTagStdDevs(Supplier<StandardDeviations2D> calculateMultiTagStdDevs) {
         this.calculateMultiTagStdDevs = calculateMultiTagStdDevs;

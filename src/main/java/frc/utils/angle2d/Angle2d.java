@@ -1,6 +1,8 @@
 package frc.utils.angle2d;
 
 import static edu.wpi.first.units.Units.Radians;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.interpolation.Interpolatable;
 import edu.wpi.first.math.MathSharedStore;
@@ -117,9 +119,10 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 		return String.format("Angle2d(Rads: %.2f, Deg: %.2f)", valueRads, Math.toDegrees(valueRads));
 	}
 
+
 	@Override
 	public boolean equals(Object obj) {
-		return obj instanceof Angle2d other && Math.hypot(getCos() - other.getCos(), getSin() - other.getSin()) < 1E-9;
+		return obj instanceof Angle2d otherAngle && Math.abs(MathUtil.angleModulus(valueRads - otherAngle.valueRads)) < 1E-9;
 	}
 
 	@Override

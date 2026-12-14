@@ -1,6 +1,7 @@
 package frc.robot.statemachine;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.interpolation.Interpolator;
@@ -52,7 +53,7 @@ public class ShootingCalculations {
 
 		// Turret Field Relative Velocity
 		Translation2d turretTangentialVelocity = TurretConstants.TURRET_POSITION_RELATIVE_TO_ROBOT.toTranslation2d()
-			.rotateBy(Angle2d.fromDegrees(90).toRotation2d())
+			.rotateBy(MathConstants.COUNTER_CLOCKWISE_90DEG.toRotation2d())
 			.times(imuYawAngularVelocity.getRadians())
 			.rotateBy(robotPose.getRotation());
 		Translation2d turretFieldRelativeVelocity = robotTranslationalVelocity.plus(turretTangentialVelocity);
@@ -74,7 +75,7 @@ public class ShootingCalculations {
 		Angle2d turretTargetVelocityRPS = Angle2d
 			.fromRadians(targetTurretVelocityCausedByTranslation.getRadians() - imuYawAngularVelocity.getRadians());
 
-		Angle2d turretTargetPosition = Angle2d.fromRotation2d(predictedAngleToTarget.toRotation2d().minus(robotPose.getRotation()));
+		Angle2d turretTargetPosition = predictedAngleToTarget.minusWrapped(Angle2d.fromRotation2d(robotPose.getRotation()));
 		Angle2d hoodTargetPosition = hoodInterpolation.get(distanceFromTurretPredictedPoseToTarget);
 		Angle2d flywheelTargetRPS = flywheelInterpolation.get(distanceFromTurretPredictedPoseToTarget);
 

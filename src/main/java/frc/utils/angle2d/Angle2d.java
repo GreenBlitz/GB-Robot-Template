@@ -73,6 +73,27 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 		return new Angle2d(valueRads / denominator);
 	}
 
+
+	public Angle2d plusWrapped(Angle2d other) {
+		return plus(other).moduloOneRotation();
+	}
+
+	public Angle2d minusWrapped(Angle2d other) {
+		return minus(other.unaryMinus()).moduloOneRotation();
+	}
+
+	public Angle2d unaryMinusWrapped() {
+		return unaryMinus().moduloOneRotation();
+	}
+
+	public Angle2d timesWrapped(double multiplier) {
+		return times(multiplier).moduloOneRotation();
+	}
+
+	public Angle2d divWrapped(double denominator) {
+		return div(denominator).moduloOneRotation();
+	}
+
 	public Angle2d relativeTo(Angle2d other) {
 		return plus(other.unaryMinus());
 	}

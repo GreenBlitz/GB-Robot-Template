@@ -122,7 +122,7 @@ public class AimAssistMath {
 		Angle2d targetHeading,
 		SwerveConstants swerveConstants
 	) {
-		double errorDegrees = targetHeading.toRotation2d().minus(robotHeading.toRotation2d()).getDegrees();
+		double errorDegrees = targetHeading.minusWrapped(robotHeading).getDegrees();
 
 		errorDegrees += errorDegrees > 0 ? -MathConstants.FULL_CIRCLE.getDegrees() : MathConstants.FULL_CIRCLE.getDegrees();
 

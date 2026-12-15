@@ -67,7 +67,7 @@ public class SmartJoystick {
 		this.RIGHT_TRIGGER = new Axis(this, AxisID.RIGHT_TRIGGER, deadzone);
 
 		if (Robot.ROBOT_TYPE.isReal() && alertOnDisconnect) {
-			AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/DisconnectedAt", () -> !isConnected(), true));
+			AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/Isn't usable at", () -> !isUsable(), true));
 		}
 		JoystickManager.addJoystick(this);
 	}
@@ -108,8 +108,8 @@ public class SmartJoystick {
 		return logPath;
 	}
 
-	public boolean isConnected() {
-		return joystick.isConnected();
+	public boolean isUsable() {
+		return joystick.isConnected() && type != JoystickType.NONE;
 	}
 
 	public void setRumble(GenericHID.RumbleType side, double power) {

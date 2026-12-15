@@ -11,7 +11,7 @@ public class JoystickManager {
 	}
 
 	public static SmartJoystick get(JoystickPort port) {
-		return joysticks.get(port.getPort());
+		return joysticks.get(port);
 	}
 
 	public static void redetectAll() {

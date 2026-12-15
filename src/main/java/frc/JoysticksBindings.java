@@ -28,11 +28,11 @@ public class JoysticksBindings {
 	}
 
 	public static void updateChassisDriverInputs() {
-		if (MAIN_JOYSTICK.isConnected()) {
+		if (MAIN_JOYSTICK.isUsable()) {
 			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.getValue();
 			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.getValue();
 			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.RIGHT_X.getValue();
-		} else if (THIRD_JOYSTICK.isConnected()) {
+		} else if (THIRD_JOYSTICK.isUsable()) {
 			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.getValue();
 			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.getValue();
 			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.getValue();

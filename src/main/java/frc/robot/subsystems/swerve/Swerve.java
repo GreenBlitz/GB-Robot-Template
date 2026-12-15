@@ -13,7 +13,6 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.constants.MathConstants;
 import frc.constants.field.Field;
 import frc.robot.imu.IMUWrapper;
-import frc.joysticks.Axis;
 import frc.joysticks.SmartJoystick;
 import frc.robot.poseestimator.OdometryData;
 import frc.robot.subsystems.GBSubsystem;
@@ -338,7 +337,7 @@ public class Swerve extends GBSubsystem {
 		joystick.L1.whileTrue(getCommandsBuilder().turnToHeading(new Angle2d()));
 
 		// Translation pid tests
-		joystick.getAxisAsButton(Axis.LEFT_TRIGGER)
+		joystick.LEFT_TRIGGER.getAsButton()
 			.onTrue(
 				new DeferredCommand(
 					() -> getCommandsBuilder()
@@ -346,7 +345,7 @@ public class Swerve extends GBSubsystem {
 					Set.of(this)
 				)
 			);
-		joystick.getAxisAsButton(Axis.RIGHT_TRIGGER)
+		joystick.RIGHT_TRIGGER.getAsButton()
 			.onTrue(
 				new DeferredCommand(
 					() -> getCommandsBuilder()

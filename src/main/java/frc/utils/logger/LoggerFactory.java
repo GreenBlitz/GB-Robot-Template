@@ -34,7 +34,7 @@ public class LoggerFactory {
 		SignalLogger.enableAutoLogging(true); // must be true to BusStatus to work
 
 		if (LogSavePath.USB.isWritable()) {
-		startLoggerOnUSB();
+			startLoggerOnUSB();
 		} else {
 			new Alert(Alert.AlertType.WARNING, LOG_PATH + "/Didn't find USB", true).report();
 			startLoggerOnRoborio();

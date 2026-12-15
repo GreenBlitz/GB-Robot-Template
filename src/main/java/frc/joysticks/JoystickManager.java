@@ -1,6 +1,5 @@
 package frc.joysticks;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 
 public class JoystickManager {

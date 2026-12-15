@@ -96,6 +96,10 @@ public class SmartJoystick {
 		Logger.recordOutput(getLogPath(), type);
 	}
 
+	public JoystickPort getPort() {
+		return port;
+	}
+
 	GenericHID getJoystick() {
 		return joystick;
 	}
@@ -105,7 +109,7 @@ public class SmartJoystick {
 	}
 
 	public boolean isConnected() {
-		return getType() != JoystickType.NONE;
+		return joystick.isConnected();
 	}
 
 	public void setRumble(GenericHID.RumbleType side, double power) {

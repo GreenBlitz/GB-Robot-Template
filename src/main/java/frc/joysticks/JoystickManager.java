@@ -1,13 +1,14 @@
 package frc.joysticks;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class JoystickManager {
 
-	private static final ArrayList<SmartJoystick> joysticks = new ArrayList<>();
+	private static final HashMap<JoystickPort, SmartJoystick> joysticks = new HashMap<>();
 
 	public static void addJoystick(SmartJoystick joystick) {
-		joysticks.add(joystick);
+		joysticks.put(joystick.getPort(), joystick);
 	}
 
 	public static SmartJoystick get(JoystickPort port) {
@@ -15,7 +16,7 @@ public class JoystickManager {
 	}
 
 	public static void redetectAll() {
-		for (SmartJoystick joystick : joysticks) {
+		for (SmartJoystick joystick : joysticks.values()) {
 			joystick.redetect();
 		}
 	}

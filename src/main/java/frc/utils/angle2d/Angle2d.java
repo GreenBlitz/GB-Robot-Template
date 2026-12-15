@@ -79,7 +79,7 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 	}
 
 	public Angle2d minusWrapped(Angle2d other) {
-		return minus(other.unaryMinus()).moduloOneRotation();
+		return minus(other).moduloOneRotation();
 	}
 
 	public Angle2d unaryMinusWrapped() {
@@ -132,7 +132,7 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 	}
 
 	public Angle2d moduloOneRotation() {
-		return fromRadians(valueRads % (Math.PI * 2));
+		return fromRadians(MathUtil.angleModulus(valueRads));
 	}
 
 	@Override

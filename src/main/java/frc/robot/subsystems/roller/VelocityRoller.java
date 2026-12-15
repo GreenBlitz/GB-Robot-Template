@@ -7,8 +7,6 @@ import frc.robot.hardware.interfaces.ControllableMotor;
 
 public class VelocityRoller extends Roller {
 
-	private Angle2d acceleration = new Angle2d();
-	private Angle2d previousVelocity = new Angle2d();
 	private final IRequest<Angle2d> velocityRequest;
 	private final VelocityRollerCommandsBuilder commandsBuilder;
 
@@ -38,10 +36,6 @@ public class VelocityRoller extends Roller {
 	public void stop() {
 		super.stop();
 		velocityRequest.withSetPoint(MathConstants.ZERO_DEGREES);
-	}
-
-	public Angle2d getAcceleration() {
-		return acceleration;
 	}
 
 }

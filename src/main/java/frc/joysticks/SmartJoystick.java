@@ -110,6 +110,7 @@ public class SmartJoystick {
 	public boolean isUsable() {
 		return joystick.isConnected() && type != JoystickType.NONE;
 	}
+
 	public void setRumble(GenericHID.RumbleType side, double power) {
 		joystick.setRumble(side, power);
 	}

@@ -212,6 +212,10 @@ public abstract class SparkMaxMotor implements IMotor {
 		return logPath;
 	}
 
+	public SparkMaxWrapper getMotor() {
+		return motor;
+	}
+
 	public void applyConfiguration(SparkMaxConfiguration configuration) {
 		if (motor.applyConfiguration(configuration, APPLY_CONFIG_RETRIES) != REVLibError.kOk) {
 			new Alert(Alert.AlertType.ERROR, getLogPath() + "ConfigurationFailed", true).report();

@@ -4,9 +4,9 @@ import frc.robot.Robot;
 import frc.robot.statemachine.RobotState;
 import java.util.Set;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.InstantCommand;
-import org.wpilib.command2.Subsystem;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.InstantCommand;
+import org.wpilib.command3.Subsystem;
 
 public class Superstructure {
 

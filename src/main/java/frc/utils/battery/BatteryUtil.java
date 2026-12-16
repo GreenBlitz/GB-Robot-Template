@@ -1,8 +1,8 @@
 package frc.utils.battery;
 
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.CommandScheduler;
 import org.wpilib.system.RobotController;
 
 public class BatteryUtil {

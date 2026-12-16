@@ -13,7 +13,7 @@ import frc.utils.angle2d.Angle2d;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.Command;
+import org.wpilib.command3.Command;
 import org.wpilib.math.util.MathUtil;
 
 public class WheelRadiusCharacterization extends Command {

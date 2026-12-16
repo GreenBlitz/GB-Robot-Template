@@ -1,7 +1,7 @@
 package frc.utils.utilcommands;
 
-import org.wpilib.command2.FunctionalCommand;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command3.FunctionalCommand;
+import org.wpilib.command3.SubsystemBase;
 
 /** A command that runs a given runnable on execute, and another runnable when it ends. */
 public class ExecuteEndCommand extends FunctionalCommand {

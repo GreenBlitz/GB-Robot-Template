@@ -10,7 +10,7 @@ import frc.utils.math.ToleranceMath;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.*;
+import org.wpilib.command3.*;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.geometry.Pose2d;
 

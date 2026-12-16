@@ -23,7 +23,7 @@ import frc.utils.angle2d.Angle2d;
 import frc.utils.calibration.sysid.SysIdCalibrator;
 import java.util.Optional;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command3.sysid.SysIdRoutine;
 
 public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 

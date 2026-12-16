@@ -6,10 +6,10 @@ import com.ctre.phoenix6.SignalLogger;
 import frc.joysticks.SmartJoystick;
 import frc.robot.subsystems.GBSubsystem;
 import java.util.function.Consumer;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.InstantCommand;
-import org.wpilib.command2.SequentialCommandGroup;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.InstantCommand;
+import org.wpilib.command3.SequentialCommandGroup;
+import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.units.measure.Voltage;
 
 public class SysIdCalibrator {

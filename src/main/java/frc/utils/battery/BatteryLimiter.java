@@ -8,7 +8,7 @@ import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
 import frc.utils.driverstation.DriverStationUtil;
 import java.nio.file.Path;
-import org.wpilib.command2.Command;
+import org.wpilib.command3.Command;
 import org.wpilib.math.filter.LinearFilter;
 import org.wpilib.networktables.BooleanEntry;
 import org.wpilib.networktables.NetworkTableInstance;

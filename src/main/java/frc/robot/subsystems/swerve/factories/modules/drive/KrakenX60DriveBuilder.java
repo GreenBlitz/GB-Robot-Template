@@ -21,7 +21,7 @@ import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
 import frc.robot.subsystems.swerve.module.records.DriveRequests;
 import frc.robot.subsystems.swerve.module.records.DriveSignals;
 import frc.utils.AngleUnit;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;

@@ -16,7 +16,7 @@ import frc.robot.hardware.signal.supplied.SuppliedAngleSignal;
 import frc.robot.hardware.signal.supplied.SuppliedDoubleSignal;
 import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
 import frc.utils.AngleUnit;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;

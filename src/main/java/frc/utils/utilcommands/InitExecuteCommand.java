@@ -1,7 +1,7 @@
 package frc.utils.utilcommands;
 
-import org.wpilib.command2.FunctionalCommand;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command3.FunctionalCommand;
+import org.wpilib.command3.SubsystemBase;
 
 /** A command that runs a given runnable when it is initialized, and another runnable on execute. */
 public class InitExecuteCommand extends FunctionalCommand {

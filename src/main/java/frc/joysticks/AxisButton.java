@@ -1,6 +1,6 @@
 package frc.joysticks;
 
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Trigger;
 import org.wpilib.driverstation.GenericHID;
 
 public class AxisButton extends Trigger {

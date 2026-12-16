@@ -23,7 +23,7 @@ import frc.utils.battery.BatteryUtil;
 import frc.utils.brakestate.BrakeMode;
 import frc.utils.brakestate.BrakeStateManager;
 import java.util.List;
-import org.wpilib.command2.CommandScheduler;
+//import org.wpilib.command3.CommandScheduler;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
 
@@ -111,7 +111,7 @@ public class Robot {
 
     BatteryUtil.logStatus();
     BusChain.logChainsStatuses();
-    CommandScheduler.getInstance().run(); // Should be last
+//    CommandScheduler.getInstance().run(); // Should be last
   }
 
   public IPoseEstimator getPoseEstimator() {

@@ -174,8 +174,7 @@ public class SwerveStateHandler {
 	}
 
 	public RotateAxis getFarRotateAxis(boolean isLeft) {
-		Angle2d currentAllianceRelativeHeading = Angle2d
-			.fromRadians(MathUtil.angleModulus(swerve.getAllianceRelativeHeading().getRadians()));
+		Angle2d currentAllianceRelativeHeading = Angle2d.fromRadians(MathUtil.angleModulus(swerve.getAllianceRelativeHeading().getRadians()));
 		// -45 <= x <= 45
 		if (Math.abs(currentAllianceRelativeHeading.getDegrees()) <= MathConstants.EIGHTH_CIRCLE.getDegrees()) {
 			return isLeft ? RotateAxis.FRONT_LEFT_MODULE : RotateAxis.FRONT_RIGHT_MODULE;

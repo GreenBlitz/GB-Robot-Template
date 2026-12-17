@@ -153,7 +153,7 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
 
-		Logger.recordOutput(getLogPath() + "/OdometrySamples", getMinimumNumberOfOdometryDataSamples());
+		Logger.recordOutput(getLogPath() + "/MinimumNumberOfOdometryDataSamples", getMinimumNumberOfOdometryDataSamples());
 
 		Logger.recordOutput(getLogPath() + "/isCollisionDetected", isCollisionDetected());
 	}

@@ -14,7 +14,11 @@ public abstract class GBCommand implements Command {
         return Command.noRequirements(coroutine -> {}).named("None");
     }
 
-    private final String name;
+    public static GBCommand fromCommand(Command command) {
+        return new GBCommand()
+    }
+
+    private String name;
     private final Set<Mechanism> requirements;
 
     public GBCommand(String name, Mechanism... requirements) {
@@ -49,6 +53,10 @@ public abstract class GBCommand implements Command {
     public boolean isFinished() { return false; }
 
     public void onEnd() {}
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     public void addRequirements(Mechanism... mechanisms) {
 //        List<Mechanism> newMechanisms = Arrays.stream(mechanisms).toList();

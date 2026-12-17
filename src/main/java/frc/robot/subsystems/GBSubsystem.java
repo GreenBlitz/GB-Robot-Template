@@ -42,7 +42,6 @@ public abstract class GBSubsystem implements Mechanism {
   public GBCommand asSubsystemCommand(GBCommand command, String commandName) {
     command.setName(commandName);
     command.addRequirements(this);
-//    return command.beforeStarting(new InstantCommand(() -> currentCommand = command));
-    return Command.noRequirements(coroutine -> currentCommand = command).named("Change Current Command").andThen(command).named("A");
+    return Command.noRequirements(coroutine -> currentCommand = command).named("Change Current Command").andThen(command).named("");
   }
 }

@@ -14,10 +14,6 @@ public abstract class GBCommand implements Command {
         return Command.noRequirements(coroutine -> {}).named("None");
     }
 
-    public static GBCommand fromCommand(Command command) {
-        return new GBCommand()
-    }
-
     private String name;
     private final Set<Mechanism> requirements;
 

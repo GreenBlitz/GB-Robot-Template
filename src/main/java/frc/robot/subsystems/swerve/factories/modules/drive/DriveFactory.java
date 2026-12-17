@@ -1,6 +1,5 @@
 package frc.robot.subsystems.swerve.factories.modules.drive;
 
-import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.Robot;
 import frc.robot.IDs;
 import frc.robot.hardware.interfaces.ControllableMotor;
@@ -29,11 +28,7 @@ public class DriveFactory {
 	public static DriveSignals createSignals(ControllableMotor drive) {
 		TalonFXMotor motor = (TalonFXMotor) drive;
 		return switch (Robot.ROBOT_TYPE) {
-			case REAL ->
-				motor.getBusChain() == BusChain.CHASSIS
-					? KrakenX60DriveBuilder.buildThreadedSignals(motor)
-					: KrakenX60DriveBuilder.buildSignals(motor);
-			case REPLAY -> KrakenX60DriveBuilder.buildThreadedSignals(motor);
+			case REAL, REPLAY -> KrakenX60DriveBuilder.buildThreadedSignals(motor);
 			case SIMULATION -> KrakenX60DriveBuilder.buildSignals(motor);
 		};
 	}

@@ -1,7 +1,5 @@
 package frc.robot.hardware.phoenix6.signal.threaded;
 
-import frc.utils.time.TimeUtil;
-
 class SignalSampleQueue {
 
 	static final int CAPACITY = 100;
@@ -77,15 +75,6 @@ class SignalSampleQueue {
 		bufferedCount = 0;
 		cycleValues = values;
 		cycleTimestampsSeconds = timestampsSeconds;
-	}
-
-	void updateCycleSamples() {
-		if (thread != null) {
-			double cycleStartTimeSeconds = TimeUtil.getCurrentCycleStartingTimeSeconds() > 0
-				? TimeUtil.getCurrentCycleStartingTimeSeconds()
-				: TimeUtil.getCurrentTimeSeconds();
-			thread.updateCycleSamples(cycleStartTimeSeconds);
-		}
 	}
 
 	double[] getCycleValues() {

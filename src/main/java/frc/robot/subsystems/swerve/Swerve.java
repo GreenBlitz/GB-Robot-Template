@@ -31,6 +31,7 @@ import frc.utils.battery.BatteryUtil;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -41,7 +42,6 @@ public class Swerve extends GBSubsystem {
 	private final double driveRadiusMeters;
 	private final Modules modules;
 	private final IMUWrapper imu;
-	private final OdometrySampleCollector odometryCollector = new OdometrySampleCollector();
 
 	private final SwerveDriveKinematics kinematics;
 	private final HeadingStabilizer headingStabilizer;
@@ -49,7 +49,8 @@ public class Swerve extends GBSubsystem {
 	private final SwerveStateHandler stateHandler;
 	private final LoggedNetworkNumber calibrationVoltageTunable;
 
-	private OdometryData[] odometryData;
+	private final OdometrySampleCollector odometryCollector = new OdometrySampleCollector();
+	private OdometryData[] bufferedOdometry;
 	private SwerveState currentState;
 	private Supplier<Angle2d> headingSupplier;
 	private ChassisPowers driversPowerInputs;
@@ -70,6 +71,12 @@ public class Swerve extends GBSubsystem {
 		this.stateHandler = new SwerveStateHandler(this);
 		this.commandsBuilder = new SwerveCommandsBuilder(this);
 
+		if (modules.usesBufferedOdometry()) {
+			imu.updateIMU();
+			if (!imu.isEmpty() && imu.isConnected()) {
+				odometryCollector.seedOrientation(imu.getLatestOrientation());
+			}
+		}
 		this.calibrationVoltageTunable = new LoggedNetworkNumber("Tunable/SwerveDriveCalibrationVoltage", 0);
 		update();
 		setDefaultCommand(commandsBuilder.driveByDriversInputs(SwerveState.DEFAULT_DRIVE));
@@ -144,20 +151,49 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
 
-		odometryData = odometryCollector.collect(modules, imu);
+		if (modules.usesBufferedOdometry()) {
+			bufferedOdometry = odometryCollector.collect(modules, imu);
+			Logger.recordOutput(getLogPath() + "/InvalidOdometrySamples", odometryCollector.invalidCount());
+			Logger.recordOutput(getLogPath() + "/OdometryYawStale", odometryCollector.staleYaw());
+			Logger.recordOutput(getLogPath() + "/StaleYawSamples", odometryCollector.staleCount());
+			Logger.recordOutput(getLogPath() + "/OdometryYawDegraded", isOdometryYawDegraded());
+			Logger.recordOutput(getLogPath() + "/LastValidYawTimestamp", odometryCollector.lastYawTime());
+		} else {
+			bufferedOdometry = null;
+		}
 		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
-		Logger.recordOutput(getLogPath() + "/OdometryYawStale", odometryCollector.staleYaw());
-		Logger.recordOutput(getLogPath() + "/StaleYawSamples", odometryCollector.staleCount());
-		Logger.recordOutput(getLogPath() + "/LastValidYawTimestamp", odometryCollector.lastYawTime());
 
 		Logger.recordOutput(getLogPath() + "/isCollisionDetected", isCollisionDetected());
 	}
 
+	/** True when buffered wheel odometry has advanced a full cycle without a measured Pigeon heading. */
+	public boolean isOdometryYawDegraded() {
+		return bufferedOdometry != null && !imu.isEmpty() && odometryCollector.isYawDegraded();
+	}
+
 	public int getNumberOfOdometrySamples() {
-		return odometryData.length;
+		if (bufferedOdometry != null) {
+			return bufferedOdometry.length;
+		}
+		return Math.min(imu.getYawSignal().asArray().length, modules.getNumberOfOdometrySamples());
 	}
 
 	public OdometryData[] getAllOdometryData() {
+		if (bufferedOdometry != null) {
+			return bufferedOdometry;
+		}
+		OdometryData[] odometryData = new OdometryData[getNumberOfOdometrySamples()];
+
+		for (int i = 0; i < odometryData.length; i++) {
+			odometryData[i] = new OdometryData(
+				imu.getYawSignal().getTimestamps()[i],
+				modules.getWheelPositions(i),
+				modules.getCurrentStates(),
+				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllOrientations()[i]),
+				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
+			);
+		}
+
 		return odometryData;
 	}
 

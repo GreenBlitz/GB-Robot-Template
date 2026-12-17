@@ -23,17 +23,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
-class Phoenix6SignalThread extends Thread {
+public final class Phoenix6SignalThread extends Thread {
 
 	static final int THREAD_REAL_TIME_PRIORITY = 15;
 
-	private static final double FREQUENCY_WINDOW_SECONDS = 1.0;
 	private static final double MAX_SIGNAL_STALE_PERIODS = 5.0;
 	private static final double MAX_NEGATIVE_LATENCY_TOLERANCE_SECONDS = 0.005;
 	private static final double WAIT_TIMEOUT_PERIODS = 2.0;
 	private static final long MAX_FAILURE_BACKOFF_MILLIS = 20L;
 	private static final int MAX_BACKOFF_SHIFT = 3;
-	private static final int STALLED_CYCLE_THRESHOLD = 5;
 
 	enum ThreadState {
 
@@ -49,6 +47,13 @@ class Phoenix6SignalThread extends Thread {
 
 	static synchronized Phoenix6SignalThread getOrCreate(BusChain busChain) {
 		return THREADS.computeIfAbsent(busChain, Phoenix6SignalThread::new);
+	}
+
+	/** Run once on the main loop, before the IMU and modules process their signal inputs. */
+	public static void updateAllInputs() {
+		for (Phoenix6SignalThread thread : THREADS.values()) {
+			thread.updateCycleSamples();
+		}
 	}
 
 	private record RegisteredSignal(
@@ -68,6 +73,8 @@ class Phoenix6SignalThread extends Thread {
 	private final ReentrantLock lock;
 	private final CANBus canBus;
 	private final String logPath;
+	private final SignalThreadInputsAutoLogged inputs = new SignalThreadInputsAutoLogged();
+	private final SignalThreadHealth health = new SignalThreadHealth(inputs);
 	private final List<BaseStatusSignal> statusSignals;
 	private final List<RegisteredSignal> registeredSignals;
 
@@ -77,17 +84,15 @@ class Phoenix6SignalThread extends Thread {
 	private volatile boolean isFaulted;
 	private volatile String faultMessage;
 	private volatile boolean isCANFD;
-	private volatile boolean isTimesyncActive;
+	private boolean isTimesyncActive;
 	private volatile boolean isFrequencyConfigOK;
 	private volatile double targetFrequencyHertz;
 	private volatile double minAppliedFrequencyHertz;
 
 	private boolean builderFrequencyConfigOK;
 	private boolean auxiliaryHealthy;
-	private double lastCycleStartTimeSeconds;
 	private boolean isAlertRegistered;
 	private boolean hasReportedFaultToDriverStation;
-	private boolean isDegradedCycle;
 
 	private boolean[] signalFreshMask;
 	private boolean[] signalCommittedMask;
@@ -104,14 +109,10 @@ class Phoenix6SignalThread extends Thread {
 
 	private int validUpdatesSinceLastCycle;
 	private int degradedUpdatesSinceLastCycle;
-	private int validUpdatesInWindow;
-	private int consecutiveEmptyCycles;
+	private int failedUpdatesSinceLastCycle;
+	private int samplerExceptionsSinceLastCycle;
+	private int droppedBatchesSinceLastCycle;
 	private int consecutiveFailedBatches;
-	private long totalDegradedUpdates;
-	private long totalFailedUpdates;
-	private long totalDroppedBatches;
-	private double windowStartTimeSeconds;
-	private double effectiveFrequencyHertz;
 
 	Phoenix6SignalThread(BusChain busChain) {
 		super("Phoenix6SignalThread-" + busChain.getCANBus().getName());
@@ -129,14 +130,12 @@ class Phoenix6SignalThread extends Thread {
 		this.isCANFD = false;
 		this.isTimesyncActive = false;
 		this.isFrequencyConfigOK = true;
-		this.targetFrequencyHertz = Phoenix6ThreadSignalBuilder.ODOMETRY_FREQUENCY_HERTZ;
+		this.targetFrequencyHertz = busChain.getOdometryFrequencyHertz();
 		this.minAppliedFrequencyHertz = 0.0;
 		this.builderFrequencyConfigOK = true;
 		this.auxiliaryHealthy = true;
-		this.lastCycleStartTimeSeconds = Double.NaN;
 		this.isAlertRegistered = false;
 		this.hasReportedFaultToDriverStation = false;
-		this.isDegradedCycle = false;
 	}
 
 	boolean hasStarted() {
@@ -180,7 +179,7 @@ class Phoenix6SignalThread extends Thread {
 	}
 
 	private int[] resolveSignalIndices(BaseStatusSignal... signals) {
-		if (Robot.ROBOT_TYPE.isReplay() || signals == null || signals.length == 0) {
+		if (signals == null || signals.length == 0) {
 			return new int[0];
 		}
 		int validCount = 0;
@@ -209,25 +208,37 @@ class Phoenix6SignalThread extends Thread {
 		return statusSignals.size() - 1;
 	}
 
-	void updateCycleSamples(double cycleStartTimeSeconds) {
-		if (Double.compare(cycleStartTimeSeconds, lastCycleStartTimeSeconds) == 0) {
-			return;
+	void updateCycleSamples() {
+		boolean replay = Robot.ROBOT_TYPE.isReplay() || Logger.hasReplaySource();
+		if (!replay) {
+			updateInputs();
 		}
-		lastCycleStartTimeSeconds = cycleStartTimeSeconds;
-
-		boolean wasRunningBeforeCycle = isRunning;
-		boolean hasPeriodicStarted = TimeUtil.getCurrentCycleStartingTimeSeconds() > 0;
-		if (hasPeriodicStarted) {
-			startIfReady();
+		Logger.processInputs(logPath, inputs);
+		health.update(TimeUtil.getCurrentCycleStartingTimeSeconds());
+		health.log(logPath);
+		Logger.recordOutput(logPath + "/RegisteredSignalsCount", statusSignals.size());
+		Logger.recordOutput(logPath + "/TargetFrequencyHz", targetFrequencyHertz);
+		registerAlertsIfNeeded();
+		if (!replay && inputs.faulted && !hasReportedFaultToDriverStation) {
+			hasReportedFaultToDriverStation = true;
+			DriverStation.reportError(getName() + " faulted: " + inputs.faultMessage, false);
 		}
+	}
 
-		int updatesLastCycle;
-		int degradedLastCycle;
-		int currentConsecutiveFailures;
-		long degradedUpdates;
-		long failedUpdates;
-		long droppedBatches;
-		double measuredFrequencyHertz;
+	private void updateInputs() {
+		startIfReady();
+
+		// The worker clears isRunning in finally, after its last access to the frozen batch.
+		// Use the same freshness and commit rules so a pending frame cannot be published twice.
+		inputs.mainLoopFallback = hasStarted && !isRunning;
+		if (inputs.mainLoopFallback) {
+			try {
+				processAcquiredBatch(activeBatch, BaseStatusSignal.refreshAll(activeBatch.statusSignals()));
+			} catch (RuntimeException exception) {
+				recordThreadFault(exception);
+				recordRejectedBatch();
+			}
+		}
 
 		lock.lock();
 		try {
@@ -235,77 +246,29 @@ class Phoenix6SignalThread extends Thread {
 				registeredSignal.queue().drainBufferedSamples();
 			}
 
-			updatesLastCycle = validUpdatesSinceLastCycle;
-			degradedLastCycle = degradedUpdatesSinceLastCycle;
+			inputs.started = hasStarted;
+			inputs.running = isRunning;
+			inputs.faulted = isFaulted;
+			inputs.faultMessage = faultMessage;
+			inputs.isCANFD = isCANFD;
+			inputs.isTimesyncActive = isTimesyncActive;
+			inputs.frequencyConfigOK = isFrequencyConfigOK;
+			inputs.minAppliedFrequencyHz = minAppliedFrequencyHertz;
+
+			inputs.validUpdatesLastCycle = validUpdatesSinceLastCycle;
+			inputs.degradedUpdatesLastCycle = degradedUpdatesSinceLastCycle;
+			inputs.failedUpdatesLastCycle = failedUpdatesSinceLastCycle;
+			inputs.samplerExceptionsLastCycle = samplerExceptionsSinceLastCycle;
+			inputs.droppedBatchesLastCycle = droppedBatchesSinceLastCycle;
+			inputs.consecutiveFailedBatches = consecutiveFailedBatches;
 			validUpdatesSinceLastCycle = 0;
 			degradedUpdatesSinceLastCycle = 0;
-
-			currentConsecutiveFailures = consecutiveFailedBatches;
-			degradedUpdates = totalDegradedUpdates;
-			failedUpdates = totalFailedUpdates;
-			droppedBatches = totalDroppedBatches;
-
-			if (wasRunningBeforeCycle) {
-				consecutiveEmptyCycles = updatesLastCycle == 0 ? consecutiveEmptyCycles + 1 : 0;
-			}
-			isDegradedCycle = currentConsecutiveFailures > 0 || degradedLastCycle > 0;
-
-			updateFrequencyWindow(TimeUtil.getRealTimeSeconds());
-			measuredFrequencyHertz = effectiveFrequencyHertz;
+			failedUpdatesSinceLastCycle = 0;
+			samplerExceptionsSinceLastCycle = 0;
+			droppedBatchesSinceLastCycle = 0;
 		} finally {
 			lock.unlock();
 		}
-
-		if (hasPeriodicStarted && !Robot.ROBOT_TYPE.isReplay()) {
-			logStatus(updatesLastCycle, currentConsecutiveFailures, degradedUpdates, failedUpdates, droppedBatches, measuredFrequencyHertz);
-		}
-	}
-
-	private void updateFrequencyWindow(double currentTimeSeconds) {
-		double elapsedSeconds = currentTimeSeconds - windowStartTimeSeconds;
-		if (elapsedSeconds >= FREQUENCY_WINDOW_SECONDS) {
-			effectiveFrequencyHertz = validUpdatesInWindow / elapsedSeconds;
-			validUpdatesInWindow = 0;
-			windowStartTimeSeconds = currentTimeSeconds;
-		}
-	}
-
-	private void logStatus(
-		int updatesLastCycle,
-		int currentConsecutiveFailures,
-		long degradedUpdates,
-		long failedUpdates,
-		long droppedBatches,
-		double measuredFrequencyHertz
-	) {
-		registerAlertsIfNeeded();
-
-		boolean faulted = isFaulted;
-		if (faulted && !hasReportedFaultToDriverStation) {
-			hasReportedFaultToDriverStation = true;
-			DriverStation.reportError(getName() + " faulted: " + faultMessage, false);
-		}
-
-		ThreadState currentState = resolveThreadState();
-		boolean odometryValid = currentState != ThreadState.FAULTED && currentState != ThreadState.STOPPED && updatesLastCycle > 0;
-
-		Logger.recordOutput(logPath + "/State", currentState.name());
-		Logger.recordOutput(logPath + "/Running", isRunning);
-		Logger.recordOutput(logPath + "/Faulted", faulted);
-		Logger.recordOutput(logPath + "/FaultMessage", faultMessage);
-		Logger.recordOutput(logPath + "/OdometryValid", odometryValid);
-		Logger.recordOutput(logPath + "/Degraded", isDegradedCycle);
-		Logger.recordOutput(logPath + "/IsCANFD", isCANFD);
-		Logger.recordOutput(logPath + "/IsTimesyncActive", isTimesyncActive);
-		Logger.recordOutput(logPath + "/FrequencyConfigOK", isFrequencyConfigOK);
-		Logger.recordOutput(logPath + "/RegisteredSignalsCount", activeBatch.statusSignals().length);
-		Logger.recordOutput(logPath + "/ValidUpdatesLastCycle", updatesLastCycle);
-		Logger.recordOutput(logPath + "/DegradedUpdatesTotal", degradedUpdates);
-		Logger.recordOutput(logPath + "/FailedUpdatesTotal", failedUpdates);
-		Logger.recordOutput(logPath + "/ConsecutiveFailedBatches", currentConsecutiveFailures);
-		Logger.recordOutput(logPath + "/DroppedBatchesTotal", droppedBatches);
-		Logger.recordOutput(logPath + "/MinAppliedFrequencyHz", minAppliedFrequencyHertz);
-		Logger.recordOutput(logPath + "/EffectiveFrequencyHz", measuredFrequencyHertz);
 	}
 
 	private void registerAlertsIfNeeded() {
@@ -313,31 +276,9 @@ class Phoenix6SignalThread extends Thread {
 			return;
 		}
 		isAlertRegistered = true;
-		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/FaultedAt", () -> isFaulted, true));
-		AlertManager.addAlert(
-			new PeriodicAlert(
-				Alert.AlertType.WARNING,
-				logPath + "/StalledAt",
-				() -> isRunning && consecutiveEmptyCycles >= STALLED_CYCLE_THRESHOLD
-			)
-		);
-		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, logPath + "/DegradedAt", () -> isRunning && isDegradedCycle));
-	}
-
-	ThreadState resolveThreadState() {
-		if (!hasStarted) {
-			return ThreadState.NOT_STARTED;
-		}
-		if (isFaulted) {
-			return ThreadState.FAULTED;
-		}
-		if (!isRunning) {
-			return ThreadState.STOPPED;
-		}
-		if (isDegradedCycle || consecutiveEmptyCycles > 0) {
-			return ThreadState.DEGRADED;
-		}
-		return ThreadState.RUNNING;
+		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/FaultedAt", () -> inputs.faulted, true));
+		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, logPath + "/StalledAt", health::isStalled));
+		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, logPath + "/DegradedAt", health::isDegraded));
 	}
 
 	private synchronized void startIfReady() {
@@ -353,7 +294,6 @@ class Phoenix6SignalThread extends Thread {
 			activeBatch = buildActiveBatch();
 			allocateStagingBuffers(activeBatch);
 			isFrequencyConfigOK = builderFrequencyConfigOK;
-			windowStartTimeSeconds = TimeUtil.getRealTimeSeconds();
 			hasStarted = true;
 			isRunning = true;
 		} finally {
@@ -527,10 +467,20 @@ class Phoenix6SignalThread extends Thread {
 		double frameTimeSeconds = TimeUtil.getRealTimeSeconds();
 		boolean frameReady = Double.isFinite(frameTimeSeconds) && frameTimeSeconds > lastFrameTimeSeconds;
 		boolean degraded = false;
+		int exceptions = 0;
 
 		for (int i = 0; i < recorders.length; i++) {
 			RegisteredSignal recorder = recorders[i];
-			boolean fresh = stageReading(i, recorder, signals, phoenixTimeSeconds, frameTimeSeconds);
+			boolean fresh;
+			try {
+				fresh = stageReading(i, recorder, signals, phoenixTimeSeconds, frameTimeSeconds);
+			} catch (RuntimeException exception) {
+				// The worker and main-loop fallback must both keep sampling the other channels.
+				exceptions++;
+				stagedSignalFreshMask[i] = false;
+				stagedLiveUpdates[i] = false;
+				fresh = false;
+			}
 			if (!fresh) {
 				if (recorder.requirement() == SignalRequirement.ESSENTIAL) {
 					frameReady = false;
@@ -548,10 +498,10 @@ class Phoenix6SignalThread extends Thread {
 		if (frameReady) {
 			commitAcceptedSignalTimestamps(signals, recorders);
 			auxiliaryHealthy = !degraded;
-			isTimesyncActive = !degraded && areCommittedSignalsTimesynced(signals);
 			lastFrameTimeSeconds = frameTimeSeconds;
 		}
-		publishSamples(recorders, frameReady, degraded);
+		boolean timesynced = frameReady && !degraded && areCommittedSignalsTimesynced(signals);
+		publishSamples(recorders, frameReady, degraded, timesynced, exceptions);
 		return frameReady;
 	}
 
@@ -664,9 +614,12 @@ class Phoenix6SignalThread extends Thread {
 		return anyCommitted;
 	}
 
-	private void publishSamples(RegisteredSignal[] recorders, boolean frameReady, boolean degraded) {
+	private void publishSamples(RegisteredSignal[] recorders, boolean frameReady, boolean degraded, boolean timesynced, int exceptions) {
 		lock.lock();
 		try {
+			// Publish diagnostics with the frame so a drain cannot observe the next batch's status.
+			samplerExceptionsSinceLastCycle += exceptions;
+			isTimesyncActive = timesynced;
 			boolean anyQueueOverflowed = false;
 			for (int m = 0; m < recorders.length; m++) {
 				SignalSampleQueue queue = recorders[m].queue();
@@ -681,15 +634,13 @@ class Phoenix6SignalThread extends Thread {
 				return;
 			}
 			if (anyQueueOverflowed) {
-				totalDroppedBatches++;
+				droppedBatchesSinceLastCycle++;
 			}
 			if (degraded) {
 				degradedUpdatesSinceLastCycle++;
-				totalDegradedUpdates++;
 			}
 			consecutiveFailedBatches = 0;
 			validUpdatesSinceLastCycle++;
-			validUpdatesInWindow++;
 		} finally {
 			lock.unlock();
 		}
@@ -706,7 +657,7 @@ class Phoenix6SignalThread extends Thread {
 
 	private void countRejectedBatch() {
 		isTimesyncActive = false;
-		totalFailedUpdates++;
+		failedUpdatesSinceLastCycle++;
 		consecutiveFailedBatches++;
 	}
 

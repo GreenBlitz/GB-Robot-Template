@@ -10,8 +10,8 @@ import com.ctre.phoenix6.CANBus.CANBusStatus;
 
 public enum BusChain {
 
-	ROBORIO("rio"),
-	CHASSIS("chassis");
+	ROBORIO("rio", true),
+	CHASSIS("chassis", false);
 
 	private static final double PERMITTED_CAN_UTILIZATION_DECIMAL_VALUE = 0.6;
 	private static final int PERMITTED_RECEIVE_ERRORS = 0;
@@ -20,15 +20,24 @@ public enum BusChain {
 
 	private final String chainName;
 	private CANBus canBus;
-	private final String logPath;
+	private String logPath;
 	private CANBusStatus currentBusStatus;
 	private CANBusStatus lastBusStatus;
 	private BaseStatusSignal[] signals;
 
-	BusChain(String chainName) {
+	BusChain(String chainName, boolean initializeOnStartup) {
 		this.chainName = chainName;
-		this.logPath = LOG_PATH_PREFIX + "/" + chainName;
 		this.signals = new BaseStatusSignal[0];
+		if (initializeOnStartup) {
+			getCANBus();
+		}
+	}
+
+	public double getOdometryFrequencyHertz() {
+		return switch (this) {
+			case ROBORIO -> 100;
+			case CHASSIS -> 250;
+		};
 	}
 
 	private void createAlerts() {
@@ -83,8 +92,9 @@ public enum BusChain {
 	public synchronized CANBus getCANBus() {
 		if (canBus == null) {
 			canBus = new CANBus(chainName);
+			logPath = LOG_PATH_PREFIX + "/" + canBus.getName();
 			currentBusStatus = canBus.getStatus();
-			lastBusStatus = copyStatus(currentBusStatus);
+			lastBusStatus = new CANBusStatus();
 			createAlerts();
 		}
 		return canBus;

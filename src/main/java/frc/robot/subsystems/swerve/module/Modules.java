@@ -106,6 +106,32 @@ public class Modules {
 		return Arrays.stream(modules).map(Module::getPositionFromCenterMeters).toArray(Translation2d[]::new);
 	}
 
+	public boolean usesBufferedOdometry() {
+		for (Module module : modules) {
+			if (module.usesBufferedOdometry()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean hasOdometryFrame(int index, double timestampSeconds) {
+		for (Module module : modules) {
+			if (!module.hasOdometryFrame(index, timestampSeconds)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public int getMaxOdometryFrameCount() {
+		int count = 0;
+		for (Module module : modules) {
+			count = Math.max(count, module.getMaxOdometryFrameCount());
+		}
+		return count;
+	}
+
 	public int getNumberOfOdometrySamples() {
 		int numberOfOdometrySamples = modules[0].getNumberOfOdometrySamples();
 		for (int i = 1; i < modules.length; i++) {

@@ -162,6 +162,19 @@ class SwerveOdometryTest {
 	}
 
 	@Test
+	void aSustainedHoldIsVisibleUntilMeasuredYawReturns() {
+		collector.collect(new Wheels(0), yaw(0, 30));
+		collector.collect(new Wheels(0.004), imu(false, 0.004));
+		assertFalse(collector.isYawDegraded());
+		collector.collect(new Wheels(0.020), imu(false, 0.020));
+		assertTrue(collector.isYawDegraded());
+		collector.collect(new Wheels(), imu(true));
+		assertTrue(collector.isYawDegraded());
+		collector.collect(new Wheels(0.024), yaw(0.024, 40));
+		assertFalse(collector.isYawDegraded());
+	}
+
+	@Test
 	void absentYawSlotsDoNotTruncateWheelBatch() {
 		collector.collect(new Wheels(1), yaw(1, 12));
 		OdometryData[] frames = collector.collect(new Wheels(2, 3), imu(true));
@@ -181,12 +194,50 @@ class SwerveOdometryTest {
 	}
 
 	@Test
+	void missingFirstYawHoldsEstimatorSeedUntilAValidFrameArrives() {
+		collector.seedOrientation(yaw(1, 63).getLatestOrientation());
+		OdometryData first = collector.collect(new Wheels(2), imu(true, Double.NaN))[0];
+		assertEquals(Math.toRadians(63), first.getIMUOrientation().orElseThrow().getZ(), 1e-9);
+		assertTrue(collector.isYawDegraded());
+		assertTrue(Double.isNaN(collector.lastYawTime()));
+		OdometryData next = collector.collect(new Wheels(3), yaw(3, 70))[0];
+		assertEquals(Math.toRadians(70), next.getIMUOrientation().orElseThrow().getZ(), 1e-9);
+		assertFalse(collector.isYawDegraded());
+	}
+
+	@Test
+	void truncatedSlotsAndBadTimestampsCountOnceEach() {
+		Wheels shortBatch = new Wheels(1, 2, 2) {
+			@Override
+			public int getMaxOdometryFrameCount() {
+				return 5;
+			}
+		};
+		assertEquals(2, collector.collect(shortBatch, imu(true, 1, 2, 2)).length);
+		assertEquals(3, collector.invalidCount());
+		collector.collect(new Wheels(), imu(true));
+		assertEquals(0, collector.invalidCount());
+	}
+
+	@Test
 	void disconnectedAtStartupIsFlaggedAndNeverRequestsWheelHeading() {
 		OdometryData[] frames = collector.collect(new Wheels(1), imu(false, 1));
 		assertEquals(0, frames[0].getIMUOrientation().orElseThrow().getZ(), 1e-9);
 		assertEquals(1, collector.staleCount());
 		assertTrue(Double.isNaN(collector.lastYawTime()));
 		assertEquals(Math.toRadians(10), collector.collect(new Wheels(2), yaw(2, 10))[0].getIMUOrientation().orElseThrow().getZ(), 1e-9);
+	}
+
+	@Test
+	void invalidAndRepeatedWheelTimesCannotAdvanceYawOrShiftSlots() {
+		double[] times = {1, Double.NaN, 1, 0.9, 2};
+		OdometryData[] frames = collector.collect(new Wheels(times), imu(true, times));
+		assertEquals(2, frames.length);
+		assertEquals(3, collector.invalidCount());
+		assertEquals(4, frames[1].getWheelPositions()[0].distanceMeters);
+		assertEquals(Math.toRadians(5), frames[1].getIMUOrientation().orElseThrow().getZ(), 1e-9);
+		assertArrayEquals(new boolean[] {false, false}, collector.staleYaw());
+		assertEquals(0, collector.collect(new Wheels(2), imu(true, 2)).length);
 	}
 
 	@Test

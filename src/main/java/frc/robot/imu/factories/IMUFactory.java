@@ -1,6 +1,5 @@
 package frc.robot.imu.factories;
 
-import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.IDs;
 import frc.robot.Robot;
 import frc.robot.hardware.interfaces.IIMU;
@@ -24,11 +23,7 @@ public class IMUFactory {
 
 	private static IMUSignals createSignals(IIMU imu) {
 		return switch (Robot.ROBOT_TYPE) {
-			case REAL ->
-				((Pigeon2IMU) imu).getBusChain() == BusChain.CHASSIS
-					? Pigeon2IMUBuilder.buildThreadedSignals((Pigeon2IMU) imu)
-					: Pigeon2IMUBuilder.buildSignals((Pigeon2IMU) imu);
-			case REPLAY -> Pigeon2IMUBuilder.buildThreadedSignals((Pigeon2IMU) imu);
+			case REAL, REPLAY -> Pigeon2IMUBuilder.buildThreadedSignals((Pigeon2IMU) imu);
 			case SIMULATION -> SimulationIMUBuilder.buildSignals();
 		};
 	}

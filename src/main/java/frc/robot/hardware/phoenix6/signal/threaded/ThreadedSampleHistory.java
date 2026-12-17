@@ -24,6 +24,8 @@ class ThreadedSampleHistory<T> {
 	private double[] timestampsSeconds;
 	private double[] rawValues = EMPTY_TIMESTAMPS;
 	private int frameCount;
+	private int malformedSlots;
+	private boolean hasSampleHistory = true;
 
 	ThreadedSampleHistory(String name, SignalSampleQueue queue, TimedValue<T> latest, IntFunction<T[]> newArray, DoubleFunction<T> convert) {
 		this.queue = queue;
@@ -57,11 +59,7 @@ class ThreadedSampleHistory<T> {
 
 	/** Returns false only during startup, when the signal still needs a direct read. */
 	boolean updateIfStarted() {
-		if (queue == null) {
-			return false;
-		}
-		queue.updateCycleSamples();
-		if (!queue.isThreadStarted()) {
+		if (queue == null || !queue.isThreadStarted()) {
 			return false;
 		}
 		if (Double.isFinite(queue.getCycleLatestTimeSeconds())) {
@@ -89,10 +87,12 @@ class ThreadedSampleHistory<T> {
 	}
 
 	void restore(LogTable table, T liveValue, T[] recordedValues) {
+		malformedSlots = 0;
 		latest.setValue(liveValue);
 		boolean hasCount = table.get(frameCountKey) != null;
 		boolean hasSamples = table.get(samplesKey) != null;
-		if (!hasCount && !hasSamples) {
+		hasSampleHistory = hasCount || hasSamples || table.get(timestampsKey) != null;
+		if (!hasSampleHistory) {
 			latest.setTimestamp(TimeUtil.getCurrentTimeSeconds());
 			frameCount = 1;
 			showLatest();
@@ -104,6 +104,7 @@ class ThreadedSampleHistory<T> {
 		latest.setTimestamp(table.get(latestTimestampKey, fallbackTimestamp));
 		frameCount = table.get(frameCountKey, recordedValues.length);
 		if (!paired || frameCount != recordedValues.length) {
+			malformedSlots = Math.max(frameCount, Math.max(times.length, recordedValues.length));
 			frameCount = 0;
 		}
 		if (frameCount == 0) {
@@ -112,6 +113,14 @@ class ThreadedSampleHistory<T> {
 			values = recordedValues;
 			timestampsSeconds = times;
 		}
+	}
+
+	boolean hasSampleHistory() {
+		return hasSampleHistory;
+	}
+
+	int slotCount() {
+		return Math.max(frameCount, malformedSlots);
 	}
 
 	int frameCount() {

@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.RobotManager;
 import frc.robot.imu.IMUWrapper;
 import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.hardware.phoenix6.signal.threaded.Phoenix6SignalThread;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
@@ -46,7 +47,6 @@ public class Robot {
 		BatteryUtil.scheduleLimiter();
 
 		this.imu = IMUFactory.createIMUWrapper("IMU/");
-		this.imu.updateIMU();
 		this.swerve = new Swerve(
 			SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
 			ModulesFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
@@ -100,6 +100,7 @@ public class Robot {
 
 	public void periodic() {
 		BusChain.refreshAll();
+		Phoenix6SignalThread.updateAllInputs();
 
 		imu.updateIMU();
 		updateSubsystems();

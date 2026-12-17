@@ -1,6 +1,5 @@
 package frc.robot.subsystems.swerve.factories.modules.steer;
 
-import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.Robot;
 import frc.robot.IDs;
 import frc.robot.hardware.interfaces.ControllableMotor;
@@ -37,11 +36,7 @@ public class SteerFactory {
 	public static SteerSignals createSignals(ControllableMotor steer) {
 		TalonFXMotor motor = (TalonFXMotor) steer;
 		return switch (Robot.ROBOT_TYPE) {
-			case REAL ->
-				motor.getBusChain() == BusChain.CHASSIS
-					? KrakenX60SteerBuilder.buildThreadedSignals(motor)
-					: KrakenX60SteerBuilder.buildSignals(motor);
-			case REPLAY -> KrakenX60SteerBuilder.buildThreadedSignals(motor);
+			case REAL, REPLAY -> KrakenX60SteerBuilder.buildThreadedSignals(motor);
 			case SIMULATION -> KrakenX60SteerBuilder.buildSignals(motor);
 		};
 	}

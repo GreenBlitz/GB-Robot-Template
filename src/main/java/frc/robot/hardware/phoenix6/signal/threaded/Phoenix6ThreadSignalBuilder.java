@@ -9,8 +9,6 @@ import frc.utils.AngleUnit;
 
 public class Phoenix6ThreadSignalBuilder {
 
-	public static final double ODOMETRY_FREQUENCY_HERTZ = 250;
-
 	private static final int UPDATE_FREQUENCY_RETRIES = 5;
 
 	private record ClonedSignal(StatusSignal<?> signal, boolean frequencyConfigured) {}

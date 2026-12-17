@@ -45,6 +45,16 @@ public class ThreadedDoubleSignal extends DoubleSignal implements BufferedInputS
 	}
 
 	@Override
+	public boolean hasSampleHistory() {
+		return history.hasSampleHistory();
+	}
+
+	@Override
+	public int getSlotCount() {
+		return history.slotCount();
+	}
+
+	@Override
 	public int getFrameCount() {
 		return history.frameCount();
 	}
@@ -70,7 +80,7 @@ public class ThreadedDoubleSignal extends DoubleSignal implements BufferedInputS
 
 	@Override
 	public void fromLog(LogTable table) {
-		Double liveValue = table.get(getName(), getLatestValue());
+		Double liveValue = table.get(getName(), 0.0);
 		Double[] values = Arrays.stream(table.get(history.samplesKey(), EMPTY_SAMPLES)).boxed().toArray(Double[]::new);
 		history.restore(table, liveValue, values);
 	}

@@ -1,7 +1,5 @@
 package frc.robot.subsystems.swerve.factories.modules.steer;
 
-import frc.utils.angle2d.Angle2d;
-import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.hardware.phoenix6.signal.threaded.ThreadedLatencySignal;
 import frc.robot.hardware.phoenix6.signal.threaded.ThreadedAngleSignal;
 import frc.robot.hardware.phoenix6.signal.threaded.Phoenix6ThreadSignalBuilder;
@@ -139,6 +137,10 @@ class KrakenX60SteerBuilder {
 	}
 
 	static SteerSignals buildSignals(TalonFXMotor steer) {
+		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(steer.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, steer.getBusChain());
+		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(steer.getDevice().getStatorCurrent(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, steer.getBusChain());
 		Phoenix6AngleSignal velocitySignal = Phoenix6SignalBuilder.buildAngleSignal(
 			steer.getDevice().getVelocity(),
 			RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
@@ -153,27 +155,15 @@ class KrakenX60SteerBuilder {
 			steer.getBusChain()
 		);
 
-		return buildSignals(steer, positionSignal, velocitySignal);
+		return new SteerSignals(positionSignal, velocitySignal, currentSignal, voltageSignal);
 	}
 
 	static SteerSignals buildThreadedSignals(TalonFXMotor steer) {
-		ThreadedAngleSignal velocitySignal = Phoenix6ThreadSignalBuilder.build(
-			steer.getDevice().getVelocity(),
-			Phoenix6ThreadSignalBuilder.ODOMETRY_FREQUENCY_HERTZ,
-			AngleUnit.ROTATIONS,
-			steer.getBusChain()
-		);
-		ThreadedLatencySignal positionSignal = Phoenix6ThreadSignalBuilder.build(
-			steer.getDevice().getPosition(),
-			velocitySignal,
-			Phoenix6ThreadSignalBuilder.ODOMETRY_FREQUENCY_HERTZ,
-			AngleUnit.ROTATIONS,
-			steer.getBusChain()
-		);
-		return buildSignals(steer, positionSignal, velocitySignal);
-	}
-
-	private static SteerSignals buildSignals(TalonFXMotor steer, InputSignal<Angle2d> positionSignal, InputSignal<Angle2d> velocitySignal) {
+		double frequencyHertz = steer.getBusChain().getOdometryFrequencyHertz();
+		ThreadedAngleSignal velocitySignal = Phoenix6ThreadSignalBuilder
+			.build(steer.getDevice().getVelocity(), frequencyHertz, AngleUnit.ROTATIONS, steer.getBusChain());
+		ThreadedLatencySignal positionSignal = Phoenix6ThreadSignalBuilder
+			.build(steer.getDevice().getPosition(), velocitySignal, frequencyHertz, AngleUnit.ROTATIONS, steer.getBusChain());
 		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
 			.buildDoubleSignal(steer.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, steer.getBusChain());
 		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder

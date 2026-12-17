@@ -48,6 +48,16 @@ public class ThreadedAngleSignal extends AngleSignal implements BufferedInputSig
 	}
 
 	@Override
+	public boolean hasSampleHistory() {
+		return history.hasSampleHistory();
+	}
+
+	@Override
+	public int getSlotCount() {
+		return history.slotCount();
+	}
+
+	@Override
 	public int getFrameCount() {
 		return history.frameCount();
 	}
@@ -69,7 +79,7 @@ public class ThreadedAngleSignal extends AngleSignal implements BufferedInputSig
 
 	@Override
 	public void fromLog(LogTable table) {
-		Angle2d liveValue = table.get(getName(), getLatestValue());
+		Angle2d liveValue = table.get(getName(), new Angle2d());
 		Angle2d[] values = table.get(history.samplesKey(), EMPTY_SAMPLES);
 		history.restore(table, liveValue, values);
 	}

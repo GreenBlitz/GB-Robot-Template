@@ -198,8 +198,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			PoseUtil.isTilted(
 				Angle2d.fromRadians(lastOdometryData.getOrientation().getX()),
 				Angle2d.fromRadians(lastOdometryData.getOrientation().getY()),
-				WPILibPoseEstimatorConstants.MINIMUM_TILT_ROBOT_ROLL,
-				WPILibPoseEstimatorConstants.MINIMUM_TILT_ROBOT_PITCH
+				WPILibPoseEstimatorConstants.MINIMUM_ROBOT_ROLL_TO_CONSIDER_TILTED,
+				WPILibPoseEstimatorConstants.MINIMUM_ROBOT_PITCH_TO_CONSIDER_TILTED
 			)
 		);
 

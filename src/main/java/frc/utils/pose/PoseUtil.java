@@ -13,9 +13,9 @@ public class PoseUtil {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
 	}
 
-	public static boolean isTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {
-		return Math.abs(imuRoll.getRadians()) >= minimumTiltIMURoll.getRadians()
-			|| Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
+	public static boolean isTilted(Angle2d robotRoll, Angle2d robotPitch, Angle2d minimumTiltRobotRoll, Angle2d minimumTiltRobotPitch) {
+		return Math.abs(robotRoll.getRadians()) >= minimumTiltRobotRoll.getRadians()
+			|| Math.abs(robotPitch.getRadians()) >= minimumTiltRobotPitch.getRadians();
 	}
 
 	public static boolean areModulesSkidding(

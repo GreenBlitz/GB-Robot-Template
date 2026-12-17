@@ -17,9 +17,9 @@ public class WPILibPoseEstimatorConstants {
 
 	public static final double MINIMUM_COLLISION_IMU_ACCELERATION_G = 2;
 
-	public static final Angle2d MINIMUM_TILT_ROBOT_ROLL = Angle2d.fromDegrees(4);
+	public static final Angle2d MINIMUM_ROBOT_ROLL_TO_CONSIDER_TILTED = Angle2d.fromDegrees(4);
 
-	public static final Angle2d MINIMUM_TILT_ROBOT_PITCH = Angle2d.fromDegrees(4);
+	public static final Angle2d MINIMUM_ROBOT_PITCH_TO_CONSIDER_TILTED = Angle2d.fromDegrees(4);
 
 	public static final double MINIMUM_SKID_ROBOT_TO_MODULE_VELOCITY_DIFFERENCE_METERS_PER_SECOND = 0.5;
 

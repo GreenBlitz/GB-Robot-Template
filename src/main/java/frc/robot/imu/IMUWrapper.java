@@ -69,6 +69,7 @@ public class IMUWrapper implements OrientationSupplier {
 		);
 		Logger.recordOutput(imu.getLogPath() + "Acceleration", getLatestAccelerationMetersPerSecondSquared());
 		Logger.recordOutput(imu.getLogPath() + "isConnected", isConnected());
+		Logger.recordOutput(imu.getLogPath() + "isDataReliable", isDataReliable().passesFilter());
 	}
 
 	public Translation3d getLatestAccelerationG() {

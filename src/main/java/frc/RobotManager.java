@@ -4,6 +4,7 @@
 
 package frc;
 
+import frc.joysticks.JoystickManager;
 import frc.robot.Robot;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
@@ -96,6 +97,7 @@ public class RobotManager extends LoggedRobot {
   @Override
   public void robotPeriodic() {
     updateTimeRelatedData(); // Better to be first
+    JoystickManager.redetectAll();
     JoysticksBindings.updateChassisDriverInputs();
     robot.periodic();
     AlertManager.reportAlerts();

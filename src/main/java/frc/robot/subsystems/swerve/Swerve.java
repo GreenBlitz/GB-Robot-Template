@@ -4,7 +4,6 @@ import com.ctre.phoenix6.SignalLogger;
 import com.pathplanner.lib.config.RobotConfig;
 import frc.constants.MathConstants;
 import frc.constants.field.Field;
-import frc.joysticks.Axis;
 import frc.joysticks.SmartJoystick;
 import frc.robot.imu.IMUWrapper;
 import frc.robot.poseestimator.OdometryData;
@@ -382,7 +381,8 @@ public class Swerve extends GBSubsystem {
 
     // Translation pid tests
     joystick
-        .getAxisAsButton(Axis.LEFT_TRIGGER)
+        .LEFT_TRIGGER
+        .getAsButton()
         .onTrue(
             new DeferredCommand(
                 () ->
@@ -394,7 +394,8 @@ public class Swerve extends GBSubsystem {
                                 .plus(new Transform2d(1, 1, new Angle2d().toRotation2d()))),
                 Set.of(this)));
     joystick
-        .getAxisAsButton(Axis.RIGHT_TRIGGER)
+        .RIGHT_TRIGGER
+        .getAsButton()
         .onTrue(
             new DeferredCommand(
                 () ->

@@ -153,18 +153,18 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
 
-		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
+		Logger.recordOutput(getLogPath() + "/OdometrySamples", getMinimumNumberOfOdometryDataSamples());
 
 		Logger.recordOutput(getLogPath() + "/isCollisionDetected", isCollisionDetected());
 	}
 
-	public int getNumberOfOdometrySamples() {
+	public int getMinimumNumberOfOdometryDataSamples() {
 		int samples = Math.min(orientationSupplier.getAllOrientations().length, modules.getNumberOfOdometrySamples());
 		return imu.isConnected() ? Math.min(samples, imu.getAllAccelerationsG().length) : samples;
 	}
 
 	public OdometryData[] getAllOdometryData() {
-		OdometryData[] odometryData = new OdometryData[getNumberOfOdometrySamples()];
+		OdometryData[] odometryData = new OdometryData[getMinimumNumberOfOdometryDataSamples()];
 
 		for (int i = 0; i < odometryData.length; i++) {
 			odometryData[i] = new OdometryData(

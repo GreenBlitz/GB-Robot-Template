@@ -80,13 +80,13 @@ public class Module {
 	}
 
 	public Module(
-			ModuleSpecificConstants constants,
-			ControllableMotor steer,
-			SteerRequests steerRequests,
-			SteerSignals steerSignals,
-			ControllableMotor drive,
-			DriveRequests driveRequests,
-			DriveSignals driveSignals
+		ModuleSpecificConstants constants,
+		ControllableMotor steer,
+		SteerRequests steerRequests,
+		SteerSignals steerSignals,
+		ControllableMotor drive,
+		DriveRequests driveRequests,
+		DriveSignals driveSignals
 	) {
 		this.constants = constants;
 

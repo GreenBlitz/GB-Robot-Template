@@ -13,7 +13,12 @@ public class PoseUtil {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
 	}
 
-	public static boolean isTilted(Angle2d robotRoll, Angle2d robotPitch, Angle2d minimumRobotRollToConsiderTilted, Angle2d minimumRobotPitchToConsiderTilted) {
+	public static boolean isTilted(
+		Angle2d robotRoll,
+		Angle2d robotPitch,
+		Angle2d minimumRobotRollToConsiderTilted,
+		Angle2d minimumRobotPitchToConsiderTilted
+	) {
 		return Math.abs(robotRoll.getRadians()) >= minimumRobotRollToConsiderTilted.getRadians()
 			|| Math.abs(robotPitch.getRadians()) >= minimumRobotPitchToConsiderTilted.getRadians();
 	}

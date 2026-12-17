@@ -140,11 +140,6 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
 	}
 
-	public int getMinimumNumberOfOdometryDataSamples(IMUWrapper imu, OrientationSupplier orientationSupplier) {
-		int samples = Math.min(orientationSupplier.getAllOrientations().length, modules.getNumberOfOdometrySamples());
-		return imu.isConnected() ? Math.min(samples, imu.getAllAccelerationsG().length) : samples;
-	}
-
 	public OdometryData[] getAllOdometryData(IMUWrapper imu, OrientationSupplier orientationSupplier) {
 		OdometryData[] odometryData = new OdometryData[getMinimumNumberOfOdometryDataSamples(imu, orientationSupplier)];
 
@@ -242,6 +237,11 @@ public class Swerve extends GBSubsystem {
 		speeds = SwerveMath.discretize(speeds);
 
 		applySpeeds(speeds, swerveState);
+	}
+
+	private int getMinimumNumberOfOdometryDataSamples(IMUWrapper imu, OrientationSupplier orientationSupplier) {
+		int samples = Math.min(orientationSupplier.getAllOrientations().length, modules.getNumberOfOdometrySamples());
+		return imu.isConnected() ? Math.min(samples, imu.getAllAccelerationsG().length) : samples;
 	}
 
 	private ChassisSpeeds handleHeadingControl(ChassisSpeeds speeds, SwerveState swerveState) {

@@ -67,11 +67,11 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	public TalonFXArmBuilder withEncoder(int id, FeedbackSensorSourceValue source, double sensorToMechanism) {
-		config.Feedback.FeedbackRemoteSensorID = id;
+	public TalonFXArmBuilder withEncoder(int encoderID, FeedbackSensorSourceValue source, double sensorToMechanismRatio) {
+		config.Feedback.FeedbackRemoteSensorID = encoderID;
 		config.Feedback.FeedbackSensorSource = source;
 		config.Feedback.RotorToSensorRatio = config.Feedback.SensorToMechanismRatio;
-		config.Feedback.SensorToMechanismRatio = sensorToMechanism;
+		config.Feedback.SensorToMechanismRatio = sensorToMechanismRatio;
 		return this;
 	}
 
@@ -80,12 +80,12 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	public TalonFXArmBuilder withGearRatioToSensor(double rotorToSensor) {
+	public TalonFXArmBuilder withGearRatioToSensor(double rotorToSensorRatio) {
 		if (config.Feedback.FeedbackSensorSource != FeedbackSensorSourceValue.RotorSensor) {
-			config.Feedback.RotorToSensorRatio = rotorToSensor;
+			config.Feedback.RotorToSensorRatio = rotorToSensorRatio;
 			return this;
 		}
-		config.Feedback.SensorToMechanismRatio = rotorToSensor;
+		config.Feedback.SensorToMechanismRatio = rotorToSensorRatio;
 		return this;
 	}
 

@@ -14,6 +14,7 @@ import frc.constants.MathConstants;
 import frc.constants.field.Field;
 import frc.robot.imu.IMUWrapper;
 import frc.joysticks.SmartJoystick;
+import frc.robot.orientation.OrientationSupplier;
 import frc.robot.poseestimator.OdometryData;
 import frc.robot.subsystems.GBSubsystem;
 import frc.robot.subsystems.swerve.module.Modules;
@@ -40,7 +41,6 @@ public class Swerve extends GBSubsystem {
 	private final SwerveConstants constants;
 	private final double driveRadiusMeters;
 	private final Modules modules;
-	private final IMUWrapper imu;
 
 	private final SwerveDriveKinematics kinematics;
 	private final HeadingStabilizer headingStabilizer;
@@ -52,7 +52,7 @@ public class Swerve extends GBSubsystem {
 	private Supplier<Angle2d> headingSupplier;
 	private ChassisPowers driversPowerInputs;
 
-	public Swerve(SwerveConstants constants, Modules modules, IMUWrapper imu) {
+	public Swerve(SwerveConstants constants, Modules modules, Supplier<Angle2d> headingSupplier) {
 		super(constants.logPath());
 		this.currentState = new SwerveState(SwerveState.DEFAULT_DRIVE);
 		this.driversPowerInputs = new ChassisPowers();
@@ -60,10 +60,9 @@ public class Swerve extends GBSubsystem {
 		this.constants = constants;
 		this.driveRadiusMeters = SwerveMath.calculateDriveRadiusMeters(modules.getModulePositionsFromCenterMeters());
 		this.modules = modules;
-		this.imu = imu;
 
 		this.kinematics = new SwerveDriveKinematics(modules.getModulePositionsFromCenterMeters());
-		this.headingSupplier = () -> imu.getWrappedYaw().getValue();
+		this.headingSupplier = headingSupplier;
 		this.headingStabilizer = new HeadingStabilizer(this.constants);
 		this.stateHandler = new SwerveStateHandler(this);
 		this.commandsBuilder = new SwerveCommandsBuilder(this);
@@ -119,8 +118,6 @@ public class Swerve extends GBSubsystem {
 	}
 
 	public void setHeading(Angle2d heading) {
-		imu.setYaw(heading);
-		imu.updateIMU();
 		headingStabilizer.unlockTarget();
 		headingStabilizer.setTargetHeading(heading);
 	}
@@ -141,26 +138,18 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/X", allianceRelativeSpeeds.vxMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
-
-		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
-
-		Logger.recordOutput(getLogPath() + "/isCollisionDetected", isCollisionDetected());
 	}
 
-	public int getNumberOfOdometrySamples() {
-		return Math.min(imu.getYawSignal().asArray().length, modules.getNumberOfOdometrySamples());
-	}
-
-	public OdometryData[] getAllOdometryData() {
-		OdometryData[] odometryData = new OdometryData[getNumberOfOdometrySamples()];
+	public OdometryData[] getAllOdometryData(IMUWrapper imu, OrientationSupplier orientationSupplier) {
+		OdometryData[] odometryData = new OdometryData[getMinimumNumberOfOdometryDataSamples(imu, orientationSupplier)];
 
 		for (int i = 0; i < odometryData.length; i++) {
 			odometryData[i] = new OdometryData(
-				imu.getYawSignal().getTimestamps()[i],
+				orientationSupplier.getYawSignal().getTimestamps()[i],
 				modules.getWheelPositions(i),
 				modules.getCurrentStates(),
-				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllOrientations()[i]),
-				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
+				orientationSupplier.getAllOrientations()[i],
+				!imu.isConnected() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
 			);
 		}
 
@@ -250,6 +239,11 @@ public class Swerve extends GBSubsystem {
 		applySpeeds(speeds, swerveState);
 	}
 
+	private int getMinimumNumberOfOdometryDataSamples(IMUWrapper imu, OrientationSupplier orientationSupplier) {
+		int samples = Math.min(orientationSupplier.getAllOrientations().length, modules.getNumberOfOdometrySamples());
+		return imu.isConnected() ? Math.min(samples, imu.getAllAccelerationsG().length) : samples;
+	}
+
 	private ChassisSpeeds handleHeadingControl(ChassisSpeeds speeds, SwerveState swerveState) {
 		if (swerveState.getHeadingControl() == HeadingControl.NONE) {
 			return speeds;
@@ -289,10 +283,6 @@ public class Swerve extends GBSubsystem {
 		boolean isStopping = Math.abs(angularVelocityRadiansPerSecond) < velocityDeadbandAPS.getRadians();
 
 		return isAtHeading && isStopping;
-	}
-
-	public boolean isCollisionDetected() {
-		return imu.getLatestAccelerationG().toTranslation2d().getNorm() > SwerveConstants.MIN_COLLISION_G_FORCE;
 	}
 
 	public void applyCalibrationBindings(SmartJoystick joystick, Supplier<Pose2d> robotPoseSupplier) {

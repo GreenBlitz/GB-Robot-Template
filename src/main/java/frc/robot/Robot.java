@@ -48,6 +48,7 @@ public class Robot {
 		BatteryUtil.scheduleLimiter();
 
 		this.imu = IMUFactory.createIMUWrapper("IMU/");
+		this.orientationSupplier = imu;
 		this.swerve = new Swerve(
 			SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
 			ModulesFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
@@ -89,8 +90,6 @@ public class Robot {
 					)
 				)
 			);
-
-		this.orientationSupplier = imu;
 
 		swerve.setHeadingSupplier(() -> Angle2d.fromRotation2d(poseEstimator.getEstimatedPose().getRotation()));
 

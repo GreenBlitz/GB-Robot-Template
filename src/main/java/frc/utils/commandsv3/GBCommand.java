@@ -5,7 +5,7 @@ import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.StagedCommandBuilder;
 
-import java.util.Set;
+import java.util.*;
 import java.util.function.BooleanSupplier;
 
 public abstract class GBCommand implements Command {
@@ -50,7 +50,18 @@ public abstract class GBCommand implements Command {
 
     public void onEnd() {}
 
-    public GBCommand requiring(Mechanism mechanism) {
-        return new StagedCommandBuilder()..requires(mechanism);
+    public void addRequirements(Mechanism... mechanisms) {
+//        List<Mechanism> newMechanisms = Arrays.stream(mechanisms).toList();
+//        newMechanisms.addAll(requirements);
+//        return new GBEmptyCommand(
+//                name,
+//                this::initialize,
+//                this::execute,
+//                this::isFinished,
+//                this::onEnd,
+//                newMechanisms.toArray(new Mechanism[0])
+//        );
+        this.requirements.addAll(Arrays.asList(mechanisms));
     }
+
 }

@@ -14,6 +14,7 @@ import frc.robot.orientation.OrientationSupplier;
 import frc.robot.vision.RobotPoseObservation;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.OdometryData;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.buffers.RingBuffer.RingBuffer;
 import frc.utils.math.StatisticsMath;
 import frc.utils.pose.PoseUtil;
@@ -27,8 +28,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	private final SwerveDriveKinematics kinematics;
 	private final Odometry<SwerveModulePosition[]> odometryEstimator;
 	private final PoseEstimator<SwerveModulePosition[]> poseEstimator;
-	private final RingBuffer<Rotation2d> poseToOrientationSupplierYawDifferenceBuffer;
-	private final TimeInterpolatableBuffer<Rotation2d> orientationSupplierYawBuffer;
+	private final RingBuffer<Angle2d> poseToOrientationSupplierYawDifferenceBuffer;
+	private final TimeInterpolatableBuffer<Angle2d> orientationSupplierYawBuffer;
 	private final TimeInterpolatableBuffer<Translation3d> imu3DAccelerationGBuffer;
 	private OrientationSupplier orientationSupplier;
 	private RobotPoseObservation lastVisionObservation;
@@ -48,7 +49,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		this.kinematics = kinematics;
 		this.odometryEstimator = new Odometry<>(
 			kinematics,
-			Rotation2d.fromRadians(orientationSupplier.getLatestOrientation().getZ()),
+			Angle2d.fromRadians(orientationSupplier.getLatestOrientation().getZ()).toRotation2d(),
 			initialModulePositions,
 			WPILibPoseEstimatorConstants.STARTING_ODOMETRY_POSE
 		);
@@ -106,15 +107,17 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 				new Rotation3d(
 					lastOdometryData.getOrientation().getX(),
 					lastOdometryData.getOrientation().getY(),
-					Rotation2d.fromRadians(lastOdometryData.getOrientation().getZ())
-						.plus(Rotation2d.fromRadians(changeInPose.dtheta))
-						.getRadians()
+					Angle2d.fromRadians(lastOdometryData.getOrientation().getZ()).plus(Angle2d.fromRadians(changeInPose.dtheta)).getRadians()
 				)
 			);
 		}
 
-		poseEstimator.updateWithTime(data.getTimestampSeconds(), Rotation2d.fromRadians(data.getOrientation().getZ()), data.getWheelPositions());
-		orientationSupplierYawBuffer.addSample(data.getTimestampSeconds(), Rotation2d.fromRadians(data.getOrientation().getZ()));
+		poseEstimator.updateWithTime(
+			data.getTimestampSeconds(),
+			Angle2d.fromRadians(data.getOrientation().getZ()).toRotation2d(),
+			data.getWheelPositions()
+		);
+		orientationSupplierYawBuffer.addSample(data.getTimestampSeconds(), Angle2d.fromRadians(data.getOrientation().getZ()));
 		data.getIMU3DAccelerationG().ifPresent((acceleration) -> imu3DAccelerationGBuffer.addSample(data.getTimestampSeconds(), acceleration));
 
 		lastOdometryData.setWheelPositions(data.getWheelPositions());
@@ -135,10 +138,14 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	public void resetPose(OdometryData odometryData, Pose2d poseMeters) {
 		Logger.recordOutput(logPath + "/lastPoseResetTo", poseMeters);
 
-		poseEstimator.resetPosition(Rotation2d.fromRadians(odometryData.getOrientation().getZ()), odometryData.getWheelPositions(), poseMeters);
+		poseEstimator.resetPosition(
+			Angle2d.fromRadians(odometryData.getOrientation().getZ()).toRotation2d(),
+			odometryData.getWheelPositions(),
+			poseMeters
+		);
 		this.lastOdometryData = odometryData;
 		poseToOrientationSupplierYawDifferenceBuffer.clear();
-		orientationSupplierYawBuffer.addSample(odometryData.getTimestampSeconds(), Rotation2d.fromRadians(odometryData.getOrientation().getZ()));
+		orientationSupplierYawBuffer.addSample(odometryData.getTimestampSeconds(), Angle2d.fromRadians(odometryData.getOrientation().getZ()));
 		imu3DAccelerationGBuffer.addSample(odometryData.getTimestampSeconds(), odometryData.getIMU3DAccelerationG().orElse(Translation3d.kZero));
 	}
 
@@ -148,8 +155,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	}
 
 	@Override
-	public void setHeading(Rotation2d newHeading) {
-		poseEstimator.resetRotation(newHeading);
+	public void setHeading(Angle2d newHeading) {
+		poseEstimator.resetRotation(newHeading.toRotation2d());
 		poseToOrientationSupplierYawDifferenceBuffer.clear();
 	}
 
@@ -189,8 +196,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		Logger.recordOutput(
 			logPath + "/isTilted",
 			PoseUtil.isTilted(
-				Rotation2d.fromRadians(lastOdometryData.getOrientation().getX()),
-				Rotation2d.fromRadians(lastOdometryData.getOrientation().getY()),
+				Angle2d.fromRadians(lastOdometryData.getOrientation().getX()),
+				Angle2d.fromRadians(lastOdometryData.getOrientation().getY()),
 				WPILibPoseEstimatorConstants.MINIMUM_TILT_ROBOT_ROLL,
 				WPILibPoseEstimatorConstants.MINIMUM_TILT_ROBOT_PITCH
 			)
@@ -224,7 +231,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 
 	private void updateIsOffsetCalibrated() {
 		double poseToOrientationSupplierYawDifferenceStdDev = StatisticsMath
-			.calculateStandardDeviations(poseToOrientationSupplierYawDifferenceBuffer, Rotation2d::getRadians);
+			.calculateStandardDeviations(poseToOrientationSupplierYawDifferenceBuffer, Angle2d::getRadians);
 		isOrientationSupplierOffsetCalibrated = poseToOrientationSupplierYawDifferenceStdDev
 			< WPILibPoseEstimatorConstants.MAX_POSE_TO_ORIENTATION_SUPPLIER_YAW_DIFFERENCE_STD_DEV
 			&& poseToOrientationSupplierYawDifferenceBuffer.isFull();
@@ -262,9 +269,9 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			: visionObservation.stdDevs().asColumnVector();
 	}
 
-	private Optional<Rotation2d> getEstimatedPoseToYawDifference(Optional<Rotation2d> gyroYaw, double timestampSeconds) {
+	private Optional<Angle2d> getEstimatedPoseToYawDifference(Optional<Angle2d> gyroYaw, double timestampSeconds) {
 		return getEstimatedPoseAtTimestamp(timestampSeconds)
-			.flatMap(estimatedPose -> gyroYaw.map(yaw -> estimatedPose.getRotation().minus(yaw)));
+			.flatMap(estimatedPose -> gyroYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
 	}
 
 	private Pose2d getPredictedOdometryPose() {

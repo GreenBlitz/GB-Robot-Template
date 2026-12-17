@@ -23,7 +23,7 @@ class CANCoderEncoderBuilder {
 
 		encoderConfig.MagnetSensor.MagnetOffset = getCANCoderOffset(id);
 		encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
-		encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = MathConstants.HALF_CIRCLE.getRotations();
+		encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = MathConstants.COUNTER_CLOCKWISE_180DEG.getRotations();
 
 		return encoderConfig;
 	}

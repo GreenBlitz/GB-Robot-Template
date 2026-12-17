@@ -1,13 +1,13 @@
 package frc.robot.orientation;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.utils.Filter;
+import frc.utils.angle2d.Angle2d;
 
 public interface OrientationSupplier {
 
-	InputSignal<Rotation2d> getYawSignal();
+	InputSignal<Angle2d> getYawSignal();
 
 	Rotation3d getLatestOrientation();
 
@@ -15,7 +15,7 @@ public interface OrientationSupplier {
 
 	Filter isDataReliable();
 
-	void setYaw(Rotation2d yaw);
+	void setYaw(Angle2d yaw);
 
 	void setOrientation(Rotation3d orientation);
 

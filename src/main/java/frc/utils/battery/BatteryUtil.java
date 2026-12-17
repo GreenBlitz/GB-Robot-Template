@@ -10,7 +10,7 @@ public class BatteryUtil {
   public static final double DEFAULT_VOLTAGE = 12;
   public static final double MIN_VOLTAGE = 10.5;
 
-  private static final Command limiter = new BatteryLimiter();
+  private static final Command limiter = new BatteryLimiter("BatteryLimiter");
 
   public static double getCurrentVoltage() {
     return RobotController.getBatteryVoltage();

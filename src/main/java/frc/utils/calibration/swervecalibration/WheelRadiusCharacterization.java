@@ -12,11 +12,13 @@ import frc.robot.subsystems.GBSubsystem;
 import frc.utils.angle2d.Angle2d;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import frc.utils.commandsv3.GBCommand;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.math.util.MathUtil;
 
-public class WheelRadiusCharacterization extends Command {
+public class WheelRadiusCharacterization extends GBCommand {
 
   private final Supplier<Angle2d> IMUAngleSupplier;
   private final Supplier<Angle2d[]> wheelDriveDistanceSupplier;
@@ -37,14 +39,16 @@ public class WheelRadiusCharacterization extends Command {
       Supplier<Angle2d[]> wheelDriveDistanceSupplier,
       Supplier<Angle2d> IMUAngleSupplier,
       Consumer<Angle2d> velocityControl,
-      Runnable onEnd) {
-    this.characterizationSpeed = characterizationSpeed;
+      Runnable onEnd,
+      String name
+      ) {
+      super(name, drive);
+      this.characterizationSpeed = characterizationSpeed;
     this.driveRadiusMeters = driveRadiusMeters;
     this.wheelDriveDistanceSupplier = wheelDriveDistanceSupplier;
     this.IMUAngleSupplier = IMUAngleSupplier;
     this.velocityControl = velocityControl;
     this.onEnd = onEnd;
-    addRequirements(drive);
   }
 
   private void updateAnglePassedFromStart() {

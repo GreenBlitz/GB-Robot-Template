@@ -114,7 +114,7 @@ public class SwerveCommandsBuilder {
                     swerve.driveByState(
                         new ChassisVelocities(0, 0, rotationsPerSecond.getRadians()),
                         SwerveState.DEFAULT_DRIVE),
-                swerve.getModules()::stop)),
+                swerve.getModules()::stop, "Wheel radius calibration")),
         "Wheel radius calibration");
   }
 

@@ -3,19 +3,27 @@ package frc.utils.commandsv3;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.StagedCommandBuilder;
 
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
-public interface GBCommand implements Command {
+public abstract class GBCommand implements Command {
 
-    public static final Command none = Command.noRequirements(coroutine -> {}).named("None");
+    public static Command none() {
+        return Command.noRequirements(coroutine -> {}).named("None");
+    }
 
-//    public GBCommand(String name, Mechanism... requirements) {
-//    }
+    private final String name;
+    private final Set<Mechanism> requirements;
+
+    public GBCommand(String name, Mechanism... requirements) {
+        this.name = name;
+        this.requirements = Set.of(requirements);
+    }
 
     @Override
-    default void run(Coroutine coroutine) {
+    public void run(Coroutine coroutine) {
         initialize();
         while (!isFinished()) {
             execute();
@@ -24,11 +32,25 @@ public interface GBCommand implements Command {
         onEnd();
     }
 
-    public void initialize();
+    @Override
+    public String name() {
+        return name;
+    }
 
-    public void execute();
+    @Override
+    public Set<Mechanism> requirements() {
+        return requirements;
+    }
+
+    public void initialize() {}
+
+    public void execute() {}
 
     public boolean isFinished() { return false; }
 
     public void onEnd() {}
+
+    public GBCommand requiring(Mechanism mechanism) {
+        return new StagedCommandBuilder()..requires(mechanism);
+    }
 }

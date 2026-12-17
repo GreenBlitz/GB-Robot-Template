@@ -16,7 +16,7 @@ public class PathPlannerAutoWrapper extends PathPlannerAuto {
   private PathPlannerPath[] paths;
 
   public PathPlannerAutoWrapper() {
-    super(GBCommand.none);
+    super(GBCommand.none());
   }
 
   public PathPlannerAutoWrapper(String autoName) {

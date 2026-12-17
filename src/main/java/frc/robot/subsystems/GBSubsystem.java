@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import frc.utils.commandsv3.GBCommand;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.*;
 
@@ -11,10 +12,9 @@ public abstract class GBSubsystem implements Mechanism {
 
   public GBSubsystem(String logPath) {
     this.logPath = logPath;
-    this.currentCommand = Commands.none().withName("None");
+    this.currentCommand = GBCommand.none();
   }
 
-  @Override
   public Command getCurrentCommand() {
     return currentCommand;
   }
@@ -31,18 +31,16 @@ public abstract class GBSubsystem implements Mechanism {
     this.isRunningIndependently = isRunningIndependently;
   }
 
-  @Override
   public final void periodic() {
-    Logger.recordOutput(getLogPath() + "/CurrentCommand", getCurrentCommand().getName());
+    Logger.recordOutput(getLogPath() + "/CurrentCommand", getCurrentCommand().name());
     Logger.recordOutput(getLogPath() + "/IsRunningIndependently", isRunningIndependently());
     subsystemPeriodic();
   }
 
   protected void subsystemPeriodic() {}
 
-  public Command asSubsystemCommand(Command command, String commandName) {
-    command.setName(commandName);
-    command.addRequirements(this);
+  public Command asSubsystemCommand(Command command) {
+    command.(this);
     return command.beforeStarting(new InstantCommand(() -> currentCommand = command));
   }
 }

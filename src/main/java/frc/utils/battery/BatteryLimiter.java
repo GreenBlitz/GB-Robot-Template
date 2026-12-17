@@ -23,8 +23,9 @@ class BatteryLimiter extends GBCommand {
   private final LinearFilter voltageFilter;
   private double averageVoltage;
 
-  public BatteryLimiter() {
-    this.voltageFilter = LinearFilter.movingAverage(NUMBER_OF_SAMPLES_TAKEN_IN_AVERAGE);
+  public BatteryLimiter(String name) {
+      super(name);
+      this.voltageFilter = LinearFilter.movingAverage(NUMBER_OF_SAMPLES_TAKEN_IN_AVERAGE);
     this.averageVoltage = BatteryUtil.getCurrentVoltage();
     this.lowBatteryEntry =
         NetworkTableInstance.getDefault().getBooleanTopic(LOW_BATTERY_TOPIC_NAME).getEntry(false);

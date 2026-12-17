@@ -6,6 +6,7 @@ import frc.utils.CMDHandler;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
+import frc.utils.commandsv3.GBCommand;
 import frc.utils.driverstation.DriverStationUtil;
 import java.nio.file.Path;
 import org.wpilib.command3.Command;
@@ -13,7 +14,7 @@ import org.wpilib.math.filter.LinearFilter;
 import org.wpilib.networktables.BooleanEntry;
 import org.wpilib.networktables.NetworkTableInstance;
 
-class BatteryLimiter extends Command {
+class BatteryLimiter extends GBCommand {
 
   private static final int NUMBER_OF_SAMPLES_TAKEN_IN_AVERAGE = 50;
   private static final String LOW_BATTERY_TOPIC_NAME = "BatteryMessage/LowBattery";

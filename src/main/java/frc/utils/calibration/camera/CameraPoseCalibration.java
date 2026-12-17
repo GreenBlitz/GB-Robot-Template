@@ -1,6 +1,7 @@
 package frc.utils.calibration.camera;
 
 import frc.utils.angle2d.Angle2d;
+import frc.utils.commandsv3.GBCommand;
 import frc.utils.limelight.LimelightHelpers;
 import frc.utils.math.AngleTransform;
 import frc.utils.math.FieldMath;
@@ -11,7 +12,7 @@ import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation3d;
 
-public class CameraPoseCalibration extends Command {
+public class CameraPoseCalibration extends GBCommand {
 
   private final String logPath;
   private final String cameraName;

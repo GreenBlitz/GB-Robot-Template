@@ -1,5 +1,6 @@
 package frc.robot.subsystems.swerve.states;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -27,7 +28,7 @@ public class SwerveStateHandler {
 	private Optional<Supplier<Pose2d>> robotPoseSupplier;
 	private Optional<Supplier<Boolean>> isTurretMoveLegalSupplier;
 	private Optional<Supplier<Angle2d>> turretAngleSupplier;
-	private Angle2d robotTowerEnterRotation2d = Angle2d.fromDegrees(-90);
+	private Angle2d robotTowerEnterRotation2d = MathConstants.CLOCKWISE_90DEG;
 	public boolean isTowerAssistLegal = true;
 	private boolean isAimAssistOn;
 
@@ -151,7 +152,7 @@ public class SwerveStateHandler {
 			return AimAssistMath.getObjectAssistedSpeedsSlowedDownByRotation(
 				assistedTranslationSpeeds,
 				robotPoseSupplier.get().get(),
-				Angle2d.fromDegrees(-90),
+				MathConstants.CLOCKWISE_90DEG,
 				assistTarget,
 				swerveConstants,
 				SwerveState.DEFAULT_DRIVE,
@@ -174,7 +175,7 @@ public class SwerveStateHandler {
 
 	public RotateAxis getFarRotateAxis(boolean isLeft) {
 		Angle2d currentAllianceRelativeHeading = Angle2d
-			.fromRadians(edu.wpi.first.math.MathUtil.angleModulus(swerve.getAllianceRelativeHeading().getRadians()));
+			.fromRadians(MathUtil.angleModulus(swerve.getAllianceRelativeHeading().getRadians()));
 		// -45 <= x <= 45
 		if (Math.abs(currentAllianceRelativeHeading.getDegrees()) <= MathConstants.EIGHTH_CIRCLE.getDegrees()) {
 			return isLeft ? RotateAxis.FRONT_LEFT_MODULE : RotateAxis.FRONT_RIGHT_MODULE;

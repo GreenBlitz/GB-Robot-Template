@@ -58,15 +58,15 @@ public class ShootingChecks {
 	}
 
 	private static boolean isFlywheelAtVelocity(
-		Angle2d flywheelVelocityRPS,
-		Angle2d targetFlywheelVelocityRPS,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityAPS,
+		Angle2d targetFlywheelVelocityAPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		String logPath
 	) {
 		boolean isFlywheelAtVelocity = isNear(
-			targetFlywheelVelocityRPS.getDegrees(),
-			flywheelVelocityRPS.getDegrees(),
-			flywheelVelocityToleranceRPS.getDegrees()
+			targetFlywheelVelocityAPS.getDegrees(),
+			flywheelVelocityAPS.getDegrees(),
+			flywheelVelocityToleranceAPS.getDegrees()
 		);
 		Logger.recordOutput(logPath + "/IsFlywheelAtVelocity", isFlywheelAtVelocity);
 		return isFlywheelAtVelocity;
@@ -80,7 +80,7 @@ public class ShootingChecks {
 
 	private static boolean isReadyToShoot(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		Angle2d turretTolerance,
 		double maxShootingDistanceFromTargetMeters,
@@ -99,8 +99,8 @@ public class ShootingChecks {
 
 		boolean isFlywheelReadyToShoot = isFlywheelAtVelocity(
 			robot.getFlyWheel().getVelocity(),
-			ShootingCalculations.getShootingParams().targetFlywheelVelocityRPS(),
-			flywheelVelocityToleranceRPS,
+			ShootingCalculations.getShootingParams().targetFlywheelVelocityAPS(),
+			flywheelVelocityToleranceAPS,
 			logPath
 		);
 
@@ -127,7 +127,7 @@ public class ShootingChecks {
 
 	private static boolean canContinueShooting(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		Angle2d turretTolerance,
 		double maxShootingDistanceFromTargetMeters,
@@ -146,8 +146,8 @@ public class ShootingChecks {
 
 		boolean isFlywheelReadyToShoot = isFlywheelAtVelocity(
 			robot.getFlyWheel().getVelocity(),
-			ShootingCalculations.getShootingParams().targetFlywheelVelocityRPS(),
-			flywheelVelocityToleranceRPS,
+			ShootingCalculations.getShootingParams().targetFlywheelVelocityAPS(),
+			flywheelVelocityToleranceAPS,
 			logPath
 		);
 
@@ -170,7 +170,7 @@ public class ShootingChecks {
 
 	public static boolean calibrationIsReadyToShoot(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		String actionLogPath
 	) {
@@ -179,7 +179,7 @@ public class ShootingChecks {
 		boolean isFlywheelReadyToShoot = isFlywheelAtVelocity(
 			robot.getFlyWheel().getVelocity(),
 			ShooterConstants.flywheelCalibrationRotations.get(),
-			flywheelVelocityToleranceRPS,
+			flywheelVelocityToleranceAPS,
 			logPath
 		);
 
@@ -195,7 +195,7 @@ public class ShootingChecks {
 
 	public static boolean calibrationCanContinueShooting(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		String actionLogPath
 	) {
@@ -204,7 +204,7 @@ public class ShootingChecks {
 		boolean isFlywheelReadyToShoot = isFlywheelAtVelocity(
 			robot.getFlyWheel().getVelocity(),
 			ShooterConstants.flywheelCalibrationRotations.get(),
-			flywheelVelocityToleranceRPS,
+			flywheelVelocityToleranceAPS,
 			logPath
 		);
 
@@ -220,14 +220,14 @@ public class ShootingChecks {
 
 	public static boolean isReadyToScore(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		Angle2d turretTolerance,
 		double maxShootingDistanceFromTargetMeters
 	) {
 		boolean isReadyToShoot = isReadyToShoot(
 			robot,
-			flywheelVelocityToleranceRPS,
+			flywheelVelocityToleranceAPS,
 			hoodPositionTolerance,
 			turretTolerance,
 			maxShootingDistanceFromTargetMeters,
@@ -247,14 +247,14 @@ public class ShootingChecks {
 
 	public static boolean isReadyToPass(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		Angle2d turretTolerance,
 		double maxShootingDistanceFromTargetMeters
 	) {
 		boolean isReadyToShoot = isReadyToShoot(
 			robot,
-			flywheelVelocityToleranceRPS,
+			flywheelVelocityToleranceAPS,
 			hoodPositionTolerance,
 			turretTolerance,
 			maxShootingDistanceFromTargetMeters,
@@ -273,14 +273,14 @@ public class ShootingChecks {
 
 	public static boolean canContinueScoring(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		Angle2d turretTolerance,
 		double maxShootingDistanceFromTargetMeters
 	) {
 		boolean canContinueShooting = canContinueShooting(
 			robot,
-			flywheelVelocityToleranceRPS,
+			flywheelVelocityToleranceAPS,
 			hoodPositionTolerance,
 			turretTolerance,
 			maxShootingDistanceFromTargetMeters,
@@ -302,14 +302,14 @@ public class ShootingChecks {
 
 	public static boolean canContinuePassing(
 		Robot robot,
-		Angle2d flywheelVelocityToleranceRPS,
+		Angle2d flywheelVelocityToleranceAPS,
 		Angle2d hoodPositionTolerance,
 		Angle2d headingTolerance,
 		double maxShootingDistanceFromTargetMeters
 	) {
 		boolean canContinueShooting = canContinueShooting(
 			robot,
-			flywheelVelocityToleranceRPS,
+			flywheelVelocityToleranceAPS,
 			hoodPositionTolerance,
 			headingTolerance,
 			maxShootingDistanceFromTargetMeters,

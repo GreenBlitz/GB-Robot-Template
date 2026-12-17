@@ -89,12 +89,6 @@ public class RobotManager extends LoggedRobot {
 		}
 		robot.getLimelights().forEach(limelight -> limelight.setThrottleState(false));
 		robot.getRobotCommander().getShooterStateHandler().setUpResetting();
-		CommandScheduler.getInstance()
-			.schedule(
-				robot.getRobotCommander()
-					.setState(RobotState.RESET_SUBSYSTEMS)
-					.withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming)
-			);
 	}
 
 	@Override

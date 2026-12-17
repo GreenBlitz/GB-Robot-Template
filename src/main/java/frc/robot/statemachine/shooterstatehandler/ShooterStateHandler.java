@@ -77,7 +77,7 @@ public class ShooterStateHandler {
 				new TurretSafeMoveToPosition(
 					turret,
 					() -> shootingParamsSupplier.get().targetTurretPosition(),
-					() -> ShootingCalculations.getShootingParams().targetTurretVelocityRPS(),
+					() -> ShootingCalculations.getShootingParams().targetTurretVelocityAPS(),
 					logPath
 				),
 				"Safe move to position"
@@ -93,13 +93,13 @@ public class ShooterStateHandler {
 				new TurretSafeMoveToPosition(
 					turret,
 					() -> shootingParamsSupplier.get().targetTurretPosition(),
-					() -> shootingParamsSupplier.get().targetTurretVelocityRPS(),
+					() -> shootingParamsSupplier.get().targetTurretVelocityAPS(),
 					logPath
 				),
 				"Safe move to position"
 			),
 			hood.getCommandsBuilder().setTargetPosition(() -> shootingParamsSupplier.get().targetHoodPosition()),
-			flyWheel.getCommandsBuilder().setVelocityAsSupplier(() -> shootingParamsSupplier.get().targetFlywheelVelocityRPS())
+			flyWheel.getCommandsBuilder().setVelocityAsSupplier(() -> shootingParamsSupplier.get().targetFlywheelVelocityAPS())
 		);
 	}
 

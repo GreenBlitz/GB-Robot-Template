@@ -1,6 +1,7 @@
 package frc.robot.subsystems.swerve.states.aimassist;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.constants.field.Field;
@@ -22,7 +23,7 @@ public class TowerAssistCalculations {
 
 	public static Angle2d getRobotTargetRotation(Translation2d closestTower, Pose2d robotPose) {
 		boolean isOnOutpostSide = robotPose.getY() < closestTower.getY();
-		return isOnOutpostSide ? Angle2d.fromDegrees(-90) : Angle2d.fromDegrees(90);
+		return isOnOutpostSide ? MathConstants.CLOCKWISE_90DEG : MathConstants.COUNTER_CLOCKWISE_90DEG;
 	}
 
 	public static boolean isInFrontOfClosestTower(Pose2d robotPose) {

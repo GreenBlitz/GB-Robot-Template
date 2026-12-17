@@ -13,8 +13,8 @@ public class VelocityRollerCommandBuilder extends RollerCommandsBuilder {
 		this.roller = roller;
 	}
 
-	public Command setVelocity(Angle2d velocityRPS) {
-		return roller.asSubsystemCommand(new RunCommand(() -> roller.setVelocity(velocityRPS)), "set velocity");
+	public Command setTargetVelocity(Angle2d velocityAPS) {
+		return roller.asSubsystemCommand(new RunCommand(() -> roller.setVelocity(velocityAPS)), "set velocity");
 	}
 
 }

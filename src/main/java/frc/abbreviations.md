@@ -16,7 +16,7 @@ calculating robot position based on capturing april tags
 - **APS** : Angle2d per second
 
 
-- **RPS** : rotations per second
+- **APS** : rotations per second
 
 
 - **rot** : rotations

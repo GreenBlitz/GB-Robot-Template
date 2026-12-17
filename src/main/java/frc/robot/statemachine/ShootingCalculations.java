@@ -72,28 +72,28 @@ public class ShootingCalculations {
 		Translation2d targetRelativeTurretVelocity = turretFieldRelativeVelocity.rotateBy(predictedAngleToTarget.unaryMinus().toRotation2d());
 		Angle2d targetTurretVelocityCausedByTranslation = Angle2d
 			.fromRadians(-targetRelativeTurretVelocity.getY() / distanceFromTurretPredictedPoseToTarget);
-		Angle2d turretTargetVelocityRPS = Angle2d
+		Angle2d turretTargetVelocityAPS = Angle2d
 			.fromRadians(targetTurretVelocityCausedByTranslation.getRadians() - imuYawAngularVelocity.getRadians());
 
 		Angle2d turretTargetPosition = predictedAngleToTarget.minusWrapped(Angle2d.fromRotation2d(robotPose.getRotation()));
 		Angle2d hoodTargetPosition = hoodInterpolation.get(distanceFromTurretPredictedPoseToTarget);
-		Angle2d flywheelTargetRPS = flywheelInterpolation.get(distanceFromTurretPredictedPoseToTarget);
+		Angle2d flywheelTargetAPS = flywheelInterpolation.get(distanceFromTurretPredictedPoseToTarget);
 
 		Logger.recordOutput(LOG_PATH + "/turretFieldRelativePose", new Pose2d(fieldRelativeTurretTranslation, new Angle2d().toRotation2d()));
 		Logger.recordOutput(LOG_PATH + "/turretTarget", turretTargetPosition);
-		Logger.recordOutput(LOG_PATH + "/turretTargetVelocityRPS", turretTargetVelocityRPS);
+		Logger.recordOutput(LOG_PATH + "/turretTargetVelocityAPS", turretTargetVelocityAPS);
 		Logger.recordOutput(LOG_PATH + "/hoodTarget", hoodTargetPosition);
-		Logger.recordOutput(LOG_PATH + "/flywheelTarget", flywheelTargetRPS);
+		Logger.recordOutput(LOG_PATH + "/flywheelTarget", flywheelTargetAPS);
 		Logger.recordOutput(LOG_PATH + "/distanceFromTarget", distanceFromTurretToTargetMeters);
 		Logger.recordOutput(LOG_PATH + "/distanceFromTargetPredict", distanceFromTurretPredictedPoseToTarget);
 		Logger.recordOutput(LOG_PATH + "/ShootingTarget", new Pose2d(targetTranslation, new Angle2d().toRotation2d()));
 		Logger.recordOutput(LOG_PATH + "/predictedTurretPose", new Pose2d(turretPredictedPose, new Angle2d().toRotation2d()));
 
 		return new ShootingParams(
-			flywheelTargetRPS,
+			flywheelTargetAPS,
 			hoodTargetPosition,
 			turretTargetPosition,
-			turretTargetVelocityRPS,
+			turretTargetVelocityAPS,
 			turretPredictedPose,
 			targetTranslation
 		);

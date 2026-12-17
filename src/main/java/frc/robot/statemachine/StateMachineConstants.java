@@ -9,15 +9,15 @@ public class StateMachineConstants {
 
 	public static final Angle2d TURRET_TOLERANCE_TO_START_SCORING = Angle2d.fromDegrees(6);
 	public static final Angle2d TURRET_TOLERANCE_TO_CONTINUE_SCORING = Angle2d.fromDegrees(6);
-	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_SCORING = Angle2d.fromRotations(3);
-	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_SCORING = Angle2d.fromRotations(12);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_SCORING = Angle2d.fromRotations(3);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_SCORING = Angle2d.fromRotations(12);
 	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_START_SCORING = Angle2d.fromDegrees(3.5);
 	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_CONTINUE_SCORING = Angle2d.fromDegrees(3.5);
 
 	public static final Angle2d TURRET_TOLERANCE_TO_START_PASSING = Angle2d.fromDegrees(6);
 	public static final Angle2d TURRET_TOLERANCE_TO_CONTINUE_PASSING = Angle2d.fromDegrees(6);
-	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_PASSING = Angle2d.fromRotations(12);
-	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_PASSING = Angle2d.fromRotations(12);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_PASSING = Angle2d.fromRotations(12);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_PASSING = Angle2d.fromRotations(12);
 	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_START_PASSING = Angle2d.fromDegrees(5);
 	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_CONTINUE_PASSING = Angle2d.fromDegrees(5);
 

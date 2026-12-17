@@ -202,7 +202,7 @@ public class RobotCommander extends GBSubsystem {
 	public boolean isReadyToScore() {
 		return ShootingChecks.isReadyToScore(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_SCORING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_SCORING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_START_SCORING,
 			StateMachineConstants.TURRET_TOLERANCE_TO_START_SCORING,
 			StateMachineConstants.MAX_DISTANCE_TO_SCORE_METERS
@@ -212,7 +212,7 @@ public class RobotCommander extends GBSubsystem {
 	public boolean isReadyToPass() {
 		return ShootingChecks.isReadyToPass(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_PASSING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_PASSING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_START_PASSING,
 			StateMachineConstants.TURRET_TOLERANCE_TO_START_PASSING,
 			StateMachineConstants.MAX_DISTANCE_TO_PASS_METERS
@@ -222,7 +222,7 @@ public class RobotCommander extends GBSubsystem {
 	public boolean canContinueScoring() {
 		return ShootingChecks.canContinueScoring(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_SCORING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_SCORING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_CONTINUE_SCORING,
 			StateMachineConstants.TURRET_TOLERANCE_TO_CONTINUE_SCORING,
 			StateMachineConstants.MAX_DISTANCE_TO_SCORE_METERS
@@ -232,7 +232,7 @@ public class RobotCommander extends GBSubsystem {
 	public boolean canContinuePassing() {
 		return ShootingChecks.canContinuePassing(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_PASSING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_PASSING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_CONTINUE_PASSING,
 			StateMachineConstants.TURRET_TOLERANCE_TO_CONTINUE_PASSING,
 			StateMachineConstants.MAX_DISTANCE_TO_PASS_METERS
@@ -242,7 +242,7 @@ public class RobotCommander extends GBSubsystem {
 	private boolean calibrationIsReadyToScore() {
 		return ShootingChecks.calibrationIsReadyToShoot(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_SCORING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_SCORING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_START_SCORING,
 			"Score"
 		);
@@ -251,7 +251,7 @@ public class RobotCommander extends GBSubsystem {
 	private boolean calibrationIsReadyToPass() {
 		return ShootingChecks.calibrationIsReadyToShoot(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_PASSING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_PASSING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_START_PASSING,
 			"Pass"
 		);
@@ -260,7 +260,7 @@ public class RobotCommander extends GBSubsystem {
 	private boolean calibrationCanContinueScoring() {
 		return ShootingChecks.calibrationCanContinueShooting(
 			robot,
-			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_SCORING,
+			StateMachineConstants.FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_SCORING,
 			StateMachineConstants.HOOD_POSITION_TOLERANCE_TO_CONTINUE_SCORING,
 			"Scoring"
 

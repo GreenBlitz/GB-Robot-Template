@@ -4,6 +4,7 @@ import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.interfaces.ControllableMotor;
+import org.littletonrobotics.junction.Logger;
 
 public class VelocityRoller extends Roller {
 
@@ -36,6 +37,12 @@ public class VelocityRoller extends Roller {
 	public void stop() {
 		super.stop();
 		velocityRequest.withSetPoint(MathConstants.ZERO_DEGREES);
+	}
+
+	@Override
+	public void update() {
+		super.update();
+		Logger.recordOutput(getLogPath() + "/TargetVelocity", velocityRequest.getSetPoint());
 	}
 
 }

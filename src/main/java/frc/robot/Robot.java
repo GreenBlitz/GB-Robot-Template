@@ -52,7 +52,7 @@ public class Robot {
 		this.swerve = new Swerve(
 			SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
 			ModulesFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
-			imu
+			() -> Angle2d.fromRotation2d(imu.getLatestOrientation().toRotation2d())
 		);
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
@@ -105,7 +105,7 @@ public class Robot {
 
 		imu.update();
 		updateSubsystems();
-		poseEstimator.updateOdometry(swerve.getAllOdometryData());
+		poseEstimator.updateOdometry(swerve.getAllOdometryData(imu, orientationSupplier));
 
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
@@ -144,7 +144,6 @@ public class Robot {
 
 	public void setOrientationSupplier(OrientationSupplier orientationSupplier) {
 		this.orientationSupplier = orientationSupplier;
-		swerve.setOrientationSupplier(orientationSupplier);
 		poseEstimator.setOrientationSupplier(orientationSupplier);
 	}
 

@@ -3,7 +3,7 @@ package frc.robot.subsystems;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.*;
 
-public abstract class GBSubsystem extends SubsystemBase {
+public abstract class GBSubsystem implements Mechanism {
 
   private final String logPath;
   private Command currentCommand;

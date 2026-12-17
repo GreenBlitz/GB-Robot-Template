@@ -1,6 +1,9 @@
 
 package frc.robot.subsystems.swerve.factories.modules.drive;
 
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedLatencySignal;
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedAngleSignal;
+import frc.robot.hardware.phoenix6.signal.threaded.Phoenix6ThreadSignalBuilder;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
@@ -135,6 +138,19 @@ public class KrakenX60DriveBuilder {
 			drive.getBusChain()
 		);
 
+		return new DriveSignals(positionSignal, velocitySignal, currentSignal, voltageSignal);
+	}
+
+	static DriveSignals buildThreadedSignals(TalonFXMotor drive) {
+		double frequencyHertz = drive.getBusChain().getOdometryFrequencyHertz();
+		ThreadedAngleSignal velocitySignal = Phoenix6ThreadSignalBuilder
+			.build(drive.getDevice().getVelocity(), frequencyHertz, AngleUnit.ROTATIONS, drive.getBusChain());
+		ThreadedLatencySignal positionSignal = Phoenix6ThreadSignalBuilder
+			.build(drive.getDevice().getPosition(), velocitySignal, frequencyHertz, AngleUnit.ROTATIONS, drive.getBusChain());
+		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(drive.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
+		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(drive.getDevice().getTorqueCurrent(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, drive.getBusChain());
 		return new DriveSignals(positionSignal, velocitySignal, currentSignal, voltageSignal);
 	}
 

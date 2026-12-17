@@ -23,7 +23,7 @@ public class IMUFactory {
 
 	private static IMUSignals createSignals(IIMU imu) {
 		return switch (Robot.ROBOT_TYPE) {
-			case REAL, REPLAY -> Pigeon2IMUBuilder.buildSignals((Pigeon2IMU) imu);
+			case REAL, REPLAY -> Pigeon2IMUBuilder.buildThreadedSignals((Pigeon2IMU) imu);
 			case SIMULATION -> SimulationIMUBuilder.buildSignals();
 		};
 	}

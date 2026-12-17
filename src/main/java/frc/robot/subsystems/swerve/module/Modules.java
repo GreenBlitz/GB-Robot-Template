@@ -106,6 +106,32 @@ public class Modules {
 		return Arrays.stream(modules).map(Module::getPositionFromCenterMeters).toArray(Translation2d[]::new);
 	}
 
+	public boolean usesBufferedOdometry() {
+		for (Module module : modules) {
+			if (module.usesBufferedOdometry()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean hasOdometryFrame(int index, double timestampSeconds) {
+		for (Module module : modules) {
+			if (!module.hasOdometryFrame(index, timestampSeconds)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public int getMaxOdometryFrameCount() {
+		int count = 0;
+		for (Module module : modules) {
+			count = Math.max(count, module.getMaxOdometryFrameCount());
+		}
+		return count;
+	}
+
 	public int getNumberOfOdometrySamples() {
 		int numberOfOdometrySamples = modules[0].getNumberOfOdometrySamples();
 		for (int i = 1; i < modules.length; i++) {
@@ -114,8 +140,20 @@ public class Modules {
 		return numberOfOdometrySamples;
 	}
 
+	public double[] getOdometryTimestampsSeconds() {
+		return modules[0].getOdometryTimestampsSeconds();
+	}
+
 	public SwerveModuleState[] getTargetStates() {
 		return Arrays.stream(modules).map(Module::getTargetState).toArray(SwerveModuleState[]::new);
+	}
+
+	public SwerveModuleState[] getOdometryStates(int index) {
+		SwerveModuleState[] states = new SwerveModuleState[modules.length];
+		for (int i = 0; i < modules.length; i++) {
+			states[i] = modules[i].getOdometryState(index);
+		}
+		return states;
 	}
 
 	public SwerveModuleState[] getCurrentStates() {

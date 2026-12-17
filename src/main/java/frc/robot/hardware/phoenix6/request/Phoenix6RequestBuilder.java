@@ -39,6 +39,20 @@ public class Phoenix6RequestBuilder {
 		);
 	}
 
+	public static Phoenix6FeedForwardRequest buildMotionMagicVelocityVoltageRequest(
+		MotionMagicVelocityVoltage velocityVoltage,
+		double defaultArbitraryFeedForward,
+		boolean enableFOC
+	) {
+		return new Phoenix6FeedForwardRequest(
+			Angle2d.fromRotations(velocityVoltage.Velocity),
+			velocityVoltage.withEnableFOC(enableFOC),
+			setPoint -> velocityVoltage.withVelocity(setPoint.getRotations()),
+			velocityVoltage::withFeedForward,
+			defaultArbitraryFeedForward
+		);
+	}
+
 	public static Phoenix6FeedForwardRequest buildVelocityTorqueCurrentFOCRequest(
 		VelocityTorqueCurrentFOC velocityTorqueCurrentFOC,
 		double defaultArbitraryFeedForward

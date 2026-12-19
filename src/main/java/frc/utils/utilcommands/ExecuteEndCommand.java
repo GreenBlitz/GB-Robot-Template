@@ -1,11 +1,9 @@
 package frc.utils.utilcommands;
 
-import edu.wpi.first.wpilibj2.command.FunctionalCommand;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.command2.FunctionalCommand;
+import org.wpilib.command2.SubsystemBase;
 
-/**
- * A command that runs a given runnable on execute, and another runnable when it ends.
- */
+/** A command that runs a given runnable on execute, and another runnable when it ends. */
 public class ExecuteEndCommand extends FunctionalCommand {
 
 	/**
@@ -16,7 +14,7 @@ public class ExecuteEndCommand extends FunctionalCommand {
 	 * @param requirements the subsystems required by this command
 	 */
 	public ExecuteEndCommand(Runnable onExecute, Runnable onEnd, SubsystemBase... requirements) {
-		super(() -> {}, onExecute, (interrupted) -> onEnd.run(), () -> false, requirements);
+		super(() -> {}, onExecute, interrupted -> onEnd.run(), () -> false, requirements);
 	}
 
 }

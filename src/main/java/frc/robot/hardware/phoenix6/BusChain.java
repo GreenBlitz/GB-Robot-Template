@@ -2,15 +2,20 @@ package frc.robot.hardware.phoenix6;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.CANBus.CANBusStatus;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
 import org.littletonrobotics.junction.Logger;
-import com.ctre.phoenix6.CANBus.CANBusStatus;
+import org.wpilib.hardware.bus.CANPort;
 
 public enum BusChain {
 
-	ROBORIO("rio");
+	SYSTEMCORE_CAN_0(CANPort.CAN_S0),
+	SYSTEMCORE_CAN_1(CANPort.CAN_S1),
+	SYSTEMCORE_CAN_2(CANPort.CAN_S2),
+	SYSTEMCORE_CAN_3(CANPort.CAN_S3),
+	SYSTEMCORE_CAN_4(CANPort.CAN_S4);
 
 	private static final double PERMITTED_CAN_UTILIZATION_DECIMAL_VALUE = 0.6;
 	private static final int PERMITTED_RECEIVE_ERRORS = 0;
@@ -33,53 +38,49 @@ public enum BusChain {
 		createAlerts();
 	}
 
+	BusChain(CANPort port) {
+		this(port.name().toLowerCase());
+	}
+
 	private void createAlerts() {
-		//@formatter:off
-		AlertManager.addAlert(
-			new PeriodicAlert(
-				Alert.AlertType.WARNING,
-				logPath + "/StatusErrorAt",
-				() -> !currentBusStatus.Status.isOK()
-			)
-		);
-		AlertManager.addAlert(
-			new PeriodicAlert(
-				Alert.AlertType.WARNING,
-				logPath + "/ReceiveErrorAt",
-				() -> currentBusStatus.REC > PERMITTED_RECEIVE_ERRORS
-			)
-		);
-		AlertManager.addAlert(
-			new PeriodicAlert(
-				Alert.AlertType.WARNING,
-				logPath + "/FloodedAt",
-				() -> currentBusStatus.BusUtilization > PERMITTED_CAN_UTILIZATION_DECIMAL_VALUE
-			)
-		);
-		AlertManager.addAlert(
-			new PeriodicAlert(
-				Alert.AlertType.WARNING,
-				logPath + "/TransmitErrorsAt",
-				() -> currentBusStatus.TEC > PERMITTED_TRANSMIT_ERRORS
-			)
-		);
+	// @formatter:off
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "/StatusErrorAt",
+            () -> !currentBusStatus.Status.isOK()));
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "/ReceiveErrorAt",
+            () -> currentBusStatus.REC > PERMITTED_RECEIVE_ERRORS));
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "/FloodedAt",
+            () -> currentBusStatus.BusUtilization > PERMITTED_CAN_UTILIZATION_DECIMAL_VALUE));
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "/TransmitErrorsAt",
+            () -> currentBusStatus.TEC > PERMITTED_TRANSMIT_ERRORS));
 
-		PeriodicAlert busOffAlert = new PeriodicAlert(
-			Alert.AlertType.ERROR,
-			logPath + "/BusOffAt",
-			() -> currentBusStatus.BusOffCount > lastBusStatus.BusOffCount
-		);
-		busOffAlert.reportByCondition();
-		AlertManager.addAlert(busOffAlert);
+    PeriodicAlert busOffAlert =
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "/BusOffAt",
+            () -> currentBusStatus.BusOffCount > lastBusStatus.BusOffCount);
+    busOffAlert.reportByCondition();
+    AlertManager.addAlert(busOffAlert);
 
-		PeriodicAlert busFullAlert = new PeriodicAlert(
-			Alert.AlertType.ERROR,
-			logPath + "/FullAt",
-			() -> currentBusStatus.TxFullCount > lastBusStatus.TxFullCount
-		);
-		busFullAlert.reportByCondition();
-		AlertManager.addAlert(busFullAlert);
-		//@formatter:on
+    PeriodicAlert busFullAlert =
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "/FullAt",
+            () -> currentBusStatus.TxFullCount > lastBusStatus.TxFullCount);
+    busFullAlert.reportByCondition();
+    AlertManager.addAlert(busFullAlert);
+    // @formatter:on
 	}
 
 	public CANBus getCANBus() {

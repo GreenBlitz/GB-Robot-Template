@@ -1,7 +1,7 @@
 package frc.robot.poseestimator;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import frc.utils.angle2d.Angle2d;
+import org.wpilib.math.geometry.Pose2d;
 
 public interface IOdometryEstimator {
 

@@ -2,14 +2,13 @@ package frc.utils.auto;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.path.PathPlannerPath;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import frc.constants.field.Field;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.math.geometry.Pose2d;
 
 public class PathPlannerAutoWrapper extends PathPlannerAuto {
 

@@ -1,7 +1,6 @@
 package frc.robot.hardware.rev;
 
 import com.revrobotics.REVLibError;
-
 import java.util.function.Supplier;
 
 public class REVUtil {

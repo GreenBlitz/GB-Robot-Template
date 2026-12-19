@@ -1,16 +1,15 @@
 package frc.utils.angle2d;
 
-import static edu.wpi.first.units.Units.Radians;
-
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.interpolation.Interpolatable;
-import edu.wpi.first.math.MathSharedStore;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.util.protobuf.ProtobufSerializable;
-import edu.wpi.first.util.struct.StructSerializable;
+import static org.wpilib.units.Units.Radians;
 
 import java.util.Objects;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.interpolation.Interpolatable;
+import org.wpilib.math.util.MathSharedStore;
+import org.wpilib.math.util.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.util.protobuf.ProtobufSerializable;
+import org.wpilib.util.struct.StructSerializable;
 
 public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, StructSerializable {
 

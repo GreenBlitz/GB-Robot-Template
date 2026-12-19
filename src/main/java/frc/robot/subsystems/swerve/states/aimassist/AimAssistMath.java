@@ -1,8 +1,5 @@
 package frc.robot.subsystems.swerve.states.aimassist;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import frc.constants.field.Field;
 import frc.robot.subsystems.swerve.SwerveConstants;
 import frc.robot.subsystems.swerve.SwerveMath;
@@ -10,11 +7,14 @@ import frc.robot.subsystems.swerve.states.SwerveState;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.FieldMath;
 import frc.utils.math.ToleranceMath;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 public class AimAssistMath {
 
-	public static ChassisSpeeds getRotationAssistedSpeeds(
-		ChassisSpeeds speeds,
+	public static ChassisVelocities getRotationAssistedVelocities(
+		ChassisVelocities velocities,
 		Angle2d robotHeading,
 		Angle2d targetHeading,
 		boolean slowDownByDriveMagnitude,
@@ -24,28 +24,23 @@ public class AimAssistMath {
 			.fromDegrees(swerveConstants.rotationDegreesPIDController().calculate(robotHeading.getDegrees(), targetHeading.getDegrees()));
 
 		if (slowDownByDriveMagnitude) {
-			pidOutputVelocityPerSecond = applyMagnitudeCompensation(pidOutputVelocityPerSecond, SwerveMath.getDriveMagnitude(speeds));
+			pidOutputVelocityPerSecond = applyMagnitudeCompensation(pidOutputVelocityPerSecond, SwerveMath.getDriveMagnitude(velocities));
 		}
 
 		Angle2d clampedAngularVelocityPerSecond = ToleranceMath.clamp(pidOutputVelocityPerSecond, swerveConstants.maxAngularVelocityPerSecond());
 
-		return new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond, clampedAngularVelocityPerSecond.getRadians());
+		return new ChassisVelocities(velocities.vx, velocities.vy, clampedAngularVelocityPerSecond.getRadians());
 	}
 
 	/**
-     * @formatter:off
-     * Returns {@link ChassisSpeeds} that aligns you to the object.
-     * The returned chassis speeds will move you horizontally to the object so your current heading will point to it.
-     * Example (0 is object, R is robot, > is heading):
-     * Current Pose:              Ending Pose:
-     * |            0          |   |   R>       0          |
-     * |                       |   |                       |
-     * |   R>                  |   |                       |
-     * |                       |   |                       |
-     * @formatter:on
-     */
-	public static ChassisSpeeds getObjectAssistedSpeedsSlowedDownByRotation(
-		ChassisSpeeds speeds,
+   * @formatter:off Returns {@link ChassisVelocities} that aligns you to the object. The returned
+   *     chassis velocities will move you horizontally to the object so your current heading will
+   *     point to it. Example (0 is object, R is robot, > is heading): Current Pose: Ending Pose: |
+   *     0 | | R> 0 | | | | | | R> | | | | | | |
+   * @formatter:on
+   */
+	public static ChassisVelocities getObjectAssistedVelocities(
+		ChassisVelocities velocities,
 		Pose2d robotPose,
 		Angle2d allianceRelativeTargetHeading,
 		Translation2d objectTranslation,
@@ -64,27 +59,28 @@ public class AimAssistMath {
 			case ROBOT_RELATIVE -> allianceRelativeTargetHeading.minus(Angle2d.fromRotation2d(robotPose.getRotation()));
 		};
 
-		ChassisSpeeds targetHeadingRelativeSpeeds = SwerveMath.allianceToRobotRelativeSpeeds(speeds, targetHeadingHingeSystemAngle);
-		ChassisSpeeds assistedSpeeds = new ChassisSpeeds(
-			targetHeadingRelativeSpeeds.vxMetersPerSecond,
+		ChassisVelocities targetHeadingRelativeVelocities = SwerveMath
+			.allianceToRobotRelativeVelocities(velocities, targetHeadingHingeSystemAngle);
+		ChassisVelocities assistedVelocities = new ChassisVelocities(
+			targetHeadingRelativeVelocities.vx,
 			neededHorizontalVelocityRelativeToObjectMetersPerSecond,
-			targetHeadingRelativeSpeeds.omegaRadiansPerSecond
+			targetHeadingRelativeVelocities.omega
 		);
 
 		if (slowDownByRotation) {
-			assistedSpeeds.vxMetersPerSecond = applyMagnitudeCompensation(
-				targetHeadingRelativeSpeeds.vxMetersPerSecond,
-				Math.abs(speeds.omegaRadiansPerSecond),
+			assistedVelocities.vx = applyMagnitudeCompensation(
+				targetHeadingRelativeVelocities.vx,
+				Math.abs(velocities.omega),
 				magnitudeCompensationFactor
 			);
-			assistedSpeeds.vyMetersPerSecond = applyMagnitudeCompensation(
+			assistedVelocities.vy = applyMagnitudeCompensation(
 				neededHorizontalVelocityRelativeToObjectMetersPerSecond,
-				Math.abs(speeds.omegaRadiansPerSecond),
+				Math.abs(velocities.omega),
 				magnitudeCompensationFactor
 			);
 		}
 
-		return SwerveMath.robotToAllianceRelativeSpeeds(assistedSpeeds, targetHeadingHingeSystemAngle);
+		return SwerveMath.robotToAllianceRelativeVelocities(assistedVelocities, targetHeadingHingeSystemAngle);
 	}
 
 	private static Angle2d applyMagnitudeCompensation(Angle2d velocityPerSecond, double magnitude) {

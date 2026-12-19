@@ -1,7 +1,7 @@
 package frc.robot.hardware.simulations.wpilib;
 
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.simulations.MechanismSimulation;
+import frc.utils.angle2d.Angle2d;
 
 public interface WPILibMechanismSimulation extends MechanismSimulation {
 

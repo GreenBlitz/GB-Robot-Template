@@ -1,7 +1,6 @@
 package frc.robot.vision.cameras.limelight;
 
 import frc.utils.math.StandardDeviations2D;
-
 import java.util.function.Supplier;
 
 public class LimelightStdDevCalculations {

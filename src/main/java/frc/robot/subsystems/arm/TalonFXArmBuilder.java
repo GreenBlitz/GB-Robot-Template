@@ -6,15 +6,10 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
 import frc.robot.hardware.interfaces.IDynamicMotionMagicRequest;
 import frc.robot.hardware.interfaces.VelocityPositionRequest;
-import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
@@ -23,8 +18,13 @@ import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
 import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
+import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.simulation.SingleJointedArmSim;
 
 public class TalonFXArmBuilder {
 
@@ -207,7 +207,6 @@ public class TalonFXArmBuilder {
 		);
 	}
 
-
 	private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
 		TalonFXMotor motor = new TalonFXMotor(
 			logPath,
@@ -234,7 +233,7 @@ public class TalonFXArmBuilder {
 		}
 		return new SingleJointedArmSimulation(
 			new SingleJointedArmSim(
-				LinearSystemId.createDCMotorSystem(
+				Models.singleJointedArmFromPhysicalConstants(
 					DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
 					simulationConstants.momentOfInertiaKgMeterSquared(),
 					gearing

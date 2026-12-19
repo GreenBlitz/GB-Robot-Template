@@ -7,16 +7,17 @@ import java.util.function.Supplier;
 
 public class SuppliedDoubleSignal extends DoubleSignal {
 
-  private final Supplier<Double> doubleSupplier;
+	private final Supplier<Double> doubleSupplier;
 
-  public SuppliedDoubleSignal(String name, Supplier<Double> doubleSupplier) {
-    super(name);
-    this.doubleSupplier = doubleSupplier;
-  }
+	public SuppliedDoubleSignal(String name, Supplier<Double> doubleSupplier) {
+		super(name);
+		this.doubleSupplier = doubleSupplier;
+	}
 
-  @Override
-  protected void updateValue(TimedValue<Double> timedValue) {
-    timedValue.setValue(doubleSupplier.get());
-    timedValue.setTimestamp(TimeUtil.getCurrentTimeSeconds());
-  }
+	@Override
+	protected void updateValue(TimedValue<Double> timedValue) {
+		timedValue.setValue(doubleSupplier.get());
+		timedValue.setTimestamp(TimeUtil.getCurrentTimeSeconds());
+	}
+
 }

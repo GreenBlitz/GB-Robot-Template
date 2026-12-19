@@ -6,5 +6,6 @@ import org.wpilib.math.geometry.Pose3d;
 @AutoLog
 public class CameraPoseCalibrationInputs {
 
-  public Pose3d cameraPoseFieldRelative = new Pose3d();
+	public Pose3d cameraPoseFieldRelative = new Pose3d();
+
 }

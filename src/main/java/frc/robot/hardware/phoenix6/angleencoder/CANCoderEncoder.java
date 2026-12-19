@@ -8,21 +8,22 @@ import frc.utils.angle2d.Angle2d;
 
 public class CANCoderEncoder extends Phoenix6Device implements IAngleEncoder {
 
-  private final CANcoder encoder;
+	private final CANcoder encoder;
 
-  public CANCoderEncoder(String logPath, CANcoder encoder, BusChain busChain) {
-    super(logPath, busChain);
-    this.encoder = encoder;
-    encoder.optimizeBusUtilization();
-  }
+	public CANCoderEncoder(String logPath, CANcoder encoder, BusChain busChain) {
+		super(logPath, busChain);
+		this.encoder = encoder;
+		encoder.optimizeBusUtilization();
+	}
 
-  @Override
-  public void setPosition(Angle2d position) {
-    encoder.setPosition(position.getRotations());
-  }
+	@Override
+	public void setPosition(Angle2d position) {
+		encoder.setPosition(position.getRotations());
+	}
 
-  @Override
-  public CANcoder getDevice() {
-    return encoder;
-  }
+	@Override
+	public CANcoder getDevice() {
+		return encoder;
+	}
+
 }

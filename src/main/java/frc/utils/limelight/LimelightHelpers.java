@@ -1115,7 +1115,7 @@ public class LimelightHelpers {
 	}
 
 
-	/////
+	//
 
 	/**
 	 * Does the Limelight have a valid target?

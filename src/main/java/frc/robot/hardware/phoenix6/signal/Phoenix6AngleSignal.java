@@ -9,23 +9,23 @@ import frc.utils.time.TimeUtil;
 
 public class Phoenix6AngleSignal extends AngleSignal implements SignalGetter {
 
-  private final StatusSignal<?> statusSignal;
+	private final StatusSignal<?> statusSignal;
 
-  protected Phoenix6AngleSignal(String name, StatusSignal<?> statusSignal, AngleUnit angleUnit) {
-    super(name, angleUnit);
-    this.statusSignal = statusSignal;
-  }
+	protected Phoenix6AngleSignal(String name, StatusSignal<?> statusSignal, AngleUnit angleUnit) {
+		super(name, angleUnit);
+		this.statusSignal = statusSignal;
+	}
 
-  /** For using refresh all with more signals... */
-  @Override
-  public StatusSignal<?> getSignal() {
-    return statusSignal;
-  }
+	/** For using refresh all with more signals... */
+	@Override
+	public StatusSignal<?> getSignal() {
+		return statusSignal;
+	}
 
-  @Override
-  protected void updateValue(TimedValue<Angle2d> timedValue) {
-    timedValue.setValue(angleUnit.toAngle2d(statusSignal.getValueAsDouble()));
-    timedValue.setTimestamp(
-        TimeUtil.getCurrentTimeSeconds() - statusSignal.getTimestamp().getLatency());
-  }
+	@Override
+	protected void updateValue(TimedValue<Angle2d> timedValue) {
+		timedValue.setValue(angleUnit.toAngle2d(statusSignal.getValueAsDouble()));
+		timedValue.setTimestamp(TimeUtil.getCurrentTimeSeconds() - statusSignal.getTimestamp().getLatency());
+	}
+
 }

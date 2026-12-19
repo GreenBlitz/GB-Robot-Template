@@ -13,10 +13,9 @@ calculating robot position based on capturing april tags
 
 
 - **FOC** : Field-Oriented Control
+
+
 - **APS** : Angle2d per second
-
-
-- **APS** : rotations per second
 
 
 - **rot** : rotations

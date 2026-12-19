@@ -7,24 +7,35 @@ import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.records.SteerRequests;
 import frc.robot.subsystems.swerve.module.records.SteerSignals;
+import frc.utils.MotorType;
 
 public class SteerFactory {
 
+	public static MotorType MOTOR_TYPE = MotorType.TALON_FX;
+
 	public static ControllableMotor createSteer(String logPath, ModuleUtil.ModulePosition modulePosition) {
 		logPath += ModuleConstants.MODULES_LOG_PATH_ADDITION + "/" + modulePosition + "/Steer";
-		return switch (modulePosition) {
-			case FRONT_LEFT ->
-				KrakenX60SteerBuilder
-					.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_FRONT_LEFT_STEER, IDs.CANCoderIDs.SWERVE_FRONT_LEFT, false, modulePosition);
-			case FRONT_RIGHT ->
-				KrakenX60SteerBuilder
-					.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_FRONT_RIGHT_STEER, IDs.CANCoderIDs.SWERVE_FRONT_RIGHT, false, modulePosition);
-			case BACK_LEFT ->
-				KrakenX60SteerBuilder
-					.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_BACK_LEFT_STEER, IDs.CANCoderIDs.SWERVE_BACK_LEFT, false, modulePosition);
-			case BACK_RIGHT ->
-				KrakenX60SteerBuilder
-					.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_BACK_RIGHT_STEER, IDs.CANCoderIDs.SWERVE_BACK_RIGHT, false, modulePosition);
+		return switch (MOTOR_TYPE) {
+			case TALON_FX -> switch (modulePosition) {
+				case FRONT_LEFT ->
+					KrakenX60SteerBuilder
+						.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_FRONT_LEFT_STEER, IDs.CANCoderIDs.SWERVE_FRONT_LEFT, false, modulePosition);
+				case FRONT_RIGHT ->
+					KrakenX60SteerBuilder
+						.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_FRONT_RIGHT_STEER, IDs.CANCoderIDs.SWERVE_FRONT_RIGHT, false, modulePosition);
+				case BACK_LEFT ->
+					KrakenX60SteerBuilder
+						.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_BACK_LEFT_STEER, IDs.CANCoderIDs.SWERVE_BACK_LEFT, false, modulePosition);
+				case BACK_RIGHT ->
+					KrakenX60SteerBuilder
+						.buildSteer(logPath, IDs.TalonFXIDs.SWERVE_BACK_RIGHT_STEER, IDs.CANCoderIDs.SWERVE_BACK_RIGHT, false, modulePosition);
+			};
+			case SPARK_MAX -> switch (modulePosition) {
+				case FRONT_LEFT -> SparkMaxSteerBuilder.buildSteer(logPath, IDs.SparkMAXIDs.SWERVE_FRONT_LEFT_STEER, false, modulePosition);
+				case FRONT_RIGHT -> SparkMaxSteerBuilder.buildSteer(logPath, IDs.SparkMAXIDs.SWERVE_FRONT_RIGHT_STEER, false, modulePosition);
+				case BACK_LEFT -> SparkMaxSteerBuilder.buildSteer(logPath, IDs.SparkMAXIDs.SWERVE_BACK_LEFT_STEER, false, modulePosition);
+				case BACK_RIGHT -> SparkMaxSteerBuilder.buildSteer(logPath, IDs.SparkMAXIDs.SWERVE_BACK_RIGHT_STEER, false, modulePosition);
+			};
 		};
 	}
 

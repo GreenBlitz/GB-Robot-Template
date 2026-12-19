@@ -3,6 +3,7 @@ package frc.robot.subsystems.swerve.factories.modules.drive;
 import frc.robot.IDs;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
+import frc.robot.hardware.rev.motors.BrushlessSparkMAXMotor;
 import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.records.DriveRequests;
@@ -32,11 +33,17 @@ public class DriveFactory {
 	}
 
 	public static DriveRequests createRequests() {
-		return KrakenX60DriveBuilder.buildRequests();
+		return switch (MOTOR_TYPE) {
+			case TALON_FX -> KrakenX60DriveBuilder.buildRequests();
+			case SPARK_MAX -> SparkMaxDriveBuilder.buildRequests();
+		};
 	}
 
 	public static DriveSignals createSignals(ControllableMotor drive) {
-		return KrakenX60DriveBuilder.buildSignals((TalonFXMotor) drive);
+		return switch (MOTOR_TYPE) {
+			case TALON_FX -> KrakenX60DriveBuilder.buildSignals((TalonFXMotor) drive);
+			case SPARK_MAX -> SparkMaxDriveBuilder.buildSignals((BrushlessSparkMAXMotor) drive);
+		};
 	}
 
 }

@@ -3,6 +3,7 @@ package frc.robot.subsystems.swerve.factories.modules.steer;
 import frc.robot.IDs;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
+import frc.robot.hardware.rev.motors.BrushlessSparkMAXMotor;
 import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.records.SteerRequests;
@@ -40,11 +41,17 @@ public class SteerFactory {
 	}
 
 	public static SteerRequests createRequests() {
-		return KrakenX60SteerBuilder.buildRequests();
+		return switch (MOTOR_TYPE) {
+			case TALON_FX -> KrakenX60SteerBuilder.buildRequests();
+			case SPARK_MAX -> SparkMaxSteerBuilder.buildRequests();
+		};
 	}
 
 	public static SteerSignals createSignals(ControllableMotor steer) {
-		return KrakenX60SteerBuilder.buildSignals((TalonFXMotor) steer);
+		return switch (MOTOR_TYPE) {
+			case TALON_FX -> KrakenX60SteerBuilder.buildSignals((TalonFXMotor) steer);
+			case SPARK_MAX -> SparkMaxSteerBuilder.buildSignals((BrushlessSparkMAXMotor) steer);
+		};
 	}
 
 }

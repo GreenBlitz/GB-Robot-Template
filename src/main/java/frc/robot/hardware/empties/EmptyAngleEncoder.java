@@ -5,10 +5,11 @@ import frc.utils.angle2d.Angle2d;
 
 public class EmptyAngleEncoder extends EmptyDevice implements IAngleEncoder {
 
-  public EmptyAngleEncoder(String logPath) {
-    super(logPath);
-  }
+	public EmptyAngleEncoder(String logPath) {
+		super(logPath);
+	}
 
-  @Override
-  public void setPosition(Angle2d position) {}
+	@Override
+	public void setPosition(Angle2d position) {}
+
 }

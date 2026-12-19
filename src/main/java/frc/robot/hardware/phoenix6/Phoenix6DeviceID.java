@@ -4,16 +4,17 @@ import frc.robot.Robot;
 
 public record Phoenix6DeviceID(int id, BusChain busChain) {
 
-  public Phoenix6DeviceID(int id) {
-    this(id, BusChain.SYSTEMCORE_CAN_2);
-  }
+	public Phoenix6DeviceID(int id) {
+		this(id, BusChain.SYSTEMCORE_CAN_2);
+	}
 
-  public Phoenix6DeviceID(int id, BusChain busChain) {
-    this.id = id;
-    this.busChain = determineBusChain(busChain);
-  }
+	public Phoenix6DeviceID(int id, BusChain busChain) {
+		this.id = id;
+		this.busChain = determineBusChain(busChain);
+	}
 
-  public static BusChain determineBusChain(BusChain busChain) {
-    return Robot.ROBOT_TYPE.isSimulation() ? BusChain.SYSTEMCORE_CAN_2 : busChain;
-  }
+	public static BusChain determineBusChain(BusChain busChain) {
+		return Robot.ROBOT_TYPE.isSimulation() ? BusChain.SYSTEMCORE_CAN_2 : busChain;
+	}
+
 }

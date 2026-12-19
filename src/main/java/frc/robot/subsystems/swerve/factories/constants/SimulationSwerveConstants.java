@@ -6,18 +6,20 @@ import frc.utils.angle2d.Angle2d;
 
 public class SimulationSwerveConstants {
 
-  public static final double VELOCITY_AT_12_VOLTS_METERS_PER_SECOND = 4.133;
-  public static final Angle2d MAX_ANGULAR_VELOCITY_PER_SECOND = Angle2d.fromRadians(8.742);
+	public static final double VELOCITY_AT_12_VOLTS_METERS_PER_SECOND = 4.133;
+	public static final Angle2d MAX_ANGULAR_VELOCITY_PER_SECOND = Angle2d.fromRadians(8.742);
 
-  private static final PIDConstants TRANSLATION_METERS_PID_CONSTANTS = new PIDConstants(5.5, 0, 0);
-  private static final PIDConstants ROTATION_DEGREES_PID_CONSTANTS = new PIDConstants(5.5, 0, 0);
+	private static final PIDConstants TRANSLATION_METERS_PID_CONSTANTS = new PIDConstants(5.5, 0, 0);
+	private static final PIDConstants ROTATION_DEGREES_PID_CONSTANTS = new PIDConstants(5.5, 0, 0);
 
-  public static SwerveConstants getSwerveConstants(String logPath) {
-    return new SwerveConstants(
-        logPath,
-        VELOCITY_AT_12_VOLTS_METERS_PER_SECOND,
-        MAX_ANGULAR_VELOCITY_PER_SECOND,
-        TRANSLATION_METERS_PID_CONSTANTS,
-        ROTATION_DEGREES_PID_CONSTANTS);
-  }
+	public static SwerveConstants getSwerveConstants(String logPath) {
+		return new SwerveConstants(
+			logPath,
+			VELOCITY_AT_12_VOLTS_METERS_PER_SECOND,
+			MAX_ANGULAR_VELOCITY_PER_SECOND,
+			TRANSLATION_METERS_PID_CONSTANTS,
+			ROTATION_DEGREES_PID_CONSTANTS
+		);
+	}
+
 }

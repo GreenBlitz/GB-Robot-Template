@@ -25,36 +25,8 @@ public class Phoenix6RequestBuilder {
 		);
 	}
 
-	public static Phoenix6FeedForwardRequest buildPositionVoltageRequest(
-		PositionVoltage positionVoltage,
-		double defaultArbitraryFeedForward,
-		boolean enableFOC
-	) {
-		return new Phoenix6FeedForwardRequest(
-			Angle2d.fromRotations(positionVoltage.Position),
-			positionVoltage.withEnableFOC(enableFOC),
-			setPoint -> positionVoltage.withPosition(setPoint.getRotations()),
-			setFeedForward -> positionVoltage.withFeedForward(setFeedForward),
-			defaultArbitraryFeedForward
-		);
-	}
-
 	public static Phoenix6FeedForwardRequest buildVelocityVoltageRequest(
 		VelocityVoltage velocityVoltage,
-		double defaultArbitraryFeedForward,
-		boolean enableFOC
-	) {
-		return new Phoenix6FeedForwardRequest(
-			Angle2d.fromRotations(velocityVoltage.Velocity),
-			velocityVoltage.withEnableFOC(enableFOC),
-			setPoint -> velocityVoltage.withVelocity(setPoint.getRotations()),
-			velocityVoltage::withFeedForward,
-			defaultArbitraryFeedForward
-		);
-	}
-
-	public static Phoenix6FeedForwardRequest buildMotionMagicVelocityVoltageRequest(
-		MotionMagicVelocityVoltage velocityVoltage,
 		double defaultArbitraryFeedForward,
 		boolean enableFOC
 	) {

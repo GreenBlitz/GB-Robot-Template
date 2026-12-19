@@ -1,22 +1,16 @@
 //LimelightHelpers v1.14 (REQUIRES LLOS 2026.0 OR LATER)
 
 package frc.utils.limelight;
-
-
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.Arrays;
-import java.util.Map;
-
-
-import java.util.concurrent.ConcurrentHashMap;
-
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Jsonb;
 import org.wpilib.net.PortForwarder;
 import org.wpilib.math.geometry.*;
 import org.wpilib.math.util.Units;
 import org.wpilib.networktables.*;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * LimelightHelpers provides static methods and classes for interfacing with Limelight vision cameras in FRC.

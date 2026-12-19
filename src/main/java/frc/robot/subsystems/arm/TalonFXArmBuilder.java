@@ -22,7 +22,10 @@ import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N2;
 import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.SingleJointedArmSim;
 
@@ -34,6 +37,7 @@ public class TalonFXArmBuilder {
   private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
   private double arbitraryFeedForward = 0.0;
   private ArmSimulationConstants simulationConstants = null;
+  private LinearSystem<N2, N1, N2> armModel = null;
   private boolean enableFOC = true;
 
   public TalonFXArmBuilder() {
@@ -81,6 +85,7 @@ public class TalonFXArmBuilder {
   public TalonFXArmBuilder withSlotsConfig(
       Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
     this.config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
+    this.armModel = Models.singleJointedArmFromSysId(simulationSlotsConfig.kV,simulationSlotsConfig.kA);
     return this;
   }
 
@@ -111,6 +116,14 @@ public class TalonFXArmBuilder {
     return this;
   }
 
+  public TalonFXArmBuilder withSimulationFromPhysicalConstants(TalonFXFollowerConfig followerConfig, double gearing){
+    this.armModel = Models.singleJointedArmFromPhysicalConstants(
+            DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
+            simulationConstants.momentOfInertiaKgMeterSquared(),
+            gearing);
+    return this;
+  }
+
   public TalonFXArmBuilder withContinuesWrap() {
     config.ClosedLoopGeneral.ContinuousWrap = true;
     return this;
@@ -124,10 +137,10 @@ public class TalonFXArmBuilder {
   public DynamicMotionMagicArm buildDynamicMotionMagicArm(
       String logPath,
       Phoenix6DeviceID deviceID,
-      Angle2d maxVelocityRPS,
-      Angle2d maxAccelerationRPSSquared) {
-    config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
-    config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquared.getRotations();
+      Angle2d maxVelocityAPS,
+      Angle2d maxAccelerationAPSSquared) {
+    config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityAPS.getRotations();
+    config.MotionMagic.MotionMagicAcceleration = maxAccelerationAPSSquared.getRotations();
 
     TalonFXMotor motor = buildMotor(logPath, deviceID);
     ArmSignals signals = buildSignals(motor);
@@ -136,8 +149,8 @@ public class TalonFXArmBuilder {
         Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
             new DynamicMotionMagicVoltage(
                 signals.position().getLatestValue().getRotations(),
-                maxVelocityRPS.getRotations(),
-                maxAccelerationRPSSquared.getRotations()),
+                maxVelocityAPS.getRotations(),
+                maxAccelerationAPSSquared.getRotations()),
             arbitraryFeedForward,
             enableFOC);
 
@@ -148,8 +161,8 @@ public class TalonFXArmBuilder {
         buildVoltageRequest(),
         buildCurrentRequest(),
         positionRequest,
-        maxAccelerationRPSSquared,
-        maxVelocityRPS,
+        maxAccelerationAPSSquared,
+        maxVelocityAPS,
         config.Slot0.kG);
   }
 
@@ -247,10 +260,7 @@ public class TalonFXArmBuilder {
     }
     return new SingleJointedArmSimulation(
         new SingleJointedArmSim(
-            Models.singleJointedArmFromPhysicalConstants(
-                DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
-                simulationConstants.momentOfInertiaKgMeterSquared(),
-                gearing),
+            armModel,
             DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
             gearing,
             simulationConstants.armLengthMeters(),

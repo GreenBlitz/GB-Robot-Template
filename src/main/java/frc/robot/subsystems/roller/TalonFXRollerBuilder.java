@@ -21,7 +21,9 @@ import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.numbers.N1;
 import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.FlywheelSim;
 
@@ -33,6 +35,7 @@ public class TalonFXRollerBuilder {
   private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
   private double arbitraryFeedForward = 0.0;
   private boolean enableFOC = true;
+  private LinearSystem<N1, N1, N1> rollerModel = null;
   private RollerSimulationConstants simulationConstants = null;
 
   public TalonFXRollerBuilder() {
@@ -93,6 +96,10 @@ public class TalonFXRollerBuilder {
     return this;
   }
 
+  public TalonFXFollowerConfig withSimulationFromPhysicalConstants(){
+    this.rollerModel =
+  }
+
   public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
     TalonFXMotor motor = buildMotor(logPath, deviceID);
     return new Roller(logPath, motor, buildSignals(motor), buildVoltageRequest());
@@ -134,7 +141,7 @@ public class TalonFXRollerBuilder {
     return motor;
   }
 
-  private MechanismSimulation buildSimulation() {
+  private FlywheelSimulation buildSimulation() {
     if (simulationConstants == null) {
       return null;
     }

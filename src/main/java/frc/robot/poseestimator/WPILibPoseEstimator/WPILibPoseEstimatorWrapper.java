@@ -191,8 +191,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		lastOdometryData.getIMUOrientation()
 			.ifPresent(
 				(imuOrientation) -> Logger.recordOutput(
-					logPath + "/isTilted",
-					PoseUtil.isTilted(
+					logPath + "/isRobotTilted",
+					PoseUtil.isRobotTilted(
 						Angle2d.fromRadians(imuOrientation.getX()),
 						Angle2d.fromRadians(imuOrientation.getY()),
 						WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_ROLL,

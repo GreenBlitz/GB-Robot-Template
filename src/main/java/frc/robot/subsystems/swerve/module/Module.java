@@ -21,13 +21,14 @@ import frc.utils.calibration.sysid.SysIdCalibrator;
 import org.littletonrobotics.junction.Logger;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 public class Module {
 
 	private final ModuleSpecificConstants constants;
 
-	private final IAngleEncoder encoder;
-	private final EncoderSignals encoderSignals;
+	private final Optional<IAngleEncoder> encoder;
+	private final Optional<EncoderSignals> encoderSignals;
 
 	private final ControllableMotor steer;
 	private final SteerRequests steerRequests;
@@ -57,8 +58,8 @@ public class Module {
 	) {
 		this.constants = constants;
 
-		this.encoder = encoder;
-		this.encoderSignals = encoderSignals;
+		this.encoder = Optional.of(encoder);
+		this.encoderSignals = Optional.of(encoderSignals);
 
 		this.steer = steer;
 		this.steerRequests = steerRequests;
@@ -76,6 +77,37 @@ public class Module {
 
 		updateInputs();
 		resetSteerByEncoder();
+	}
+
+	public Module(
+		ModuleSpecificConstants constants,
+		ControllableMotor steer,
+		SteerRequests steerRequests,
+		SteerSignals steerSignals,
+		ControllableMotor drive,
+		DriveRequests driveRequests,
+		DriveSignals driveSignals
+	) {
+		this.constants = constants;
+
+		this.encoder = Optional.empty();
+		this.encoderSignals = Optional.empty();
+
+		this.steer = steer;
+		this.steerRequests = steerRequests;
+		this.steerSignals = steerSignals;
+
+		this.drive = drive;
+		this.driveRequests = driveRequests;
+		this.driveSignals = driveSignals;
+
+		this.targetState = new SwerveModuleState();
+		this.startingSteerPosition = new Angle2d();
+		this.isClosedLoop = ModuleConstants.DEFAULT_IS_CLOSE_LOOP;
+		this.moduleInputs = new ModuleInputsAutoLogged();
+		this.driveInputs = new DriveInputsAutoLogged();
+
+		updateInputs();
 	}
 
 	public ModuleSpecificConstants getConstants() {
@@ -116,7 +148,9 @@ public class Module {
 		steer.updateSimulation();
 		drive.updateSimulation();
 
-		encoder.updateInputs(encoderSignals.position());
+		if (encoder.isPresent() && encoderSignals.isPresent()) {
+			encoder.get().updateInputs(encoderSignals.get().position());
+		}
 		steer.updateInputs(steerSignals.position(), steerSignals.velocity(), steerSignals.current(), steerSignals.voltage());
 		drive.updateInputs(driveSignals.position(), driveSignals.velocity(), driveSignals.current(), driveSignals.voltage());
 
@@ -143,8 +177,10 @@ public class Module {
 	}
 
 	public void resetSteerByEncoder() {
-		startingSteerPosition = encoderSignals.position().getLatestValue();
-		steer.resetPosition(startingSteerPosition);
+		if (encoder.isPresent() && encoderSignals.isPresent()) {
+			startingSteerPosition = encoderSignals.get().position().getLatestValue();
+			steer.resetPosition(startingSteerPosition);
+		}
 	}
 
 

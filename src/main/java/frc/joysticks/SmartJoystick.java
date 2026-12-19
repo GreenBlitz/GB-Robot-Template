@@ -4,10 +4,12 @@ import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.constants.MathConstants;
 import frc.robot.Robot;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
+import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 
 public class SmartJoystick {
@@ -54,10 +56,10 @@ public class SmartJoystick {
 		this.L3 = button(ButtonID.L3);
 		this.R3 = button(ButtonID.R3);
 
-		this.POV_UP = pov(0);
-		this.POV_RIGHT = pov(90);
-		this.POV_DOWN = pov(180);
-		this.POV_LEFT = pov(270);
+		this.POV_UP = pov(MathConstants.ZERO_DEGREES);
+		this.POV_RIGHT = pov(MathConstants.COUNTER_CLOCKWISE_90DEG);
+		this.POV_DOWN = pov(MathConstants.COUNTER_CLOCKWISE_180DEG);
+		this.POV_LEFT = pov(Angle2d.fromDegrees(270));
 
 		this.LEFT_X = new Axis(this, AxisID.LEFT_X, deadzone);
 		this.LEFT_Y = new Axis(this, AxisID.LEFT_Y, deadzone);
@@ -73,14 +75,11 @@ public class SmartJoystick {
 	}
 
 	private Trigger button(ButtonID map) {
-		return new Trigger(() -> {
-			JoystickType type = getType();
-			return type != JoystickType.NONE && joystick.getRawButton(map.getId(type));
-		});
+		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getRawButton(map.getId(getType())));
 	}
 
-	private Trigger pov(int angle) {
-		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getPOV() == angle);
+	private Trigger pov(Angle2d angle) {
+		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getPOV() == angle.getDegrees());
 	}
 
 	public JoystickType getType() {

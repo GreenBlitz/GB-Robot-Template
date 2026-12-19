@@ -17,7 +17,7 @@ public enum JoystickType {
 		if (name.contains("xbox")) {
 			return XBOX;
 		}
-		if (name.contains("wireless controller") || name.contains("dualsense")) {
+		if (name.contains("dualsense")) {
 			return PS5;
 		}
 		return NONE;

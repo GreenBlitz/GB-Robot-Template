@@ -16,7 +16,7 @@ public class LimelightStdDevCalculations {
       StandardDeviations2D stdDevAdditions) {
     return () ->
         byExponentialTagDistanceDividedByPoweredVisibleTags(
-            limelight.getMT1RawData().tagCount(),
+            limelight.getMT1RawData().tagCount,
             limelight.getMT1PrimaryTagPoseInCameraSpace().getTranslation().getNorm(),
             tagDistanceFactors,
             stdDevFactors,

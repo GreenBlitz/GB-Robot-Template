@@ -88,14 +88,14 @@ public class Limelight
         for (LimelightHelpers.RawDetection rawDetection : getRawDetections()) {
           if (neuralDetectionFilter.apply(rawDetection)) {
             pipeline
-                .getDetectedObjectType(rawDetection.classId())
+                .getDetectedObjectType(rawDetection.classId)
                 .ifPresent(objectType -> {
                   DetectedObjectObservation observation =
                       ObjectDetectionMath.getDetectedObjectObservation(
                           robotRelativeCameraPose,
                           objectType,
-                          Angle2d.fromDegrees(rawDetection.txnc()),
-                          Angle2d.fromDegrees(rawDetection.tync()),
+                          Angle2d.fromDegrees(rawDetection.txnc),
+                          Angle2d.fromDegrees(rawDetection.tync),
                           getTarget2dTimestampSeconds(getTarget2dValues()));
 
                   if (doesObservationExist(observation)) {
@@ -128,8 +128,8 @@ public class Limelight
                       ObjectDetectionMath.getDetectedObjectObservation(
                           robotRelativeCameraPose,
                           objectType,
-                          Angle2d.fromDegrees(rawTarget.txnc()),
-                          Angle2d.fromDegrees(rawTarget.tync()),
+                          Angle2d.fromDegrees(rawTarget.txnc),
+                          Angle2d.fromDegrees(rawTarget.tync),
                           getTarget2dTimestampSeconds(getTarget2dValues()));
 
                   if (doesObservationExist(observation)) {
@@ -153,8 +153,8 @@ public class Limelight
 
       mt1PoseObservation =
           new RobotPoseObservation(
-              getMT1RawData().timestampSeconds(),
-              getMT1RawData().pose(),
+              getMT1RawData().timestampSeconds,
+              getMT1RawData().pose,
               calculateMT1StdDevs.get(),
               name);
       if (doesObservationExist(mt1PoseObservation)) {
@@ -173,8 +173,8 @@ public class Limelight
 
       mt2PoseObservation =
           new RobotPoseObservation(
-              getMT2RawData().timestampSeconds(),
-              getMT2RawData().pose(),
+              getMT2RawData().timestampSeconds,
+              getMT2RawData().pose,
               calculateMT2StdDevs.get(),
               name);
       if (doesObservationExist(mt2PoseObservation)) {

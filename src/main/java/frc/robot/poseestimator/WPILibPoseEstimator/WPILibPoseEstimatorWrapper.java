@@ -265,9 +265,9 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			: visionObservation.stdDevs().asColumnVector();
 	}
 
-	private Optional<Angle2d> getEstimatedPoseToIMUYawDifference(Optional<Angle2d> gyroYaw, double timestampSeconds) {
+	private Optional<Angle2d> getEstimatedPoseToIMUYawDifference(Optional<Angle2d> imuYaw, double timestampSeconds) {
 		return getEstimatedPoseAtTimestamp(timestampSeconds)
-			.flatMap(estimatedPose -> gyroYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
+			.flatMap(estimatedPose -> imuYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
 	}
 
 	private Pose2d getPredictedOdometryPose() {

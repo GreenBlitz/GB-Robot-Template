@@ -1,35 +1,20 @@
 //LimelightHelpers v1.14 (REQUIRES LLOS 2026.0 OR LATER)
 
 package frc.utils.limelight;
-
-import org.wpilib.networktables.DoubleArrayEntry;
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableEntry;
-import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.networktables.TimestampedDoubleArray;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation3d;
+import io.avaje.jsonb.Json;
+import io.avaje.jsonb.Jsonb;
+import org.wpilib.net.PortForwarder;
+import org.wpilib.math.geometry.*;
 import org.wpilib.math.util.Units;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.networktables.*;
 
 import java.util.Arrays;
 import java.util.Map;
-
-//import com.fasterxml.jackson.annotation.JsonFormat;
-//import com.fasterxml.jackson.annotation.JsonFormat.Shape;
-//import com.fasterxml.jackson.annotation.JsonProperty;
-//import com.fasterxml.jackson.core.JsonProcessingException;
-//import com.fasterxml.jackson.databind.DeserializationFeature;
-//import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.concurrent.ConcurrentHashMap;
-import org.wpilib.net.PortForwarder;
 
 /**
- * LimelightHelpers provides static methods and classes for interfacing with Limelight vision cameras in FRC. This library supports all Limelight
- * features including AprilTag tracking, Neural Networks, and standard color/retroreflective tracking.
+ * LimelightHelpers provides static methods and classes for interfacing with Limelight vision cameras in FRC.
+ * This library supports all Limelight features including AprilTag tracking, Neural Networks, and standard color/retroreflective tracking.
  */
 public class LimelightHelpers {
 
@@ -38,602 +23,612 @@ public class LimelightHelpers {
 	/**
 	 * Represents a Color/Retroreflective Target Result extracted from JSON Output
 	 */
-//	public static class LimelightTarget_Retro {
-//
-//		@JsonProperty("t6c_ts")
-//		private double[] cameraPose_TargetSpace;
-//
-//		@JsonProperty("t6r_fs")
-//		private double[] robotPose_FieldSpace;
-//
-//		@JsonProperty("t6r_ts")
-//		private double[] robotPose_TargetSpace;
-//
-//		@JsonProperty("t6t_cs")
-//		private double[] targetPose_CameraSpace;
-//
-//		@JsonProperty("t6t_rs")
-//		private double[] targetPose_RobotSpace;
-//
-//		public Pose3d getCameraPose_TargetSpace() {
-//			return toPose3D(cameraPose_TargetSpace);
-//		}
-//
-//		public Pose3d getRobotPose_FieldSpace() {
-//			return toPose3D(robotPose_FieldSpace);
-//		}
-//
-//		public Pose3d getRobotPose_TargetSpace() {
-//			return toPose3D(robotPose_TargetSpace);
-//		}
-//
-//		public Pose3d getTargetPose_CameraSpace() {
-//			return toPose3D(targetPose_CameraSpace);
-//		}
-//
-//		public Pose3d getTargetPose_RobotSpace() {
-//			return toPose3D(targetPose_RobotSpace);
-//		}
-//
-//		public Pose2d getCameraPose_TargetSpace2D() {
-//			return toPose2D(cameraPose_TargetSpace);
-//		}
-//
-//		public Pose2d getRobotPose_FieldSpace2D() {
-//			return toPose2D(robotPose_FieldSpace);
-//		}
-//
-//		public Pose2d getRobotPose_TargetSpace2D() {
-//			return toPose2D(robotPose_TargetSpace);
-//		}
-//
-//		public Pose2d getTargetPose_CameraSpace2D() {
-//			return toPose2D(targetPose_CameraSpace);
-//		}
-//
-//		public Pose2d getTargetPose_RobotSpace2D() {
-//			return toPose2D(targetPose_RobotSpace);
-//		}
-//
-//		@JsonProperty("ta")
-//		public double ta;
-//
-//		@JsonProperty("tx")
-//		public double tx;
-//
-//		@JsonProperty("ty")
-//		public double ty;
-//
-//		@JsonProperty("txp")
-//		public double tx_pixels;
-//
-//		@JsonProperty("typ")
-//		public double ty_pixels;
-//
-//		@JsonProperty("tx_nocross")
-//		public double tx_nocrosshair;
-//
-//		@JsonProperty("ty_nocross")
-//		public double ty_nocrosshair;
-//
-//		@JsonProperty("ts")
-//		public double ts;
-//
-//		public LimelightTarget_Retro() {
-//			cameraPose_TargetSpace = new double[6];
-//			robotPose_FieldSpace = new double[6];
-//			robotPose_TargetSpace = new double[6];
-//			targetPose_CameraSpace = new double[6];
-//			targetPose_RobotSpace = new double[6];
-//		}
-//
-//	}
+	public static class LimelightTarget_Retro {
+
+		@Json.Property("t6c_ts")
+		private double[] cameraPose_TargetSpace;
+
+		@Json.Property("t6r_fs")
+		private double[] robotPose_FieldSpace;
+
+		@Json.Property("t6r_ts")
+		private  double[] robotPose_TargetSpace;
+
+		@Json.Property("t6t_cs")
+		private double[] targetPose_CameraSpace;
+
+		@Json.Property("t6t_rs")
+		private double[] targetPose_RobotSpace;
+
+		public Pose3d getCameraPose_TargetSpace()
+		{
+			return toPose3D(cameraPose_TargetSpace);
+		}
+		public Pose3d getRobotPose_FieldSpace()
+		{
+			return toPose3D(robotPose_FieldSpace);
+		}
+		public Pose3d getRobotPose_TargetSpace()
+		{
+			return toPose3D(robotPose_TargetSpace);
+		}
+		public Pose3d getTargetPose_CameraSpace()
+		{
+			return toPose3D(targetPose_CameraSpace);
+		}
+		public Pose3d getTargetPose_RobotSpace()
+		{
+			return toPose3D(targetPose_RobotSpace);
+		}
+
+		public Pose2d getCameraPose_TargetSpace2D()
+		{
+			return toPose2D(cameraPose_TargetSpace);
+		}
+		public Pose2d getRobotPose_FieldSpace2D()
+		{
+			return toPose2D(robotPose_FieldSpace);
+		}
+		public Pose2d getRobotPose_TargetSpace2D()
+		{
+			return toPose2D(robotPose_TargetSpace);
+		}
+		public Pose2d getTargetPose_CameraSpace2D()
+		{
+			return toPose2D(targetPose_CameraSpace);
+		}
+		public Pose2d getTargetPose_RobotSpace2D()
+		{
+			return toPose2D(targetPose_RobotSpace);
+		}
+
+		@Json.Property("ta")
+		public double ta;
+
+		@Json.Property("tx")
+		public double tx;
+
+		@Json.Property("ty")
+		public double ty;
+
+		@Json.Property("txp")
+		public double tx_pixels;
+
+		@Json.Property("typ")
+		public double ty_pixels;
+
+		@Json.Property("tx_nocross")
+		public double tx_nocrosshair;
+
+		@Json.Property("ty_nocross")
+		public double ty_nocrosshair;
+
+		@Json.Property("ts")
+		public double ts;
+
+		public LimelightTarget_Retro() {
+			cameraPose_TargetSpace = new double[6];
+			robotPose_FieldSpace = new double[6];
+			robotPose_TargetSpace = new double[6];
+			targetPose_CameraSpace = new double[6];
+			targetPose_RobotSpace = new double[6];
+		}
+
+	}
 
 	/**
 	 * Represents an AprilTag/Fiducial Target Result extracted from JSON Output
 	 */
-//	public static class LimelightTarget_Fiducial {
-//
-//		@JsonProperty("fID")
-//		public double fiducialID;
-//
-//		@JsonProperty("fam")
-//		public String fiducialFamily;
-//
-//		@JsonProperty("t6c_ts")
-//		private double[] cameraPose_TargetSpace;
-//
-//		@JsonProperty("t6r_fs")
-//		private double[] robotPose_FieldSpace;
-//
-//		@JsonProperty("t6r_ts")
-//		private double[] robotPose_TargetSpace;
-//
-//		@JsonProperty("t6t_cs")
-//		private double[] targetPose_CameraSpace;
-//
-//		@JsonProperty("t6t_rs")
-//		private double[] targetPose_RobotSpace;
-//
-//		public Pose3d getCameraPose_TargetSpace() {
-//			return toPose3D(cameraPose_TargetSpace);
-//		}
-//
-//		public Pose3d getRobotPose_FieldSpace() {
-//			return toPose3D(robotPose_FieldSpace);
-//		}
-//
-//		public Pose3d getRobotPose_TargetSpace() {
-//			return toPose3D(robotPose_TargetSpace);
-//		}
-//
-//		public Pose3d getTargetPose_CameraSpace() {
-//			return toPose3D(targetPose_CameraSpace);
-//		}
-//
-//		public Pose3d getTargetPose_RobotSpace() {
-//			return toPose3D(targetPose_RobotSpace);
-//		}
-//
-//		public Pose2d getCameraPose_TargetSpace2D() {
-//			return toPose2D(cameraPose_TargetSpace);
-//		}
-//
-//		public Pose2d getRobotPose_FieldSpace2D() {
-//			return toPose2D(robotPose_FieldSpace);
-//		}
-//
-//		public Pose2d getRobotPose_TargetSpace2D() {
-//			return toPose2D(robotPose_TargetSpace);
-//		}
-//
-//		public Pose2d getTargetPose_CameraSpace2D() {
-//			return toPose2D(targetPose_CameraSpace);
-//		}
-//
-//		public Pose2d getTargetPose_RobotSpace2D() {
-//			return toPose2D(targetPose_RobotSpace);
-//		}
-//
-//		@JsonProperty("ta")
-//		public double ta;
-//
-//		@JsonProperty("tx")
-//		public double tx;
-//
-//		@JsonProperty("ty")
-//		public double ty;
-//
-//		@JsonProperty("txp")
-//		public double tx_pixels;
-//
-//		@JsonProperty("typ")
-//		public double ty_pixels;
-//
-//		@JsonProperty("tx_nocross")
-//		public double tx_nocrosshair;
-//
-//		@JsonProperty("ty_nocross")
-//		public double ty_nocrosshair;
-//
-//		@JsonProperty("ts")
-//		public double ts;
-//
-//		public LimelightTarget_Fiducial() {
-//			cameraPose_TargetSpace = new double[6];
-//			robotPose_FieldSpace = new double[6];
-//			robotPose_TargetSpace = new double[6];
-//			targetPose_CameraSpace = new double[6];
-//			targetPose_RobotSpace = new double[6];
-//		}
-//
-//	}
+	public static class LimelightTarget_Fiducial {
+
+		@Json.Property("fID")
+		public double fiducialID;
+
+		@Json.Property("fam")
+		public String fiducialFamily;
+
+		@Json.Property("t6c_ts")
+		private double[] cameraPose_TargetSpace;
+
+		@Json.Property("t6r_fs")
+		private double[] robotPose_FieldSpace;
+
+		@Json.Property("t6r_ts")
+		private double[] robotPose_TargetSpace;
+
+		@Json.Property("t6t_cs")
+		private double[] targetPose_CameraSpace;
+
+		@Json.Property("t6t_rs")
+		private double[] targetPose_RobotSpace;
+
+		public Pose3d getCameraPose_TargetSpace()
+		{
+			return toPose3D(cameraPose_TargetSpace);
+		}
+		public Pose3d getRobotPose_FieldSpace()
+		{
+			return toPose3D(robotPose_FieldSpace);
+		}
+		public Pose3d getRobotPose_TargetSpace()
+		{
+			return toPose3D(robotPose_TargetSpace);
+		}
+		public Pose3d getTargetPose_CameraSpace()
+		{
+			return toPose3D(targetPose_CameraSpace);
+		}
+		public Pose3d getTargetPose_RobotSpace()
+		{
+			return toPose3D(targetPose_RobotSpace);
+		}
+
+		public Pose2d getCameraPose_TargetSpace2D()
+		{
+			return toPose2D(cameraPose_TargetSpace);
+		}
+		public Pose2d getRobotPose_FieldSpace2D()
+		{
+			return toPose2D(robotPose_FieldSpace);
+		}
+		public Pose2d getRobotPose_TargetSpace2D()
+		{
+			return toPose2D(robotPose_TargetSpace);
+		}
+		public Pose2d getTargetPose_CameraSpace2D()
+		{
+			return toPose2D(targetPose_CameraSpace);
+		}
+		public Pose2d getTargetPose_RobotSpace2D()
+		{
+			return toPose2D(targetPose_RobotSpace);
+		}
+
+		@Json.Property("ta")
+		public double ta;
+
+		@Json.Property("tx")
+		public double tx;
+
+		@Json.Property("ty")
+		public double ty;
+
+		@Json.Property("txp")
+		public double tx_pixels;
+
+		@Json.Property("typ")
+		public double ty_pixels;
+
+		@Json.Property("tx_nocross")
+		public double tx_nocrosshair;
+
+		@Json.Property("ty_nocross")
+		public double ty_nocrosshair;
+
+		@Json.Property("ts")
+		public double ts;
+
+		public LimelightTarget_Fiducial() {
+			cameraPose_TargetSpace = new double[6];
+			robotPose_FieldSpace = new double[6];
+			robotPose_TargetSpace = new double[6];
+			targetPose_CameraSpace = new double[6];
+			targetPose_RobotSpace = new double[6];
+		}
+	}
 
 	/**
 	 * Represents a Barcode Target Result extracted from JSON Output
 	 */
-//	public static class LimelightTarget_Barcode {
-//
-//		/**
-//		 * Barcode family type (e.g. "QR", "DataMatrix", etc.)
-//		 */
-//		@JsonProperty("fam")
-//		public String family;
-//
-//		/**
-//		 * Gets the decoded data content of the barcode
-//		 */
-//		@JsonProperty("data")
-//		public String data;
-//
-//		@JsonProperty("txp")
-//		public double tx_pixels;
-//
-//		@JsonProperty("typ")
-//		public double ty_pixels;
-//
-//		@JsonProperty("tx")
-//		public double tx;
-//
-//		@JsonProperty("ty")
-//		public double ty;
-//
-//		@JsonProperty("tx_nocross")
-//		public double tx_nocrosshair;
-//
-//		@JsonProperty("ty_nocross")
-//		public double ty_nocrosshair;
-//
-//		@JsonProperty("ta")
-//		public double ta;
-//
-//		@JsonProperty("pts")
-//		public double[][] corners;
-//
-//		public LimelightTarget_Barcode() {}
-//
-//		public String getFamily() {
-//			return family;
-//		}
-//
-//	}
+	public static class LimelightTarget_Barcode {
+
+		/**
+		 * Barcode family type (e.g. "QR", "DataMatrix", etc.)
+		 */
+		@Json.Property("fam")
+		public String family;
+
+		/**
+		 * Gets the decoded data content of the barcode
+		 */
+		@Json.Property("data")
+		public String data;
+
+		@Json.Property("txp")
+		public double tx_pixels;
+
+		@Json.Property("typ")
+		public double ty_pixels;
+
+		@Json.Property("tx")
+		public double tx;
+
+		@Json.Property("ty")
+		public double ty;
+
+		@Json.Property("tx_nocross")
+		public double tx_nocrosshair;
+
+		@Json.Property("ty_nocross")
+		public double ty_nocrosshair;
+
+		@Json.Property("ta")
+		public double ta;
+
+		@Json.Property("pts")
+		public double[][] corners;
+
+		public LimelightTarget_Barcode() {
+		}
+
+		public String getFamily() {
+			return family;
+		}
+	}
 
 	/**
 	 * Represents a Neural Classifier Pipeline Result extracted from JSON Output
 	 */
-//	public static class LimelightTarget_Classifier {
-//
-//		@JsonProperty("class")
-//		public String className;
-//
-//		@JsonProperty("classID")
-//		public double classID;
-//
-//		@JsonProperty("conf")
-//		public double confidence;
-//
-//		@JsonProperty("zone")
-//		public double zone;
-//
-//		@JsonProperty("tx")
-//		public double tx;
-//
-//		@JsonProperty("txp")
-//		public double tx_pixels;
-//
-//		@JsonProperty("ty")
-//		public double ty;
-//
-//		@JsonProperty("typ")
-//		public double ty_pixels;
-//
-//		public LimelightTarget_Classifier() {}
-//
-//	}
+	public static class LimelightTarget_Classifier {
+
+		@Json.Property("class")
+		public String className;
+
+		@Json.Property("classID")
+		public double classID;
+
+		@Json.Property("conf")
+		public double confidence;
+
+		@Json.Property("zone")
+		public double zone;
+
+		@Json.Property("tx")
+		public double tx;
+
+		@Json.Property("txp")
+		public double tx_pixels;
+
+		@Json.Property("ty")
+		public double ty;
+
+		@Json.Property("typ")
+		public double ty_pixels;
+
+		public  LimelightTarget_Classifier() {
+		}
+	}
 
 	/**
 	 * Represents a Neural Detector Pipeline Result extracted from JSON Output
 	 */
-//	public static class LimelightTarget_Detector {
-//
-//		@JsonProperty("class")
-//		public String className;
-//
-//		@JsonProperty("classID")
-//		public double classID;
-//
-//		@JsonProperty("conf")
-//		public double confidence;
-//
-//		@JsonProperty("ta")
-//		public double ta;
-//
-//		@JsonProperty("tx")
-//		public double tx;
-//
-//		@JsonProperty("ty")
-//		public double ty;
-//
-//		@JsonProperty("txp")
-//		public double tx_pixels;
-//
-//		@JsonProperty("typ")
-//		public double ty_pixels;
-//
-//		@JsonProperty("tx_nocross")
-//		public double tx_nocrosshair;
-//
-//		@JsonProperty("ty_nocross")
-//		public double ty_nocrosshair;
-//
-//		public LimelightTarget_Detector() {}
-//
-//	}
+	public static class LimelightTarget_Detector {
+
+		@Json.Property("class")
+		public String className;
+
+		@Json.Property("classID")
+		public double classID;
+
+		@Json.Property("conf")
+		public double confidence;
+
+		@Json.Property("ta")
+		public double ta;
+
+		@Json.Property("tx")
+		public double tx;
+
+		@Json.Property("ty")
+		public double ty;
+
+		@Json.Property("txp")
+		public double tx_pixels;
+
+		@Json.Property("typ")
+		public double ty_pixels;
+
+		@Json.Property("tx_nocross")
+		public double tx_nocrosshair;
+
+		@Json.Property("ty_nocross")
+		public double ty_nocrosshair;
+
+		public LimelightTarget_Detector() {
+		}
+	}
 
 	/**
 	 * Represents hardware statistics from the Limelight.
 	 */
-//	public static class HardwareReport {
-//
-//		@JsonProperty("cid")
-//		public String cameraId;
-//
-//		@JsonProperty("cpu")
-//		public double cpuUsage;
-//
-//		@JsonProperty("dfree")
-//		public double diskFree;
-//
-//		@JsonProperty("dtot")
-//		public double diskTotal;
-//
-//		@JsonProperty("ram")
-//		public double ramUsage;
-//
-//		@JsonProperty("temp")
-//		public double temperature;
-//
-//		public HardwareReport() {}
-//
-//	}
+	public static class HardwareReport {
+		@Json.Property("cid")
+		public String cameraId;
+
+		@Json.Property("cpu")
+		public double cpuUsage;
+
+		@Json.Property("dfree")
+		public double diskFree;
+
+		@Json.Property("dtot")
+		public double diskTotal;
+
+		@Json.Property("ram")
+		public double ramUsage;
+
+		@Json.Property("temp")
+		public double temperature;
+
+		public HardwareReport() {
+		}
+	}
 
 	/**
 	 * Represents IMU data from the JSON results.
 	 */
-//	public static class IMUResults {
-//
-//		@JsonProperty("data")
-//		public double[] data;
-//
-//		@JsonProperty("quat")
-//		public double[] quaternion;
-//
-//		@JsonProperty("yaw")
-//		public double yaw;
-//
-//		// Parsed from data array
-//		public double robotYaw;
-//		public double roll;
-//		public double pitch;
-//		public double rawYaw;
-//		public double gyroZ;
-//		public double gyroX;
-//		public double gyroY;
-//		public double accelZ;
-//		public double accelX;
-//		public double accelY;
-//
-//		public IMUResults() {
-//			data = new double[0];
-//			quaternion = new double[4];
-//		}
-//
-//		public void parseDataArray() {
-//			if (data != null && data.length >= 10) {
-//				robotYaw = data[0];
-//				roll = data[1];
-//				pitch = data[2];
-//				rawYaw = data[3];
-//				gyroZ = data[4];
-//				gyroX = data[5];
-//				gyroY = data[6];
-//				accelZ = data[7];
-//				accelX = data[8];
-//				accelY = data[9];
-//			}
-//		}
-//
-//	}
+	public static class IMUResults {
+		@Json.Property("data")
+		public double[] data;
+
+		@Json.Property("quat")
+		public double[] quaternion;
+
+		@Json.Property("yaw")
+		public double yaw;
+
+		// Parsed from data array
+		public double robotYaw;
+		public double roll;
+		public double pitch;
+		public double rawYaw;
+		public double gyroZ;
+		public double gyroX;
+		public double gyroY;
+		public double accelZ;
+		public double accelX;
+		public double accelY;
+
+		public IMUResults() {
+			data = new double[0];
+			quaternion = new double[4];
+		}
+
+		public void parseDataArray() {
+			if (data != null && data.length >= 10) {
+				robotYaw = data[0];
+				roll = data[1];
+				pitch = data[2];
+				rawYaw = data[3];
+				gyroZ = data[4];
+				gyroX = data[5];
+				gyroY = data[6];
+				accelZ = data[7];
+				accelX = data[8];
+				accelY = data[9];
+			}
+		}
+	}
 
 	/**
 	 * Represents capture rewind buffer statistics.
 	 */
-//	public static class RewindStats {
-//
-//		@JsonProperty("bufferUsage")
-//		public double bufferUsage;
-//
-//		@JsonProperty("enabled")
-//		public int enabled;
-//
-//		@JsonProperty("flushing")
-//		public int flushing;
-//
-//		@JsonProperty("frameCount")
-//		public int frameCount;
-//
-//		@JsonProperty("latpen")
-//		public int latencyPenalty;
-//
-//		@JsonProperty("storedSeconds")
-//		public double storedSeconds;
-//
-//		public RewindStats() {}
-//
-//	}
+	public static class RewindStats {
+		@Json.Property("bufferUsage")
+		public double bufferUsage;
+
+		@Json.Property("enabled")
+		public int enabled;
+
+		@Json.Property("flushing")
+		public int flushing;
+
+		@Json.Property("frameCount")
+		public int frameCount;
+
+		@Json.Property("latpen")
+		public int latencyPenalty;
+
+		@Json.Property("storedSeconds")
+		public double storedSeconds;
+
+		public RewindStats() {
+		}
+	}
 
 	/**
 	 * Limelight Results object, parsed from a Limelight's JSON results output.
 	 */
-//	public static class LimelightResults {
-//
-//		public String error;
-//
-//		@JsonProperty("pID")
-//		public double pipelineID;
-//
-//		@JsonProperty("tl")
-//		public double latency_pipeline;
-//
-//		@JsonProperty("cl")
-//		public double latency_capture;
-//
-//		public double latency_jsonParse;
-//
-//		@JsonProperty("ts")
-//		public double timestamp_LIMELIGHT_publish;
-//
-//		@JsonProperty("ts_rio")
-//		public double timestamp_RIOFPGA_capture;
-//
-//		@JsonProperty("ts_nt")
-//		public long timestamp_nt;
-//
-//		@JsonProperty("ts_sys")
-//		public long timestamp_sys;
-//
-//		@JsonProperty("ts_us")
-//		public long timestamp_us;
-//
-//		@JsonProperty("v")
-//		@JsonFormat(shape = Shape.NUMBER)
-//		public boolean valid;
-//
-//		@JsonProperty("pTYPE")
-//		public String pipelineType;
-//
-//		@JsonProperty("tx")
-//		public double tx;
-//
-//		@JsonProperty("ty")
-//		public double ty;
-//
-//		@JsonProperty("txnc")
-//		public double tx_nocrosshair;
-//
-//		@JsonProperty("tync")
-//		public double ty_nocrosshair;
-//
-//		@JsonProperty("ta")
-//		public double ta;
-//
-//		@JsonProperty("botpose")
-//		public double[] botpose;
-//
-//		@JsonProperty("botpose_wpired")
-//		public double[] botpose_wpired;
-//
-//		@JsonProperty("botpose_wpiblue")
-//		public double[] botpose_wpiblue;
-//
-//		@JsonProperty("botpose_tagcount")
-//		public double botpose_tagcount;
-//
-//		@JsonProperty("botpose_span")
-//		public double botpose_span;
-//
-//		@JsonProperty("botpose_avgdist")
-//		public double botpose_avgdist;
-//
-//		@JsonProperty("botpose_avgarea")
-//		public double botpose_avgarea;
-//
-//		@JsonProperty("botpose_orb")
-//		public double[] botpose_orb;
-//
-//		@JsonProperty("botpose_orb_wpiblue")
-//		public double[] botpose_orb_wpiblue;
-//
-//		@JsonProperty("botpose_orb_wpired")
-//		public double[] botpose_orb_wpired;
-//
-//		@JsonProperty("t6c_rs")
-//		public double[] camerapose_robotspace;
-//
-//		@JsonProperty("hw")
-//		public HardwareReport hardware;
-//
-//		@JsonProperty("imu")
-//		public IMUResults imuResults;
-//
-//		@JsonProperty("rewind")
-//		public RewindStats rewindStats;
-//
-//		@JsonProperty("PythonOut")
-//		public double[] pythonOutput;
-//
-//		public Pose3d getBotPose3d() {
-//			return toPose3D(botpose);
-//		}
-//
-//		public Pose3d getBotPose3d_wpiRed() {
-//			return toPose3D(botpose_wpired);
-//		}
-//
-//		public Pose3d getBotPose3d_wpiBlue() {
-//			return toPose3D(botpose_wpiblue);
-//		}
-//
-//		public Pose2d getBotPose2d() {
-//			return toPose2D(botpose);
-//		}
-//
-//		public Pose2d getBotPose2d_wpiRed() {
-//			return toPose2D(botpose_wpired);
-//		}
-//
-//		public Pose2d getBotPose2d_wpiBlue() {
-//			return toPose2D(botpose_wpiblue);
-//		}
-//
-//		@JsonProperty("Retro")
-//		public LimelightTarget_Retro[] targets_Retro;
-//
-//		@JsonProperty("Fiducial")
-//		public LimelightTarget_Fiducial[] targets_Fiducials;
-//
-//		@JsonProperty("Classifier")
-//		public LimelightTarget_Classifier[] targets_Classifier;
-//
-//		@JsonProperty("Detector")
-//		public LimelightTarget_Detector[] targets_Detector;
-//
-//		@JsonProperty("Barcode")
-//		public LimelightTarget_Barcode[] targets_Barcode;
-//
-//		public LimelightResults() {
-//			botpose = new double[6];
-//			botpose_wpired = new double[6];
-//			botpose_wpiblue = new double[6];
-//			botpose_orb = new double[6];
-//			botpose_orb_wpiblue = new double[6];
-//			botpose_orb_wpired = new double[6];
-//			camerapose_robotspace = new double[6];
-//			targets_Retro = new LimelightTarget_Retro[0];
-//			targets_Fiducials = new LimelightTarget_Fiducial[0];
-//			targets_Classifier = new LimelightTarget_Classifier[0];
-//			targets_Detector = new LimelightTarget_Detector[0];
-//			targets_Barcode = new LimelightTarget_Barcode[0];
-//			pythonOutput = new double[0];
-//			pipelineType = "";
-//		}
-//
-//
-//	}
+	public static class LimelightResults {
+
+		public String error;
+
+		@Json.Property("pID")
+		public double pipelineID;
+
+		@Json.Property("tl")
+		public double latency_pipeline;
+
+		@Json.Property("cl")
+		public double latency_capture;
+
+		public double latency_jsonParse;
+
+		@Json.Property("ts")
+		public double timestamp_LIMELIGHT_publish;
+
+		@Json.Property("ts_rio")
+		public double timestamp_RIOFPGA_capture;
+
+		@Json.Property("ts_nt")
+		public long timestamp_nt;
+
+		@Json.Property("ts_sys")
+		public long timestamp_sys;
+
+		@Json.Property("ts_us")
+		public long timestamp_us;
+
+		@Json.Property("v")
+		public boolean valid;
+
+		@Json.Property("pTYPE")
+		public String pipelineType;
+
+		@Json.Property("tx")
+		public double tx;
+
+		@Json.Property("ty")
+		public double ty;
+
+		@Json.Property("txnc")
+		public double tx_nocrosshair;
+
+		@Json.Property("tync")
+		public double ty_nocrosshair;
+
+		@Json.Property("ta")
+		public double ta;
+
+		@Json.Property("botpose")
+		public double[] botpose;
+
+		@Json.Property("botpose_wpired")
+		public double[] botpose_wpired;
+
+		@Json.Property("botpose_wpiblue")
+		public double[] botpose_wpiblue;
+
+		@Json.Property("botpose_tagcount")
+		public double botpose_tagcount;
+
+		@Json.Property("botpose_span")
+		public double botpose_span;
+
+		@Json.Property("botpose_avgdist")
+		public double botpose_avgdist;
+
+		@Json.Property("botpose_avgarea")
+		public double botpose_avgarea;
+
+		@Json.Property("botpose_orb")
+		public double[] botpose_orb;
+
+		@Json.Property("botpose_orb_wpiblue")
+		public double[] botpose_orb_wpiblue;
+
+		@Json.Property("botpose_orb_wpired")
+		public double[] botpose_orb_wpired;
+
+		@Json.Property("t6c_rs")
+		public double[] camerapose_robotspace;
+
+		@Json.Property("hw")
+		public HardwareReport hardware;
+
+		@Json.Property("imu")
+		public IMUResults imuResults;
+
+		@Json.Property("rewind")
+		public RewindStats rewindStats;
+
+		@Json.Property("PythonOut")
+		public double[] pythonOutput;
+
+		public Pose3d getBotPose3d() {
+			return toPose3D(botpose);
+		}
+
+		public Pose3d getBotPose3d_wpiRed() {
+			return toPose3D(botpose_wpired);
+		}
+
+		public Pose3d getBotPose3d_wpiBlue() {
+			return toPose3D(botpose_wpiblue);
+		}
+
+		public Pose2d getBotPose2d() {
+			return toPose2D(botpose);
+		}
+
+		public Pose2d getBotPose2d_wpiRed() {
+			return toPose2D(botpose_wpired);
+		}
+
+		public Pose2d getBotPose2d_wpiBlue() {
+			return toPose2D(botpose_wpiblue);
+		}
+
+		@Json.Property("Retro")
+		public LimelightTarget_Retro[] targets_Retro;
+
+		@Json.Property("Fiducial")
+		public LimelightTarget_Fiducial[] targets_Fiducials;
+
+		@Json.Property("Classifier")
+		public LimelightTarget_Classifier[] targets_Classifier;
+
+		@Json.Property("Detector")
+		public LimelightTarget_Detector[] targets_Detector;
+
+		@Json.Property("Barcode")
+		public LimelightTarget_Barcode[] targets_Barcode;
+
+		public LimelightResults() {
+			botpose = new double[6];
+			botpose_wpired = new double[6];
+			botpose_wpiblue = new double[6];
+			botpose_orb = new double[6];
+			botpose_orb_wpiblue = new double[6];
+			botpose_orb_wpired = new double[6];
+			camerapose_robotspace = new double[6];
+			targets_Retro = new LimelightTarget_Retro[0];
+			targets_Fiducials = new LimelightTarget_Fiducial[0];
+			targets_Classifier = new LimelightTarget_Classifier[0];
+			targets_Detector = new LimelightTarget_Detector[0];
+			targets_Barcode = new LimelightTarget_Barcode[0];
+			pythonOutput = new double[0];
+			pipelineType = "";
+		}
+
+
+	}
 
 	/**
 	 * Represents a Limelight Raw Fiducial result from Limelight's NetworkTables output.
 	 */
-	public record RawFiducial(int id, double txnc, double tync, double ta, double distToCamera, double distToRobot, double ambiguity) {
+	public static class RawFiducial {
+		public int id = 0;
+		public double txnc = 0;
+		public double tync = 0;
+		public double ta = 0;
+		public double distToCamera = 0;
+		public double distToRobot = 0;
+		public double ambiguity = 0;
 
-		public RawFiducial() {
-			this(0, 0, 0, 0, 0, 0, 0);
+
+		public RawFiducial(int id, double txnc, double tync, double ta, double distToCamera, double distToRobot, double ambiguity) {
+			this.id = id;
+			this.txnc = txnc;
+			this.tync = tync;
+			this.ta = ta;
+			this.distToCamera = distToCamera;
+			this.distToRobot = distToRobot;
+			this.ambiguity = ambiguity;
 		}
 
 		@Override
 		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null || getClass() != obj.getClass())
-				return false;
+			if (this == obj) return true;
+			if (obj == null || getClass() != obj.getClass()) return false;
 			RawFiducial other = (RawFiducial) obj;
-			return id == other.id
-				&& Double.compare(txnc, other.txnc) == 0
-				&& Double.compare(tync, other.tync) == 0
-				&& Double.compare(ta, other.ta) == 0
-				&& Double.compare(distToCamera, other.distToCamera) == 0
-				&& Double.compare(distToRobot, other.distToRobot) == 0
-				&& Double.compare(ambiguity, other.ambiguity) == 0;
+			return id == other.id &&
+					Double.compare(txnc, other.txnc) == 0 &&
+					Double.compare(tync, other.tync) == 0 &&
+					Double.compare(ta, other.ta) == 0 &&
+					Double.compare(distToCamera, other.distToCamera) == 0 &&
+					Double.compare(distToRobot, other.distToRobot) == 0 &&
+					Double.compare(ambiguity, other.ambiguity) == 0;
 		}
 
 	}
@@ -641,86 +636,65 @@ public class LimelightHelpers {
 	/**
 	 * Represents a Limelight Raw Target/Contour result from Limelight's NetworkTables output.
 	 */
-	public record RawTarget(double txnc, double tync, double ta) {
-
-		public RawTarget() {
-			this(0, 0, 0);
-		}
-
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null || getClass() != obj.getClass())
-				return false;
-			RawTarget other = (RawTarget) obj;
-			return Double.compare(txnc, other.txnc) == 0 && Double.compare(tync, other.tync) == 0 && Double.compare(ta, other.ta) == 0;
-		}
-
-	}
+	public record RawTarget(
+			double txnc,
+			double tync,
+			double ta
+	) {}
 
 	/**
 	 * Represents a Limelight Raw Neural Detector result from Limelight's NetworkTables output.
 	 */
-	public record RawDetection(
-		int classId,
-		double txnc,
-		double tync,
-		double ta,
-		double corner0_X,
-		double corner0_Y,
-		double corner1_X,
-		double corner1_Y,
-		double corner2_X,
-		double corner2_Y,
-		double corner3_X,
-		double corner3_Y
-	) {
-
-		public RawDetection() {
-			this(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-		}
-
-	}
+		public record RawDetection(
+				int classId,
+				double txnc,
+				double tync,
+				double ta,
+				double corner0_X,
+				double corner0_Y,
+				double corner1_X,
+				double corner1_Y,
+				double corner2_X,
+				double corner2_Y,
+				double corner3_X,
+				double corner3_Y
+		) {}
 
 	/**
 	 * Represents a 3D Pose Estimate.
 	 */
 	public record PoseEstimate(
-		Pose2d pose,
-		double timestampSeconds,
-		double latency,
-		int tagCount,
-		double tagSpan,
-		double avgTagDist,
-		double avgTagArea,
-		RawFiducial[] rawFiducials,
-		boolean isMegaTag2
-	) {
+			Pose2d pose,
+			double timestampSeconds,
+			double latency,
+			int tagCount,
+			double tagSpan,
+			double avgTagDist,
+			double avgTagArea,
+			RawFiducial[] rawFiducials,
+			boolean isMegaTag2) {
 
 		/**
 		 * Instantiates a PoseEstimate object with default values
 		 */
 		public PoseEstimate() {
-			this(new Pose2d(), 0, 0, 0, 0, 0, 0, new RawFiducial[] {}, false);
+			this(new Pose2d(),0,0,0,0,0,0,new RawFiducial[]{},false);
 		}
 
 		@Override
 		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null || getClass() != obj.getClass())
-				return false;
+			if (this == obj) return true;
+			if (obj == null || getClass() != obj.getClass()) return false;
 			PoseEstimate that = (PoseEstimate) obj;
 			// We don't compare the timestampSeconds as it isn't relevant for equality and makes
 			// unit testing harder
 			return Double.compare(that.latency, latency) == 0
-				&& tagCount == that.tagCount
-				&& Double.compare(that.tagSpan, tagSpan) == 0
-				&& Double.compare(that.avgTagDist, avgTagDist) == 0
-				&& Double.compare(that.avgTagArea, avgTagArea) == 0
-				&& pose.equals(that.pose)
-				&& Arrays.equals(rawFiducials, that.rawFiducials);
+					&& tagCount == that.tagCount
+					&& Double.compare(that.tagSpan, tagSpan) == 0
+					&& Double.compare(that.avgTagDist, avgTagDist) == 0
+					&& Double.compare(that.avgTagArea, avgTagArea) == 0
+					&& pose.equals(that.pose)
+					&& Arrays.equals(rawFiducials, that.rawFiducials);
 		}
 
 	}
@@ -729,14 +703,13 @@ public class LimelightHelpers {
 	 * Encapsulates the state of an internal Limelight IMU.
 	 */
 	public static class IMUData {
-
 		public double robotYaw = 0.0;
 		public double Roll = 0.0;
 		public double Pitch = 0.0;
 		public double Yaw = 0.0;
-		public double IMUX = 0.0;
-		public double IMUY = 0.0;
-		public double IMUZ = 0.0;
+		public double gyroX = 0.0;
+		public double gyroY = 0.0;
+		public double gyroZ = 0.0;
 		public double accelX = 0.0;
 		public double accelY = 0.0;
 		public double accelZ = 0.0;
@@ -749,19 +722,18 @@ public class LimelightHelpers {
 				this.Roll = imuData[1];
 				this.Pitch = imuData[2];
 				this.Yaw = imuData[3];
-				this.IMUX = imuData[4];
-				this.IMUY = imuData[5];
-				this.IMUZ = imuData[6];
+				this.gyroX = imuData[4];
+				this.gyroY = imuData[5];
+				this.gyroZ = imuData[6];
 				this.accelX = imuData[7];
 				this.accelY = imuData[8];
 				this.accelZ = imuData[9];
 			}
 		}
-
 	}
 
 
-//	private static ObjectMapper mapper;
+	private static final Jsonb jsonb = Jsonb.builder().build();
 
 	/**
 	 * Print JSON Parse time to the console in milliseconds
@@ -776,33 +748,34 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Takes a 6-length array of pose data and converts it to a Pose3d object. Array format: [x, y, z, roll, pitch, yaw] where angles are in
-	 * degrees.
-	 *
+	 * Takes a 6-length array of pose data and converts it to a Pose3d object.
+	 * Array format: [x, y, z, roll, pitch, yaw] where angles are in degrees.
 	 * @param inData Array containing pose data [x, y, z, roll, pitch, yaw]
 	 * @return Pose3d object representing the pose, or empty Pose3d if invalid data
 	 */
-	public static Pose3d toPose3D(double[] inData) {
-		if (inData.length < 6) {
-			// System.err.println("Bad LL 3D Pose Data!");
+	public static Pose3d toPose3D(double[] inData){
+		if(inData.length < 6)
+		{
+			//System.err.println("Bad LL 3D Pose Data!");
 			return new Pose3d();
 		}
 		return new Pose3d(
-			new Translation3d(inData[0], inData[1], inData[2]),
-			new Rotation3d(Units.degreesToRadians(inData[3]), Units.degreesToRadians(inData[4]), Units.degreesToRadians(inData[5]))
-		);
+				new Translation3d(inData[0], inData[1], inData[2]),
+				new Rotation3d(Units.degreesToRadians(inData[3]), Units.degreesToRadians(inData[4]),
+						Units.degreesToRadians(inData[5])));
 	}
 
 	/**
-	 * Takes a 6-length array of pose data and converts it to a Pose2d object. Uses only x, y, and yaw components, ignoring z, roll, and pitch.
+	 * Takes a 6-length array of pose data and converts it to a Pose2d object.
+	 * Uses only x, y, and yaw components, ignoring z, roll, and pitch.
 	 * Array format: [x, y, z, roll, pitch, yaw] where angles are in degrees.
-	 *
 	 * @param inData Array containing pose data [x, y, z, roll, pitch, yaw]
 	 * @return Pose2d object representing the pose, or empty Pose2d if invalid data
 	 */
-	public static Pose2d toPose2D(double[] inData) {
-		if (inData.length < 6) {
-			// System.err.println("Bad LL 2D Pose Data!");
+	public static Pose2d toPose2D(double[] inData){
+		if(inData.length < 6)
+		{
+			//System.err.println("Bad LL 2D Pose Data!");
 			return new Pose2d();
 		}
 		Translation2d tran2d = new Translation2d(inData[0], inData[1]);
@@ -811,8 +784,8 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Converts a Pose3d object to an array of doubles in the format [x, y, z, roll, pitch, yaw]. Translation components are in meters, rotation
-	 * components are in degrees.
+	 * Converts a Pose3d object to an array of doubles in the format [x, y, z, roll, pitch, yaw].
+	 * Translation components are in meters, rotation components are in degrees.
 	 *
 	 * @param pose The Pose3d object to convert
 	 * @return A 6-element array containing [x, y, z, roll, pitch, yaw]
@@ -829,8 +802,9 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Converts a Pose2d object to an array of doubles in the format [x, y, z, roll, pitch, yaw]. Translation components are in meters, rotation
-	 * components are in degrees. Note: z, roll, and pitch will be 0 since Pose2d only contains x, y, and yaw.
+	 * Converts a Pose2d object to an array of doubles in the format [x, y, z, roll, pitch, yaw].
+	 * Translation components are in meters, rotation components are in degrees.
+	 * Note: z, roll, and pitch will be 0 since Pose2d only contains x, y, and yaw.
 	 *
 	 * @param pose The Pose2d object to convert
 	 * @return A 6-element array containing [x, y, 0, 0, 0, yaw]
@@ -846,8 +820,9 @@ public class LimelightHelpers {
 		return result;
 	}
 
-	private static double extractArrayEntry(double[] inData, int position) {
-		if (inData.length < position + 1) {
+	private static double extractArrayEntry(double[] inData, int position){
+		if(inData.length < position+1)
+		{
 			return 0;
 		}
 		return inData[position];
@@ -867,7 +842,7 @@ public class LimelightHelpers {
 
 		var pose = toPose2D(poseArray);
 		double latency = extractArrayEntry(poseArray, 6);
-		int tagCount = (int) extractArrayEntry(poseArray, 7);
+		int tagCount = (int)extractArrayEntry(poseArray, 7);
 		double tagSpan = extractArrayEntry(poseArray, 8);
 		double tagDist = extractArrayEntry(poseArray, 9);
 		double tagArea = extractArrayEntry(poseArray, 10);
@@ -884,9 +859,9 @@ public class LimelightHelpers {
 			rawFiducials = new RawFiducial[0];
 		} else {
 			rawFiducials = new RawFiducial[tagCount];
-			for (int i = 0; i < tagCount; i++) {
+			for(int i = 0; i < tagCount; i++) {
 				int baseIndex = 11 + (i * valsPerFiducial);
-				int id = (int) poseArray[baseIndex];
+				int id = (int)poseArray[baseIndex];
 				double txnc = poseArray[baseIndex + 1];
 				double tync = poseArray[baseIndex + 2];
 				double ta = poseArray[baseIndex + 3];
@@ -965,27 +940,15 @@ public class LimelightHelpers {
 			double corner3_X = extractArrayEntry(rawDetectionArray, baseIndex + 10);
 			double corner3_Y = extractArrayEntry(rawDetectionArray, baseIndex + 11);
 
-			rawDetections[i] = new RawDetection(
-				classId,
-				txnc,
-				tync,
-				ta,
-				corner0_X,
-				corner0_Y,
-				corner1_X,
-				corner1_Y,
-				corner2_X,
-				corner2_Y,
-				corner3_X,
-				corner3_Y
-			);
+			rawDetections[i] = new RawDetection(classId, txnc, tync, ta, corner0_X, corner0_Y, corner1_X, corner1_Y, corner2_X, corner2_Y, corner3_X, corner3_Y);
 		}
 
 		return rawDetections;
 	}
 
 	/**
-	 * Gets the raw target contours from NetworkTables. Returns ungrouped contours in normalized screen space (-1 to 1).
+	 * Gets the raw target contours from NetworkTables.
+	 * Returns ungrouped contours in normalized screen space (-1 to 1).
 	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Array of RawTarget objects containing up to 3 contours
@@ -1014,7 +977,8 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the corner coordinates of detected targets from NetworkTables. Requires "send contours" to be enabled in the Limelight Output tab.
+	 * Gets the corner coordinates of detected targets from NetworkTables.
+	 * Requires "send contours" to be enabled in the Limelight Output tab.
 	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Array of doubles containing corner coordinates [x0, y0, x1, y1, ...]
@@ -1024,8 +988,9 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Prints detailed information about a PoseEstimate to standard output. Includes timestamp, latency, tag count, tag span, average tag
-	 * distance, average tag area, and detailed information about each detected fiducial.
+	 * Prints detailed information about a PoseEstimate to standard output.
+	 * Includes timestamp, latency, tag count, tag span, average tag distance,
+	 * average tag area, and detailed information about each detected fiducial.
 	 *
 	 * @param pose The PoseEstimate object to print. If null, prints "No PoseEstimate available."
 	 */
@@ -1119,7 +1084,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Does the Limelight have a valid target?
-	 *
 	 * @param limelightName Name of the Limelight camera ("" for default)
 	 * @return True if a valid target is present, false otherwise
 	 */
@@ -1129,7 +1093,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the horizontal offset from the crosshair to the target in degrees.
-	 *
 	 * @param limelightName Name of the Limelight camera ("" for default)
 	 * @return Horizontal offset angle in degrees
 	 */
@@ -1139,7 +1102,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the vertical offset from the crosshair to the target in degrees.
-	 *
 	 * @param limelightName Name of the Limelight camera ("" for default)
 	 * @return Vertical offset angle in degrees
 	 */
@@ -1148,9 +1110,7 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the horizontal offset from the principal pixel/point to the target in degrees. This is the most accurate 2d metric if you are using a
-	 * calibrated camera and you don't need adjustable crosshair functionality.
-	 *
+	 * Gets the horizontal offset from the principal pixel/point to the target in degrees.  This is the most accurate 2d metric if you are using a calibrated camera and you don't need adjustable crosshair functionality.
 	 * @param limelightName Name of the Limelight camera ("" for default)
 	 * @return Horizontal offset angle in degrees
 	 */
@@ -1159,9 +1119,7 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the vertical offset from the principal pixel/point to the target in degrees. This is the most accurate 2d metric if you are using a
-	 * calibrated camera and you don't need adjustable crosshair functionality.
-	 *
+	 * Gets the vertical offset from the principal pixel/point to the target in degrees. This is the most accurate 2d metric if you are using a calibrated camera and you don't need adjustable crosshair functionality.
 	 * @param limelightName Name of the Limelight camera ("" for default)
 	 * @return Vertical offset angle in degrees
 	 */
@@ -1171,7 +1129,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the target area as a percentage of the image (0-100%).
-	 *
 	 * @param limelightName Name of the Limelight camera ("" for default)
 	 * @return Target area percentage (0-100)
 	 */
@@ -1181,11 +1138,9 @@ public class LimelightHelpers {
 
 	/**
 	 * T2D is an array that contains several targeting metrcis
-	 *
 	 * @param limelightName Name of the Limelight camera
-	 * @return Array containing [targetValid, targetCount, targetLatency, captureLatency, tx, ty, txnc, tync, ta, tid, targetClassIndexDetector,
-	 *         targetClassIndexClassifier, targetLongSidePixels, targetShortSidePixels, targetHorizontalExtentPixels, targetVerticalExtentPixels,
-	 *         targetSkewDegrees]
+	 * @return Array containing  [targetValid, targetCount, targetLatency, captureLatency, tx, ty, txnc, tync, ta, tid, targetClassIndexDetector,
+	 * targetClassIndexClassifier, targetLongSidePixels, targetShortSidePixels, targetHorizontalExtentPixels, targetVerticalExtentPixels, targetSkewDegrees]
 	 */
 	public static double[] getT2DArray(String limelightName) {
 		return getLimelightNTDoubleArray(limelightName, "t2d");
@@ -1193,69 +1148,66 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the number of targets currently detected.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Number of detected targets
 	 */
 	public static int getTargetCount(String limelightName) {
 		double[] t2d = getT2DArray(limelightName);
-		if (t2d.length == 17) {
-			return (int) t2d[1];
+		if(t2d.length == 17)
+		{
+			return (int)t2d[1];
 		}
 		return 0;
 	}
 
 	/**
 	 * Gets the classifier class index from the currently running neural classifier pipeline
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Class index from classifier pipeline
 	 */
-	public static int getClassifierClassIndex(String limelightName) {
+	public static int getClassifierClassIndex (String limelightName) {
 		double[] t2d = getT2DArray(limelightName);
-		if (t2d.length == 17) {
-			return (int) t2d[11];
+		if(t2d.length == 17)
+		{
+			return (int)t2d[11];
 		}
 		return 0;
 	}
 
 	/**
 	 * Gets the detector class index from the primary result of the currently running neural detector pipeline.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Class index from detector pipeline
 	 */
-	public static int getDetectorClassIndex(String limelightName) {
+	public static int getDetectorClassIndex (String limelightName) {
 		double[] t2d = getT2DArray(limelightName);
-		if (t2d.length == 17) {
-			return (int) t2d[10];
+		if(t2d.length == 17)
+		{
+			return (int)t2d[10];
 		}
 		return 0;
 	}
 
 	/**
 	 * Gets the current neural classifier result class name.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Class name string from classifier pipeline
 	 */
-	public static String getClassifierClass(String limelightName) {
+	public static String getClassifierClass (String limelightName) {
 		return getLimelightNTString(limelightName, "tcclass");
 	}
 
 	/**
 	 * Gets the primary neural detector result class name.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Class name string from detector pipeline
 	 */
-	public static String getDetectorClass(String limelightName) {
+	public static String getDetectorClass (String limelightName) {
 		return getLimelightNTString(limelightName, "tdclass");
 	}
 
 	/**
 	 * Gets the pipeline's processing latency contribution.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Pipeline latency in milliseconds
 	 */
@@ -1265,7 +1217,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the capture latency.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Capture latency in milliseconds
 	 */
@@ -1275,7 +1226,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the active pipeline index.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Current pipeline index (0-9)
 	 */
@@ -1285,7 +1235,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the current pipeline type.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Pipeline type string (e.g. "retro", "apriltag", etc)
 	 */
@@ -1295,7 +1244,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the full JSON results dump.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return JSON string containing all current results
 	 */
@@ -1366,7 +1314,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the average color under the crosshair region as a 3-element array.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Array containing [Blue, Green, Red] color values (BGR order)
 	 */
@@ -1380,7 +1327,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the Limelight heartbeat value. Increments once per frame, allowing you to detect if the Limelight is connected and alive.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return Heartbeat value that increments each frame
 	 */
@@ -1406,7 +1352,6 @@ public class LimelightHelpers {
 
 	/**
 	 * (Not Recommended) Gets the robot's 3D pose in the WPILib Red Alliance Coordinate System.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the robot's position and orientation in Red Alliance field space
 	 */
@@ -1417,7 +1362,6 @@ public class LimelightHelpers {
 
 	/**
 	 * (Recommended) Gets the robot's 3D pose in the WPILib Blue Alliance Coordinate System.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the robot's position and orientation in Blue Alliance field space
 	 */
@@ -1428,7 +1372,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the robot's 3D pose with respect to the currently tracked target's coordinate system.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the robot's position and orientation relative to the target
 	 */
@@ -1439,7 +1382,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the camera's 3D pose with respect to the currently tracked target's coordinate system.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the camera's position and orientation relative to the target
 	 */
@@ -1450,7 +1392,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the target's 3D pose with respect to the camera's coordinate system.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the target's position and orientation relative to the camera
 	 */
@@ -1461,7 +1402,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the target's 3D pose with respect to the robot's coordinate system.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the target's position and orientation relative to the robot
 	 */
@@ -1472,7 +1412,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the camera's 3D pose with respect to the robot's coordinate system.
-	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return Pose3d object representing the camera's position and orientation relative to the robot
 	 */
@@ -1482,19 +1421,20 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the Pose2d for easy use with Odometry vision pose estimator (addVisionMeasurement)
+	 * Gets the Pose2d for easy use with Odometry vision pose estimator
+	 * (addVisionMeasurement)
 	 *
 	 * @param limelightName
 	 * @return
 	 */
 	public static Pose2d getBotPose2d_wpiBlue(String limelightName) {
+
 		double[] result = getBotPose_wpiBlue(limelightName);
 		return toPose2D(result);
 	}
 
 	/**
-	 * Gets the MegaTag1 Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) in the WPILib Blue alliance coordinate
-	 * system.
+	 * Gets the MegaTag1 Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) in the WPILib Blue alliance coordinate system.
 	 *
 	 * @param limelightName
 	 * @return
@@ -1504,8 +1444,8 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the MegaTag2 Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) in the WPILib Blue alliance coordinate
-	 * system. Make sure you are calling setRobotOrientation() before calling this method.
+	 * Gets the MegaTag2 Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) in the WPILib Blue alliance coordinate system.
+	 * Make sure you are calling setRobotOrientation() before calling this method.
 	 *
 	 * @param limelightName
 	 * @return
@@ -1515,19 +1455,22 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the Pose2d for easy use with Odometry vision pose estimator (addVisionMeasurement)
+	 * Gets the Pose2d for easy use with Odometry vision pose estimator
+	 * (addVisionMeasurement)
 	 *
 	 * @param limelightName
 	 * @return
 	 */
 	public static Pose2d getBotPose2d_wpiRed(String limelightName) {
+
 		double[] result = getBotPose_wpiRed(limelightName);
 		return toPose2D(result);
+
 	}
 
 	/**
-	 * Gets the Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) when you are on the RED alliance
-	 *
+	 * Gets the Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) when you are on the RED
+	 * alliance
 	 * @param limelightName
 	 * @return
 	 */
@@ -1536,8 +1479,8 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) when you are on the RED alliance
-	 *
+	 * Gets the Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) when you are on the RED
+	 * alliance
 	 * @param limelightName
 	 * @return
 	 */
@@ -1546,19 +1489,23 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the Pose2d for easy use with Odometry vision pose estimator (addVisionMeasurement)
+	 * Gets the Pose2d for easy use with Odometry vision pose estimator
+	 * (addVisionMeasurement)
 	 *
 	 * @param limelightName
 	 * @return
 	 */
 	public static Pose2d getBotPose2d(String limelightName) {
+
 		double[] result = getBotPose(limelightName);
 		return toPose2D(result);
+
 	}
 
 	/**
-	 * Gets the current IMU data from NetworkTables. IMU data is formatted as [robotYaw, Roll, Pitch, Yaw, IMUX, IMUY, IMUZ, accelX, accelY,
-	 * accelZ]. Returns all zeros if data is invalid or unavailable.
+	 * Gets the current IMU data from NetworkTables.
+	 * IMU data is formatted as [robotYaw, Roll, Pitch, Yaw, gyroX, gyroY, gyroZ, accelX, accelY, accelZ].
+	 * Returns all zeros if data is invalid or unavailable.
 	 *
 	 * @param limelightName Name/identifier of the Limelight
 	 * @return IMUData object containing all current IMU data
@@ -1566,7 +1513,7 @@ public class LimelightHelpers {
 	public static IMUData getIMUData(String limelightName) {
 		double[] imuData = getLimelightNTDoubleArray(limelightName, "imu");
 		if (imuData == null || imuData.length < 10) {
-			return new IMUData(); // Returns object with all zeros
+			return new IMUData();  // Returns object with all zeros
 		}
 		return new IMUData(imuData);
 	}
@@ -1585,7 +1532,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Sets LED mode to be controlled by the current pipeline.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 */
 	public static void setLEDMode_PipelineControl(String limelightName) {
@@ -1606,7 +1552,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Enables standard side-by-side stream mode.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 */
 	public static void setStreamMode_Standard(String limelightName) {
@@ -1615,7 +1560,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Enables Picture-in-Picture mode with secondary stream in the corner.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 */
 	public static void setStreamMode_PiPMain(String limelightName) {
@@ -1624,7 +1568,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Enables Picture-in-Picture mode with primary stream in the corner.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 */
 	public static void setStreamMode_PiPSecondary(String limelightName) {
@@ -1634,12 +1577,11 @@ public class LimelightHelpers {
 
 	/**
 	 * Sets the crop window for the camera. The crop window in the UI must be completely open.
-	 *
 	 * @param limelightName Name of the Limelight camera
-	 * @param cropXMin      Minimum X value (-1 to 1)
-	 * @param cropXMax      Maximum X value (-1 to 1)
-	 * @param cropYMin      Minimum Y value (-1 to 1)
-	 * @param cropYMax      Maximum Y value (-1 to 1)
+	 * @param cropXMin Minimum X value (-1 to 1)
+	 * @param cropXMax Maximum X value (-1 to 1)
+	 * @param cropYMin Minimum Y value (-1 to 1)
+	 * @param cropYMax Maximum Y value (-1 to 1)
 	 */
 	public static void setCropWindow(String limelightName, double cropXMin, double cropXMax, double cropYMin, double cropYMax) {
 		double[] entries = new double[4];
@@ -1652,10 +1594,9 @@ public class LimelightHelpers {
 
 	/**
 	 * Sets the keystone modification for the crop window.
-	 *
 	 * @param limelightName Name of the Limelight camera
-	 * @param horizontal    Horizontal keystone value (-0.95 to 0.95)
-	 * @param vertical      Vertical keystone value (-0.95 to 0.95)
+	 * @param horizontal Horizontal keystone value (-0.95 to 0.95)
+	 * @param vertical Vertical keystone value (-0.95 to 0.95)
 	 */
 	public static void setKeystone(String limelightName, double horizontal, double vertical) {
 		double[] entries = new double[2];
@@ -1679,47 +1620,29 @@ public class LimelightHelpers {
 	 * Sets robot orientation values used by MegaTag2 localization algorithm.
 	 *
 	 * @param limelightName Name/identifier of the Limelight
-	 * @param yaw           Robot yaw in degrees. 0 = robot facing red alliance wall in FRC
-	 * @param yawRate       (Unnecessary) Angular velocity of robot yaw in degrees per second
-	 * @param pitch         (Unnecessary) Robot pitch in degrees
-	 * @param pitchRate     (Unnecessary) Angular velocity of robot pitch in degrees per second
-	 * @param roll          (Unnecessary) Robot roll in degrees
-	 * @param rollRate      (Unnecessary) Angular velocity of robot roll in degrees per second
+	 * @param yaw Robot yaw in degrees. 0 = robot facing red alliance wall in FRC
+	 * @param yawRate (Unnecessary) Angular velocity of robot yaw in degrees per second
+	 * @param pitch (Unnecessary) Robot pitch in degrees
+	 * @param pitchRate (Unnecessary) Angular velocity of robot pitch in degrees per second
+	 * @param roll (Unnecessary) Robot roll in degrees
+	 * @param rollRate (Unnecessary) Angular velocity of robot roll in degrees per second
 	 */
-	public static void SetRobotOrientation(
-		String limelightName,
-		double yaw,
-		double yawRate,
-		double pitch,
-		double pitchRate,
-		double roll,
-		double rollRate
-	) {
+	public static void SetRobotOrientation(String limelightName, double yaw, double yawRate,
+										   double pitch, double pitchRate,
+										   double roll, double rollRate) {
 		SetRobotOrientation_INTERNAL(limelightName, yaw, yawRate, pitch, pitchRate, roll, rollRate, true);
 	}
 
-	public static void SetRobotOrientation_NoFlush(
-		String limelightName,
-		double yaw,
-		double yawRate,
-		double pitch,
-		double pitchRate,
-		double roll,
-		double rollRate
-	) {
+	public static void SetRobotOrientation_NoFlush(String limelightName, double yaw, double yawRate,
+												   double pitch, double pitchRate,
+												   double roll, double rollRate) {
 		SetRobotOrientation_INTERNAL(limelightName, yaw, yawRate, pitch, pitchRate, roll, rollRate, false);
 	}
 
-	private static void SetRobotOrientation_INTERNAL(
-		String limelightName,
-		double yaw,
-		double yawRate,
-		double pitch,
-		double pitchRate,
-		double roll,
-		double rollRate,
-		boolean flush
-	) {
+	private static void SetRobotOrientation_INTERNAL(String limelightName, double yaw, double yawRate,
+													 double pitch, double pitchRate,
+													 double roll, double rollRate, boolean flush) {
+
 		double[] entries = new double[6];
 		entries[0] = yaw;
 		entries[1] = yawRate;
@@ -1728,7 +1651,8 @@ public class LimelightHelpers {
 		entries[4] = roll;
 		entries[5] = rollRate;
 		setLimelightNTDoubleArray(limelightName, "robot_orientation_set", entries);
-		if (flush) {
+		if(flush)
+		{
 			Flush();
 		}
 	}
@@ -1737,7 +1661,7 @@ public class LimelightHelpers {
 	 * Configures the IMU mode for MegaTag2 Localization
 	 *
 	 * @param limelightName Name/identifier of the Limelight
-	 * @param mode          IMU mode.
+	 * @param mode IMU mode.
 	 */
 	public static void SetIMUMode(String limelightName, int mode) {
 		setLimelightNTDouble(limelightName, "imumode_set", mode);
@@ -1747,7 +1671,7 @@ public class LimelightHelpers {
 	 * Configures the complementary filter alpha value for IMU Assist Modes (Modes 3 and 4)
 	 *
 	 * @param limelightName Name/identifier of the Limelight
-	 * @param alpha         Defaults to .001. Higher values will cause the internal IMU to converge onto the assist source more rapidly.
+	 * @param alpha Defaults to .001. Higher values will cause the internal IMU to converge onto the assist source more rapidly.
 	 */
 	public static void SetIMUAssistAlpha(String limelightName, double alpha) {
 		setLimelightNTDouble(limelightName, "imuassistalpha_set", alpha);
@@ -1758,17 +1682,18 @@ public class LimelightHelpers {
 	 * Configures the throttle value. Set to 100-200 while disabled to reduce thermal output/temperature.
 	 *
 	 * @param limelightName Name/identifier of the Limelight
-	 * @param throttle      Defaults to 0. Your Limelight will process one frame after skipping <throttle> frames.
+	 * @param throttle Defaults to 0. Your Limelgiht will process one frame after skipping <throttle> frames.
 	 */
 	public static void SetThrottle(String limelightName, int throttle) {
 		setLimelightNTDouble(limelightName, "throttle_set", throttle);
 	}
 
 	/**
-	 * Overrides the valid AprilTag IDs that will be used for localization. Tags not in this list will be ignored for robot pose estimation.
+	 * Overrides the valid AprilTag IDs that will be used for localization.
+	 * Tags not in this list will be ignored for robot pose estimation.
 	 *
 	 * @param limelightName Name/identifier of the Limelight
-	 * @param validIDs      Array of valid AprilTag IDs to track
+	 * @param validIDs Array of valid AprilTag IDs to track
 	 */
 	public static void SetFiducialIDFiltersOverride(String limelightName, int[] validIDs) {
 		double[] validIDsDouble = new double[validIDs.length];
@@ -1779,27 +1704,33 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Sets the downscaling factor for AprilTag detection. Increasing downscale can improve performance at the cost of potentially reduced
-	 * detection range.
+	 * Sets the downscaling factor for AprilTag detection.
+	 * Increasing downscale can improve performance at the cost of potentially reduced detection range.
 	 *
 	 * @param limelightName Name/identifier of the Limelight
-	 * @param downscale     Downscale factor. Valid values: 1.0 (no downscale), 1.5, 2.0, 3.0, 4.0. Set to 0 for pipeline control.
+	 * @param downscale Downscale factor. Valid values: 1.0 (no downscale), 1.5, 2.0, 3.0, 4.0. Set to 0 for pipeline control.
 	 */
-	public static void SetFiducialDownscalingOverride(String limelightName, float downscale) {
+	public static void SetFiducialDownscalingOverride(String limelightName, float downscale)
+	{
 		int d = 0; // pipeline
-		if (downscale == 1.0) {
+		if (downscale == 1.0)
+		{
 			d = 1;
 		}
-		if (downscale == 1.5) {
+		if (downscale == 1.5)
+		{
 			d = 2;
 		}
-		if (downscale == 2) {
+		if (downscale == 2)
+		{
 			d = 3;
 		}
-		if (downscale == 3) {
+		if (downscale == 3)
+		{
 			d = 4;
 		}
-		if (downscale == 4) {
+		if (downscale == 4)
+		{
 			d = 5;
 		}
 		setLimelightNTDouble(limelightName, "fiducial_downscale_set", d);
@@ -1807,24 +1738,15 @@ public class LimelightHelpers {
 
 	/**
 	 * Sets the camera pose relative to the robot.
-	 *
 	 * @param limelightName Name of the Limelight camera
-	 * @param forward       Forward offset in meters
-	 * @param side          Side offset in meters
-	 * @param up            Up offset in meters
-	 * @param roll          Roll angle in degrees
-	 * @param pitch         Pitch angle in degrees
-	 * @param yaw           Yaw angle in degrees
+	 * @param forward Forward offset in meters
+	 * @param side Side offset in meters
+	 * @param up Up offset in meters
+	 * @param roll Roll angle in degrees
+	 * @param pitch Pitch angle in degrees
+	 * @param yaw Yaw angle in degrees
 	 */
-	public static void setCameraPose_RobotSpace(
-		String limelightName,
-		double forward,
-		double side,
-		double up,
-		double roll,
-		double pitch,
-		double yaw
-	) {
+	public static void setCameraPose_RobotSpace(String limelightName, double forward, double side, double up, double roll, double pitch, double yaw) {
 		double[] entries = new double[6];
 		entries[0] = forward;
 		entries[1] = side;
@@ -1850,8 +1772,8 @@ public class LimelightHelpers {
 	/////
 
 	/**
-	 * Triggers a snapshot capture via NetworkTables by incrementing the snapshot counter. Rate-limited to once per 10 frames on the Limelight.
-	 *
+	 * Triggers a snapshot capture via NetworkTables by incrementing the snapshot counter.
+	 * Rate-limited to once per 10 frames on the Limelight.
 	 * @param limelightName Name of the Limelight camera
 	 */
 	public static void triggerSnapshot(String limelightName) {
@@ -1861,18 +1783,17 @@ public class LimelightHelpers {
 
 	/**
 	 * Enables or pauses the rewind buffer recording.
-	 *
 	 * @param limelightName Name of the Limelight camera
-	 * @param enabled       True to enable recording, false to pause
+	 * @param enabled True to enable recording, false to pause
 	 */
 	public static void setRewindEnabled(String limelightName, boolean enabled) {
 		setLimelightNTDouble(limelightName, "rewind_enable_set", enabled ? 1 : 0);
 	}
 
 	/**
-	 * Triggers a rewind capture with the specified duration. Maximum duration is 165 seconds. Rate-limited on the Limelight.
-	 *
-	 * @param limelightName   Name of the Limelight camera
+	 * Triggers a rewind capture with the specified duration.
+	 * Maximum duration is 165 seconds. Rate-limited on the Limelight.
+	 * @param limelightName Name of the Limelight camera
 	 * @param durationSeconds Duration of rewind capture in seconds (max 165)
 	 */
 	public static void triggerRewindCapture(String limelightName, double durationSeconds) {
@@ -1886,49 +1807,49 @@ public class LimelightHelpers {
 
 	/**
 	 * Gets the latest JSON results output and returns a LimelightResults object.
-	 *
 	 * @param limelightName Name of the Limelight camera
 	 * @return LimelightResults object containing all current target data
 	 */
-//	public static LimelightResults getLatestResults(String limelightName) {
-//		long start = System.nanoTime();
-//		LimelightHelpers.LimelightResults results = new LimelightHelpers.LimelightResults();
-//		if (mapper == null) {
-//			mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-//		}
-//
-//		try {
-//			String jsonString = getJSONDump(limelightName);
-//			if (jsonString == null || jsonString.isEmpty() || jsonString.isBlank()) {
-//				results.error = "lljson error: empty json";
-//			} else {
-//				results = mapper.readValue(jsonString, LimelightResults.class);
-//				if (results.imuResults != null) {
-//					results.imuResults.parseDataArray();
-//				}
-//			}
-//		} catch (JsonProcessingException e) {
-//			results.error = "lljson error: " + e.getMessage();
-//		}
-//
-//		long end = System.nanoTime();
-//		double millis = (end - start) * .000001;
-//		results.latency_jsonParse = millis;
-//		if (profileJSON) {
-//			System.out.printf("lljson: %.2f\r\n", millis);
-//		}
-//
-//		return results;
-//	}
+	public static LimelightResults getLatestResults(String limelightName) {
+
+		long start = System.nanoTime();
+		LimelightHelpers.LimelightResults results = new LimelightHelpers.LimelightResults();
+
+		try {
+			String jsonString = getJSONDump(limelightName);
+			if (jsonString == null || jsonString.isEmpty() || jsonString.isBlank()) {
+				results.error = "lljson error: empty json";
+			} else {
+				results = jsonb.type(LimelightResults.class).fromJson(jsonString);
+				if (results.imuResults != null) {
+					results.imuResults.parseDataArray();
+				}
+			}
+		} catch (Exception e) {
+			results.error = "lljson error: " + e.getMessage();
+		}
+
+		long end = System.nanoTime();
+		double millis = (end - start) * .000001;
+		results.latency_jsonParse = millis;
+		if (profileJSON) {
+			System.out.printf("lljson: %.2f\r\n", millis);
+		}
+
+		return results;
+	}
 
 	/**
-	 * Sets up port forwarding for a Limelight 3A/3G connected via USB. This allows access to the Limelight web interface and video stream when
-	 * connected to the robot over USB.
+	 * Sets up port forwarding for a Limelight 3A/3G connected via USB.
+	 * This allows access to the Limelight web interface and video stream
+	 * when connected to the robot over USB.
 	 *
-	 * For usbIndex 0: ports 5800-5809 forward to 172.29.0.1 For usbIndex 1: ports 5810-5819 forward to 172.29.1.1 etc.
+	 * For usbIndex 0: ports 5800-5809 forward to 172.29.0.1
+	 * For usbIndex 1: ports 5810-5819 forward to 172.29.1.1
+	 * etc.
 	 *
-	 * Call this method once during robot initialization. To access the interface of the camera with usbIndex0, you would go to
-	 * roboRIO-(teamnum)-FRC.local:5801. Port 5811 for usb index 1
+	 * Call this method once during robot initialization.
+	 * To access the interface of the camera with usbIndex0, you would go to roboRIO-(teamnum)-FRC.local:5801. Port 5811 for usb index 1
 	 *
 	 * @param usbIndex The USB index of the Limelight (0, 1, 2, etc.)
 	 */
@@ -1940,5 +1861,4 @@ public class LimelightHelpers {
 			PortForwarder.add(basePort + i, ip, 5800 + i);
 		}
 	}
-
 }

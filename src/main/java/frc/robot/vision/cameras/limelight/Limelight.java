@@ -165,11 +165,10 @@ public class Limelight
 
   public void updateMT2() {
     if (pipeline.isUsingMT()) {
-      //			inputs.mt2Inputs().mtRawData =
-      // LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
-      //			inputs.mt2Inputs().primaryTagPoseInCameraSpace =
-      // LimelightHelpers.getTargetPose3d_CameraSpace(name);
-      //			Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
+      inputs.mt2Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
+      inputs.mt2Inputs().primaryTagPoseInCameraSpace =
+          LimelightHelpers.getTargetPose3d_CameraSpace(name);
+      Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
 
       mt2PoseObservation =
           new RobotPoseObservation(

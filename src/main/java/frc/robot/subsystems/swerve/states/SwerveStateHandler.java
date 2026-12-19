@@ -1,7 +1,7 @@
 package frc.robot.subsystems.swerve.states;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import frc.constants.MathConstants;
@@ -16,6 +16,7 @@ import frc.robot.subsystems.swerve.states.aimassist.AimAssistMath;
 import frc.robot.subsystems.swerve.states.aimassist.TowerAssistCalculations;
 import frc.utils.alerts.Alert;
 import org.littletonrobotics.junction.Logger;
+import frc.utils.angle2d.Angle2d;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -26,8 +27,8 @@ public class SwerveStateHandler {
 	private final SwerveConstants swerveConstants;
 	private Optional<Supplier<Pose2d>> robotPoseSupplier;
 	private Optional<Supplier<Boolean>> isTurretMoveLegalSupplier;
-	private Optional<Supplier<Rotation2d>> turretAngleSupplier;
-	private Rotation2d robotTowerEnterRotation2d = Rotation2d.kCW_90deg;
+	private Optional<Supplier<Angle2d>> turretAngleSupplier;
+	private Angle2d robotTowerEnterRotation2d = MathConstants.CLOCKWISE_90DEG;
 	public boolean isTowerAssistLegal = true;
 	private boolean isAimAssistOn;
 
@@ -47,7 +48,7 @@ public class SwerveStateHandler {
 		this.isTurretMoveLegalSupplier = Optional.of(isTurretMoveLegalSupplier);
 	}
 
-	public void setTurretAngleSupplier(Supplier<Rotation2d> turretAngleSupplier) {
+	public void setTurretAngleSupplier(Supplier<Angle2d> turretAngleSupplier) {
 		this.turretAngleSupplier = Optional.of(turretAngleSupplier);
 	}
 
@@ -94,28 +95,28 @@ public class SwerveStateHandler {
 	private ChassisSpeeds handleLookAtTargetAimAssist(ChassisSpeeds speeds) {
 		Pose2d robotPose = robotPoseSupplier.get().get();
 		Translation2d target = ShootingCalculations.getShootingParams().targetLandingPosition();
-		Rotation2d turretAngle = turretAngleSupplier.get().get();
+		Angle2d turretAngle = turretAngleSupplier.get().get();
 
 		double dY = target.getY() - robotPose.getY();
 		double dX = target.getX() - robotPose.getX();
 
-		Rotation2d fieldRelativeTurretAngle = turretAngle.plus(robotPose.getRotation());
-		Rotation2d targetHeading;
+		Angle2d fieldRelativeTurretAngle = turretAngle.plus(Angle2d.fromRotation2d(robotPose.getRotation()));
+		Angle2d targetHeading;
 		double joystickRotationalSpeed = 0;
 
 		if (turretAngle.getRotations() < TurretConstants.RANGE_MIDDLE.getRotations()) {
 			if (speeds.omegaRadiansPerSecond < 0) {
 				joystickRotationalSpeed = speeds.omegaRadiansPerSecond;
 			}
-			targetHeading = Rotation2d.fromDegrees(
-				Rotation2d.fromRadians(Math.atan2(dY, dX)).getDegrees() - StateMachineConstants.DEGREES_OF_OVERSHOOT_FOR_AIM_AT_HUB_ASSIST
+			targetHeading = Angle2d.fromDegrees(
+				Angle2d.fromRadians(Math.atan2(dY, dX)).getDegrees() - StateMachineConstants.DEGREES_OF_OVERSHOOT_FOR_AIM_AT_HUB_ASSIST
 			);
 		} else {
 			if (speeds.omegaRadiansPerSecond > 0) {
 				joystickRotationalSpeed = speeds.omegaRadiansPerSecond;
 			}
-			targetHeading = Rotation2d.fromDegrees(
-				Rotation2d.fromRadians(Math.atan2(dY, dX)).getDegrees() + StateMachineConstants.DEGREES_OF_OVERSHOOT_FOR_AIM_AT_HUB_ASSIST
+			targetHeading = Angle2d.fromDegrees(
+				Angle2d.fromRadians(Math.atan2(dY, dX)).getDegrees() + StateMachineConstants.DEGREES_OF_OVERSHOOT_FOR_AIM_AT_HUB_ASSIST
 			);
 		}
 
@@ -134,7 +135,7 @@ public class SwerveStateHandler {
 
 			ChassisSpeeds assistedTranslationSpeeds = AimAssistMath.getRotationAssistedSpeeds(
 				speeds,
-				robotPoseSupplier.get().get().getRotation(),
+				Angle2d.fromRotation2d(robotPoseSupplier.get().get().getRotation()),
 				robotTowerEnterRotation2d,
 				false,
 				swerveConstants
@@ -143,7 +144,7 @@ public class SwerveStateHandler {
 			if (TowerAssistCalculations.shouldTakeLongTurnToAvoidWall(robotPoseSupplier.get().get())) {
 				assistedTranslationSpeeds = AimAssistMath.getLongTurnRotationAssistedSpeeds(
 					speeds,
-					robotPoseSupplier.get().get().getRotation(),
+					Angle2d.fromRotation2d(robotPoseSupplier.get().get().getRotation()),
 					robotTowerEnterRotation2d,
 					swerveConstants
 				);
@@ -151,7 +152,7 @@ public class SwerveStateHandler {
 			return AimAssistMath.getObjectAssistedSpeedsSlowedDownByRotation(
 				assistedTranslationSpeeds,
 				robotPoseSupplier.get().get(),
-				Rotation2d.kCW_90deg,
+				MathConstants.CLOCKWISE_90DEG,
 				assistTarget,
 				swerveConstants,
 				SwerveState.DEFAULT_DRIVE,
@@ -173,7 +174,7 @@ public class SwerveStateHandler {
 	}
 
 	public RotateAxis getFarRotateAxis(boolean isLeft) {
-		Rotation2d currentAllianceRelativeHeading = swerve.getAllianceRelativeHeading();
+		Angle2d currentAllianceRelativeHeading = Angle2d.fromRadians(MathUtil.angleModulus(swerve.getAllianceRelativeHeading().getRadians()));
 		// -45 <= x <= 45
 		if (Math.abs(currentAllianceRelativeHeading.getDegrees()) <= MathConstants.EIGHTH_CIRCLE.getDegrees()) {
 			return isLeft ? RotateAxis.FRONT_LEFT_MODULE : RotateAxis.FRONT_RIGHT_MODULE;

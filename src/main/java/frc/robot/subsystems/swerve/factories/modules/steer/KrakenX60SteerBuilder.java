@@ -139,7 +139,7 @@ class KrakenX60SteerBuilder {
 
 	static SteerRequests buildRequests() {
 		return new SteerRequests(
-			Phoenix6RequestBuilder.buildPositionAndVelocityVoltageRequest(new PositionVoltage(0), 0, true),
+			Phoenix6RequestBuilder.buildVelocityPositionRequest(new PositionVoltage(0), 0, true),
 			Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true)
 		);
 	}

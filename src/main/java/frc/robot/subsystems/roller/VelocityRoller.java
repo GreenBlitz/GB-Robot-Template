@@ -1,13 +1,14 @@
 package frc.robot.subsystems.roller;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.constants.MathConstants;
+import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import org.littletonrobotics.junction.Logger;
 
 public class VelocityRoller extends Roller {
 
-	private final IRequest<Rotation2d> velocityRequest;
+	private final IRequest<Angle2d> velocityRequest;
 	private final VelocityRollerCommandsBuilder commandsBuilder;
 
 	public VelocityRoller(
@@ -15,7 +16,7 @@ public class VelocityRoller extends Roller {
 		ControllableMotor motor,
 		RollerSignals signals,
 		IRequest<Double> voltageRequest,
-		IRequest<Rotation2d> velocityRequest
+		IRequest<Angle2d> velocityRequest
 	) {
 		super(logPath, motor, signals, voltageRequest);
 		this.velocityRequest = velocityRequest;
@@ -28,14 +29,14 @@ public class VelocityRoller extends Roller {
 		return commandsBuilder;
 	}
 
-	public void setVelocity(Rotation2d targetVelocity) {
+	public void setVelocity(Angle2d targetVelocity) {
 		motor.applyRequest(velocityRequest.withSetPoint(targetVelocity));
 	}
 
 	@Override
 	public void stop() {
 		super.stop();
-		velocityRequest.withSetPoint(Rotation2d.kZero);
+		velocityRequest.withSetPoint(MathConstants.ZERO_DEGREES);
 	}
 
 	@Override

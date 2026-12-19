@@ -1,6 +1,6 @@
 package frc.robot.statemachine.shooterstatehandler;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.arm.VelocityPositionArm;
 import frc.robot.subsystems.constants.turret.TurretConstants;
@@ -12,13 +12,13 @@ public class TurretSafeMoveToPosition extends Command {
 
 	private final VelocityPositionArm turret;
 	private final String logPath;
-	private final Supplier<Rotation2d> targetPosition;
-	private final Supplier<Rotation2d> targetVelocity;
+	private final Supplier<Angle2d> targetPosition;
+	private final Supplier<Angle2d> targetVelocity;
 
 	public TurretSafeMoveToPosition(
 		VelocityPositionArm turret,
-		Supplier<Rotation2d> targetPosition,
-		Supplier<Rotation2d> targetVelocity,
+		Supplier<Angle2d> targetPosition,
+		Supplier<Angle2d> targetVelocity,
 		String logPath
 	) {
 		this.turret = turret;
@@ -29,7 +29,7 @@ public class TurretSafeMoveToPosition extends Command {
 
 	@Override
 	public void execute() {
-		Rotation2d targetPosition = TurretCalculations.getWrappedTurretPosition(this.targetPosition.get());
+		Angle2d targetPosition = TurretCalculations.getWrappedTurretPosition(this.targetPosition.get());
 		if (TurretCalculations.isTurretMoveLegal(targetPosition, turret.getPosition())) {
 			Logger.recordOutput(logPath + "/IsTurretGoingToPosition", true);
 		} else {

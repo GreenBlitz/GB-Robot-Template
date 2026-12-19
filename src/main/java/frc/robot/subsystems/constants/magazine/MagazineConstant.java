@@ -12,6 +12,7 @@ import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
 import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
 import frc.robot.subsystems.roller.RollerSimulationConstants;
 import frc.robot.subsystems.roller.TalonFXRollerBuilder;
+import frc.robot.subsystems.roller.RollerSimulationConstants;
 import frc.robot.subsystems.roller.VelocityRoller;
 
 public class MagazineConstant {

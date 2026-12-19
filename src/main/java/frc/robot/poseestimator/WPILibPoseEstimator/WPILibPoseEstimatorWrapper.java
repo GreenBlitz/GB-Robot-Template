@@ -13,6 +13,7 @@ import edu.wpi.first.math.numbers.N3;
 import frc.robot.vision.RobotPoseObservation;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.OdometryData;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.buffers.RingBuffer.RingBuffer;
 import frc.utils.math.StatisticsMath;
 import frc.utils.pose.PoseUtil;
@@ -101,8 +102,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 				new Rotation3d(
 					lastOdometryData.getIMUOrientation().get().getX(),
 					lastOdometryData.getIMUOrientation().get().getY(),
-					Rotation2d.fromRadians(lastOdometryData.getIMUOrientation().get().getZ())
-						.plus(Rotation2d.fromRadians(changeInPose.dtheta))
+					Angle2d.fromRadians(lastOdometryData.getIMUOrientation().get().getZ())
+						.plus(Angle2d.fromRadians(changeInPose.dtheta))
 						.getRadians()
 				)
 			);
@@ -151,8 +152,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	}
 
 	@Override
-	public void setHeading(Rotation2d newHeading) {
-		poseEstimator.resetRotation(newHeading);
+	public void setHeading(Angle2d newHeading) {
+		poseEstimator.resetRotation(newHeading.toRotation2d());
 		poseToIMUYawDifferenceBuffer.clear();
 	}
 
@@ -188,9 +189,9 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			.ifPresent(
 				(imuOrientation) -> Logger.recordOutput(
 					logPath + "/isRobotTilted",
-					PoseUtil.isRobotTilted(
-						Rotation2d.fromRadians(imuOrientation.getX()),
-						Rotation2d.fromRadians(imuOrientation.getY()),
+					PoseUtil.isTilted(
+						Angle2d.fromRadians(imuOrientation.getX()),
+						Angle2d.fromRadians(imuOrientation.getY()),
 						WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_ROLL,
 						WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_PITCH
 					)

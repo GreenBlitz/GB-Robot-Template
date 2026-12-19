@@ -51,7 +51,7 @@ public class SimulationManager {
 	public Pose3d getTurretPosition3d() {
 		return new Pose3d(
 			TurretConstants.TURRET_POSITION_RELATIVE_TO_ROBOT,
-			new Rotation3d(0.0, 0.0, robot.getTurret().getPosition().getRadians() + MathConstants.QUARTER_CIRCLE.getRadians())
+			new Rotation3d(0.0, 0.0, robot.getTurret().getPosition().getRadians() + MathConstants.COUNTER_CLOCKWISE_HALF_PI.getRadians())
 		);
 	}
 
@@ -61,7 +61,7 @@ public class SimulationManager {
 			new Rotation3d(
 				robot.getHood().getPosition().getRadians(),
 				0.0,
-				robot.getTurret().getPosition().getRadians() + MathConstants.QUARTER_CIRCLE.getRadians()
+				robot.getTurret().getPosition().getRadians() + MathConstants.COUNTER_CLOCKWISE_HALF_PI.getRadians()
 			)
 		);
 	}

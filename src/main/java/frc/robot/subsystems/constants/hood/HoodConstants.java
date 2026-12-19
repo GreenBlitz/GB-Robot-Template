@@ -4,7 +4,7 @@ import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import frc.robot.IDs;
 import frc.robot.RobotConstants;
 import frc.robot.subsystems.arm.Arm;
@@ -41,11 +41,11 @@ public class HoodConstants {
 		SIMULATION_SLOT.GravityType = GravityTypeValue.Arm_Cosine;
 	}
 
-	public static final Rotation2d MAXIMUM_POSITION = Rotation2d.fromDegrees(55);
-	public static final Rotation2d MINIMUM_POSITION = Rotation2d.fromDegrees(27.5);
+	public static final Angle2d MAXIMUM_POSITION = Angle2d.fromDegrees(55);
+	public static final Angle2d MINIMUM_POSITION = Angle2d.fromDegrees(27.5);
 
-	public static final Rotation2d FORWARD_SOFTWARE_LIMIT = Rotation2d.fromDegrees(MAXIMUM_POSITION.getDegrees() - 0.1);
-	public static final Rotation2d BACKWARD_SOFTWARE_LIMIT = Rotation2d.fromDegrees(MINIMUM_POSITION.getDegrees() + 0.1);
+	public static final Angle2d FORWARD_SOFTWARE_LIMIT = Angle2d.fromDegrees(MAXIMUM_POSITION.getDegrees() - 0.1);
+	public static final Angle2d BACKWARD_SOFTWARE_LIMIT = Angle2d.fromDegrees(MINIMUM_POSITION.getDegrees() + 0.1);
 	public static final double CURRENT_LIMIT = 40;
 
 	public static final double RESET_HOOD_VOLTAGE = -0.6;

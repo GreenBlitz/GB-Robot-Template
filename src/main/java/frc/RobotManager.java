@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.constants.field.Field;
+import frc.joysticks.JoystickManager;
 import frc.robot.Robot;
 import frc.utils.GamePeriodUtils;
 import frc.utils.HubUtil;
@@ -141,6 +142,7 @@ public class RobotManager extends LoggedRobot {
 	@Override
 	public void robotPeriodic() {
 		updateTimeRelatedData(); // Better to be first
+		JoystickManager.redetectAll();
 		JoysticksBindings.updateChassisDriverInputs();
 		HubUtil.refreshAlliances();
 		robot.periodic();

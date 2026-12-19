@@ -1,25 +1,25 @@
 package frc.robot.statemachine;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.constants.field.Field;
 import frc.utils.math.FieldMath;
 
 public class StateMachineConstants {
 
-	public static final Rotation2d TURRET_TOLERANCE_TO_START_SCORING = Rotation2d.fromDegrees(6);
-	public static final Rotation2d TURRET_TOLERANCE_TO_CONTINUE_SCORING = Rotation2d.fromDegrees(6);
-	public final static Rotation2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_SCORING = Rotation2d.fromRotations(3);
-	public final static Rotation2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_SCORING = Rotation2d.fromRotations(12);
-	public static final Rotation2d HOOD_POSITION_TOLERANCE_TO_START_SCORING = Rotation2d.fromDegrees(3.5);
-	public static final Rotation2d HOOD_POSITION_TOLERANCE_TO_CONTINUE_SCORING = Rotation2d.fromDegrees(3.5);
+	public static final Angle2d TURRET_TOLERANCE_TO_START_SCORING = Angle2d.fromDegrees(6);
+	public static final Angle2d TURRET_TOLERANCE_TO_CONTINUE_SCORING = Angle2d.fromDegrees(6);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_SCORING = Angle2d.fromRotations(3);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_SCORING = Angle2d.fromRotations(12);
+	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_START_SCORING = Angle2d.fromDegrees(3.5);
+	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_CONTINUE_SCORING = Angle2d.fromDegrees(3.5);
 
-	public static final Rotation2d TURRET_TOLERANCE_TO_START_PASSING = Rotation2d.fromDegrees(6);
-	public static final Rotation2d TURRET_TOLERANCE_TO_CONTINUE_PASSING = Rotation2d.fromDegrees(6);
-	public final static Rotation2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_START_PASSING = Rotation2d.fromRotations(12);
-	public final static Rotation2d FLYWHEEL_VELOCITY_TOLERANCE_RPS_TO_CONTINUE_PASSING = Rotation2d.fromRotations(12);
-	public static final Rotation2d HOOD_POSITION_TOLERANCE_TO_START_PASSING = Rotation2d.fromDegrees(5);
-	public static final Rotation2d HOOD_POSITION_TOLERANCE_TO_CONTINUE_PASSING = Rotation2d.fromDegrees(5);
+	public static final Angle2d TURRET_TOLERANCE_TO_START_PASSING = Angle2d.fromDegrees(6);
+	public static final Angle2d TURRET_TOLERANCE_TO_CONTINUE_PASSING = Angle2d.fromDegrees(6);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_START_PASSING = Angle2d.fromRotations(12);
+	public final static Angle2d FLYWHEEL_VELOCITY_TOLERANCE_APS_TO_CONTINUE_PASSING = Angle2d.fromRotations(12);
+	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_START_PASSING = Angle2d.fromDegrees(5);
+	public static final Angle2d HOOD_POSITION_TOLERANCE_TO_CONTINUE_PASSING = Angle2d.fromDegrees(5);
 
 	public static final double MAX_DISTANCE_TO_SCORE_METERS = 8.5;
 	public static final double MAX_DISTANCE_TO_PASS_METERS = 15;

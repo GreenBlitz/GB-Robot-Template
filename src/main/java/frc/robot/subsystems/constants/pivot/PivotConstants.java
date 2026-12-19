@@ -3,7 +3,7 @@ package frc.robot.subsystems.constants.pivot;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.signals.GravityTypeValue;
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import frc.robot.IDs;
 import frc.robot.RobotConstants;
 import frc.robot.subsystems.arm.Arm;
@@ -31,7 +31,7 @@ public class PivotConstants {
 		REAL_SLOT.kI = 0;
 		REAL_SLOT.kD = 0;
 		REAL_SLOT.kS = 0.05;
-		REAL_SLOT.kG = 0.3 / Rotation2d.fromDegrees(44).getCos();
+		REAL_SLOT.kG = 0.3 / Angle2d.fromDegrees(44).getCos();
 		REAL_SLOT.kV = 0;
 		REAL_SLOT.kA = 0;
 		REAL_SLOT.GravityType = GravityTypeValue.Arm_Cosine;
@@ -44,24 +44,24 @@ public class PivotConstants {
 		SIMULATION_SLOT.GravityType = GravityTypeValue.Arm_Cosine;
 	}
 
-	public static final Rotation2d BACKLASH_OFFSET = Rotation2d.fromDegrees(19);
-	public static final Rotation2d MAXIMUM_POSITION = Rotation2d.fromDegrees(89.4).plus(BACKLASH_OFFSET);
-	public static final Rotation2d MINIMUM_POSITION = Rotation2d.fromDegrees(19.35);
+	public static final Angle2d BACKLASH_OFFSET = Angle2d.fromDegrees(19);
+	public static final Angle2d MAXIMUM_POSITION = Angle2d.fromDegrees(89.4).plus(BACKLASH_OFFSET);
+	public static final Angle2d MINIMUM_POSITION = Angle2d.fromDegrees(19.35);
 
-	public static final Rotation2d FORWARD_SOFTWARE_LIMIT = Rotation2d.fromDegrees(78).plus(BACKLASH_OFFSET);
-	public static final Rotation2d BACKWARD_SOFTWARE_LIMIT = Rotation2d.fromDegrees(25);
+	public static final Angle2d FORWARD_SOFTWARE_LIMIT = Angle2d.fromDegrees(78).plus(BACKLASH_OFFSET);
+	public static final Angle2d BACKWARD_SOFTWARE_LIMIT = Angle2d.fromDegrees(25);
 
 	public static final double PIVOT_RESET_VOLTAGE = 2;
 
 	public static final double CURRENT_THRESHOLD_TO_RESET_POSITION = 20;
 
 	public static final double SLOW_CLOSE_VOLTAGE = 2;
-	public static final Rotation2d PIVOT_POSITION_FOR_SLOW_CLOSE = Rotation2d.fromDegrees(85);
+	public static final Angle2d PIVOT_POSITION_FOR_SLOW_CLOSE = Angle2d.fromDegrees(85);
 
 	public static final double PIVOT_LENGTH_METERS = 0.3;
 	public static final double MOMENT_OF_INERTIA = 0.001;
 
-	public static final Rotation2d POSITION_TOLERANCE_TO_START_REST = Rotation2d.fromDegrees(7);
+	public static final Angle2d POSITION_TOLERANCE_TO_START_REST = Angle2d.fromDegrees(7);
 
 	public static final double REST_CURRENT = 0;
 	public static final double HARD_OPEN = -8;

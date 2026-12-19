@@ -6,6 +6,7 @@ import frc.robot.RobotConstants;
 import frc.robot.subsystems.roller.Roller;
 import frc.robot.subsystems.roller.RollerSimulationConstants;
 import frc.robot.subsystems.roller.TalonFXRollerBuilder;
+import frc.robot.subsystems.roller.RollerSimulationConstants;
 
 public class IntakeRollerConstants {
 

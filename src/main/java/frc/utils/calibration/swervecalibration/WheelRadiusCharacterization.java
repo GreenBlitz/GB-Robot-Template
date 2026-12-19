@@ -8,10 +8,10 @@
 package frc.utils.calibration.swervecalibration;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.constants.MathConstants;
 import frc.robot.subsystems.GBSubsystem;
+import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 
 import java.util.function.Consumer;
@@ -19,48 +19,48 @@ import java.util.function.Supplier;
 
 public class WheelRadiusCharacterization extends Command {
 
-	private final Supplier<Rotation2d> imuAngleSupplier;
-	private final Supplier<Rotation2d[]> wheelDriveDistanceSupplier;
-	private final Consumer<Rotation2d> velocityControl;
-	private final Rotation2d characterizationSpeed;
+	private final Supplier<Angle2d> IMUAngleSupplier;
+	private final Supplier<Angle2d[]> wheelDriveDistanceSupplier;
+	private final Consumer<Angle2d> velocityControl;
+	private final Angle2d characterizationSpeed;
 	private final Runnable onEnd;
 	private final double driveRadiusMeters;
 
-	private Rotation2d[] startWheelPositions;
+	private Angle2d[] startWheelPositions;
 	private double lastIMUYawRadians = 0.0;
-	private double accumulatedIMUYawRadians = 0.0;
+	private double accumulateIMUYawRadians = 0.0;
 	private double wheelRadiusMeters = 0.0;
 
 	public WheelRadiusCharacterization(
 		GBSubsystem drive,
 		double driveRadiusMeters,
-		Rotation2d characterizationSpeed,
-		Supplier<Rotation2d[]> wheelDriveDistanceSupplier,
-		Supplier<Rotation2d> imuAngleSupplier,
-		Consumer<Rotation2d> velocityControl,
+		Angle2d characterizationSpeed,
+		Supplier<Angle2d[]> wheelDriveDistanceSupplier,
+		Supplier<Angle2d> IMUAngleSupplier,
+		Consumer<Angle2d> velocityControl,
 		Runnable onEnd
 	) {
 		this.characterizationSpeed = characterizationSpeed;
 		this.driveRadiusMeters = driveRadiusMeters;
 		this.wheelDriveDistanceSupplier = wheelDriveDistanceSupplier;
-		this.imuAngleSupplier = imuAngleSupplier;
+		this.IMUAngleSupplier = IMUAngleSupplier;
 		this.velocityControl = velocityControl;
 		this.onEnd = onEnd;
 		addRequirements(drive);
 	}
 
 	private void updateAnglePassedFromStart() {
-		double currentIMUYawRadians = imuAngleSupplier.get().getRadians();
-		accumulatedIMUYawRadians += MathUtil.angleModulus(currentIMUYawRadians - lastIMUYawRadians);
+		double currentIMUYawRadians = IMUAngleSupplier.get().getRadians();
+		accumulateIMUYawRadians += MathUtil.angleModulus(currentIMUYawRadians - lastIMUYawRadians);
 		lastIMUYawRadians = currentIMUYawRadians;
 	}
 
 	private double getDriveDistanceMeters() {
-		return accumulatedIMUYawRadians * driveRadiusMeters;
+		return accumulateIMUYawRadians * driveRadiusMeters;
 	}
 
 	private double getAverageDriveDistanceRadians() {
-		Rotation2d[] wheelPositions = wheelDriveDistanceSupplier.get();
+		Angle2d[] wheelPositions = wheelDriveDistanceSupplier.get();
 		double averageDriveDistanceRadians = 0.0;
 		for (int i = 0; i < WheelRadiusConstants.NUMBER_OF_MODULES; i++) {
 			averageDriveDistanceRadians += Math.abs(wheelPositions[i].getRadians() - startWheelPositions[i].getRadians());
@@ -70,8 +70,8 @@ public class WheelRadiusCharacterization extends Command {
 
 	@Override
 	public void initialize() {
-		lastIMUYawRadians = imuAngleSupplier.get().getRadians();
-		accumulatedIMUYawRadians = 0.0;
+		lastIMUYawRadians = IMUAngleSupplier.get().getRadians();
+		accumulateIMUYawRadians = 0.0;
 
 		startWheelPositions = wheelDriveDistanceSupplier.get();
 	}
@@ -89,7 +89,7 @@ public class WheelRadiusCharacterization extends Command {
 	@Override
 	public void end(boolean interrupted) {
 		onEnd.run();
-		String output = accumulatedIMUYawRadians <= MathConstants.FULL_CIRCLE.getRadians()
+		String output = accumulateIMUYawRadians <= MathConstants.FULL_CIRCLE.getRadians()
 			? "Not enough data for characterization"
 			: wheelRadiusMeters + " meters";
 		Logger.recordOutput(WheelRadiusConstants.LOG_PATH, output);

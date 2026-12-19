@@ -1,11 +1,10 @@
 package frc;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj2.command.*;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.joysticks.Axis;
-import frc.joysticks.JoystickPorts;
+import frc.joysticks.JoystickPort;
 import frc.joysticks.SmartJoystick;
 import frc.robot.Robot;
 import frc.robot.statemachine.RobotState;
@@ -26,12 +25,12 @@ public class JoysticksBindings {
 	private static final double PRE_SHIFT_END_RUMBLE_POWER = 0.5;
 	private static final double TIME_BEFORE_SHIFT_END_TO_RUMBLE = 5.0;
 
-	private static final SmartJoystick MAIN_JOYSTICK = new SmartJoystick(JoystickPorts.MAIN, true);
-	private static final SmartJoystick SECOND_JOYSTICK = new SmartJoystick(JoystickPorts.SECOND);
-	private static final SmartJoystick THIRD_JOYSTICK = new SmartJoystick(JoystickPorts.THIRD);
-	private static final SmartJoystick FOURTH_JOYSTICK = new SmartJoystick(JoystickPorts.FOURTH);
-	private static final SmartJoystick FIFTH_JOYSTICK = new SmartJoystick(JoystickPorts.FIFTH);
-	private static final SmartJoystick SIXTH_JOYSTICK = new SmartJoystick(JoystickPorts.SIXTH);
+	private static final SmartJoystick MAIN_JOYSTICK = new SmartJoystick(JoystickPort.MAIN, true);
+	private static final SmartJoystick SECOND_JOYSTICK = new SmartJoystick(JoystickPort.SECOND);
+	private static final SmartJoystick THIRD_JOYSTICK = new SmartJoystick(JoystickPort.THIRD);
+	private static final SmartJoystick FOURTH_JOYSTICK = new SmartJoystick(JoystickPort.FOURTH);
+	private static final SmartJoystick FIFTH_JOYSTICK = new SmartJoystick(JoystickPort.FIFTH);
+	private static final SmartJoystick SIXTH_JOYSTICK = new SmartJoystick(JoystickPort.SIXTH);
 
 	private static final ChassisPowers chassisDriverInputs = new ChassisPowers();
 
@@ -54,14 +53,14 @@ public class JoysticksBindings {
 	}
 
 	public static void updateChassisDriverInputs() {
-		if (MAIN_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.getAxisValue(Axis.RIGHT_X);
-		} else if (THIRD_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.getAxisValue(Axis.RIGHT_X);
+		if (MAIN_JOYSTICK.isUsable()) {
+			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.getValue();
+			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.getValue();
+			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.RIGHT_X.getValue();
+		} else if (THIRD_JOYSTICK.isUsable()) {
+			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.getValue();
+			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.getValue();
+			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.getValue();
 		} else {
 			chassisDriverInputs.xPower = 0;
 			chassisDriverInputs.yPower = 0;
@@ -75,7 +74,7 @@ public class JoysticksBindings {
 
 	public static SwerveState getPassState(SmartJoystick joystick) {
 		return RobotState.PASS.getSwerveState()
-			.withDriveSpeed(joystick.getAxisAsButton(Axis.RIGHT_TRIGGER).getAsBoolean() ? DriveSpeed.BOOST_PASS : DriveSpeed.PASS);
+			.withDriveSpeed(joystick.RIGHT_TRIGGER.getAsButton().getAsBoolean() ? DriveSpeed.BOOST_PASS : DriveSpeed.PASS);
 	}
 
 	private static Command driveActionChooser(Robot robot) {
@@ -103,7 +102,7 @@ public class JoysticksBindings {
 			robot.getRobotCommander()
 				.driveWithChangingState(RobotState.PRE_SCORE, robot.getRobotCommander().scoreSequence(), () -> getScoringState(usedJoystick))
 		);
-		usedJoystick.getAxisAsButton(Axis.RIGHT_TRIGGER)
+		usedJoystick.RIGHT_TRIGGER.getAsButton()
 			.onTrue(
 				robot.getRobotCommander()
 					.driveWithChangingState(RobotState.PRE_PASS, robot.getRobotCommander().passSequence(), () -> getPassState(usedJoystick))
@@ -112,8 +111,8 @@ public class JoysticksBindings {
 		usedJoystick.BACK.onTrue(new InstantCommand(() -> robot.getSwerve().getStateHandler().enableAimAssist(false)));
 
 		// Intake binds...
-		robot.getRobotCommander().getIntakeStateHandler().setIntakeButtonsSuppliers(usedJoystick.getAxisAsButton(Axis.LEFT_TRIGGER));
-		usedJoystick.getAxisAsButton(Axis.LEFT_TRIGGER).onTrue(robot.getRobotCommander().getIntakeStateHandler().setState(IntakeState.INTAKE));
+		robot.getRobotCommander().getIntakeStateHandler().setIntakeButtonsSuppliers(usedJoystick.LEFT_TRIGGER.getAsButton());
+		usedJoystick.LEFT_TRIGGER.getAsButton().onTrue(robot.getRobotCommander().getIntakeStateHandler().setState(IntakeState.INTAKE));
 		usedJoystick.L1.onTrue(robot.getRobotCommander().getIntakeStateHandler().setState(IntakeState.CLOSED));
 		usedJoystick.POV_RIGHT.onTrue(
 			robot.getRobotCommander()
@@ -161,7 +160,7 @@ public class JoysticksBindings {
 		joystick.POV_RIGHT.whileTrue(robot.getRobotCommander().calibrationScoreSequence());
 
 		joystick.L1.onTrue(robot.getRobotCommander().getIntakeStateHandler().close());
-		joystick.getAxisAsButton(Axis.LEFT_TRIGGER).onTrue(robot.getRobotCommander().getIntakeStateHandler().intake());
+		joystick.LEFT_TRIGGER.getAsButton().onTrue(robot.getRobotCommander().getIntakeStateHandler().intake());
 	}
 
 	private static void applyRobotCommanderCalibrationsBinding(SmartJoystick joystick, Robot robot) {
@@ -175,36 +174,34 @@ public class JoysticksBindings {
 
 	private static void applyTurretCalibrationBindings(Arm turret, SmartJoystick joystick, double calibrationMaxPower) {
 		// Check limits
-		joystick.R1.whileTrue(turret.getCommandsBuilder().setPower(() -> joystick.getAxisValue(Axis.LEFT_Y) * calibrationMaxPower));
+		joystick.R1.whileTrue(turret.getCommandsBuilder().setPower(() -> joystick.LEFT_Y.getValue() * calibrationMaxPower));
 		turret.getSysIdCalibrator().setAllButtonsForCalibration(joystick);
 
-		joystick.POV_RIGHT.onTrue(turret.getCommandsBuilder().setTargetPosition(Rotation2d.fromDegrees(20)));
-		joystick.POV_LEFT.onTrue(turret.getCommandsBuilder().setTargetPosition(Rotation2d.fromDegrees(50)));
+		joystick.POV_RIGHT.onTrue(turret.getCommandsBuilder().setTargetPosition(Angle2d.fromDegrees(20)));
+		joystick.POV_LEFT.onTrue(turret.getCommandsBuilder().setTargetPosition(Angle2d.fromDegrees(50)));
 	}
 
 	private static void applyPivotCalibrationBindings(Arm pivot, SmartJoystick joystick, double calibrationMaxPower) {
 		// Check limits
-		joystick.R1.whileTrue(pivot.getCommandsBuilder().setPower(() -> joystick.getAxisValue(Axis.LEFT_Y) * calibrationMaxPower));
+		joystick.R1.whileTrue(pivot.getCommandsBuilder().setPower(() -> joystick.LEFT_Y.getValue() * calibrationMaxPower));
 
 		pivot.getSysIdCalibrator().setAllButtonsForCalibration(joystick);
 
-		joystick.POV_RIGHT.onTrue(pivot.getCommandsBuilder().setTargetPosition(Rotation2d.fromDegrees(20)));
-		joystick.POV_LEFT.onTrue(pivot.getCommandsBuilder().setTargetPosition(Rotation2d.fromDegrees(50)));
+		joystick.POV_RIGHT.onTrue(pivot.getCommandsBuilder().setTargetPosition(Angle2d.fromDegrees(20)));
+		joystick.POV_LEFT.onTrue(pivot.getCommandsBuilder().setTargetPosition(Angle2d.fromDegrees(50)));
 	}
 
 	private static void applyHoodCalibrationBindings(Arm hood, SmartJoystick joystick, double calibrationMaxPower) {
 		// Check limits
 		joystick.R1.whileTrue(
 			hood.getCommandsBuilder()
-				.setPower(
-					() -> joystick.getAxisValue(Axis.LEFT_Y) * calibrationMaxPower + (hood.getKgVoltage() / BatteryUtil.getCurrentVoltage())
-				)
+				.setPower(() -> joystick.LEFT_Y.getValue() * calibrationMaxPower + (hood.getKgVoltage() / BatteryUtil.getCurrentVoltage()))
 		);
 
 		hood.getSysIdCalibrator().setAllButtonsForCalibration(joystick);
 
-		joystick.POV_RIGHT.onTrue(hood.getCommandsBuilder().setTargetPosition(Rotation2d.fromDegrees(100)));
-		joystick.POV_LEFT.onTrue(hood.getCommandsBuilder().setTargetPosition(Rotation2d.fromDegrees(5)));
+		joystick.POV_RIGHT.onTrue(hood.getCommandsBuilder().setTargetPosition(Angle2d.fromDegrees(100)));
+		joystick.POV_LEFT.onTrue(hood.getCommandsBuilder().setTargetPosition(Angle2d.fromDegrees(5)));
 	}
 
 	public static void applyIntakeRollerCalibrationsBindings(SmartJoystick joystick, Robot robot) {

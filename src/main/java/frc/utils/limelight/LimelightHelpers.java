@@ -599,88 +599,20 @@ public class LimelightHelpers {
 	/**
 	 * Represents a Limelight Raw Fiducial result from Limelight's NetworkTables output.
 	 */
-	public static class RawFiducial {
+	public record RawFiducial(int id, double txnc, double tync, double ta, double distToCamera, double distToRobot, double ambiguity) {
 
-		public int id = 0;
-		public double txnc = 0;
-		public double tync = 0;
-		public double ta = 0;
-		public double distToCamera = 0;
-		public double distToRobot = 0;
-		public double ambiguity = 0;
-
-
-		public RawFiducial(int id, double txnc, double tync, double ta, double distToCamera, double distToRobot, double ambiguity) {
-			this.id = id;
-			this.txnc = txnc;
-			this.tync = tync;
-			this.ta = ta;
-			this.distToCamera = distToCamera;
-			this.distToRobot = distToRobot;
-			this.ambiguity = ambiguity;
+		public RawFiducial() {
+			this(0, 0, 0, 0, 0, 0, 0);
 		}
-
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null || getClass() != obj.getClass())
-				return false;
-			RawFiducial other = (RawFiducial) obj;
-			return id == other.id
-				&& Double.compare(txnc, other.txnc) == 0
-				&& Double.compare(tync, other.tync) == 0
-				&& Double.compare(ta, other.ta) == 0
-				&& Double.compare(distToCamera, other.distToCamera) == 0
-				&& Double.compare(distToRobot, other.distToRobot) == 0
-				&& Double.compare(ambiguity, other.ambiguity) == 0;
-		}
-
 	}
 
 	/**
 	 * Represents a Limelight Raw Target/Contour result from Limelight's NetworkTables output.
 	 */
-	public record RawTarget(double txnc, double tync, double ta) {}
+	public record RawTarget(double txnc, double tync, double ta) {
 
-	/**
-	 * Represents a Limelight Raw Neural Detector result from Limelight's NetworkTables output.
-	 */
-	public record RawDetection(
-		int classId,
-		double txnc,
-		double tync,
-		double ta,
-		double corner0_X,
-		double corner0_Y,
-		double corner1_X,
-		double corner1_Y,
-		double corner2_X,
-		double corner2_Y,
-		double corner3_X,
-		double corner3_Y
-	) {}
-
-	/**
-	 * Represents a 3D Pose Estimate.
-	 */
-	public record PoseEstimate(
-		Pose2d pose,
-		double timestampSeconds,
-		double latency,
-		int tagCount,
-		double tagSpan,
-		double avgTagDist,
-		double avgTagArea,
-		RawFiducial[] rawFiducials,
-		boolean isMegaTag2
-	) {
-
-		/**
-		 * Instantiates a PoseEstimate object with default values
-		 */
-		public PoseEstimate() {
-			this(new Pose2d(), 0, 0, 0, 0, 0, 0, new RawFiducial[] {}, false);
+		public RawTarget() {
+			this(0, 0, 0);
 		}
 
 		@Override
@@ -689,16 +621,110 @@ public class LimelightHelpers {
 				return true;
 			if (obj == null || getClass() != obj.getClass())
 				return false;
+			RawTarget other = (RawTarget) obj;
+			return Double.compare(txnc, other.txnc) == 0 && Double.compare(tync, other.tync) == 0 && Double.compare(ta, other.ta) == 0;
+		}
+
+	}
+
+	/**
+	 * Represents a Limelight Raw Neural Detector result from Limelight's NetworkTables output.
+	 double corner2_Y,
+	 double corner3_X,
+	 double corner3_Y
+	 ) {
+
+	 public RawDetection() {
+	 this(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	 }
+
+	 }
+
+
+	/**
+	 * Represents a Limelight Raw Neural Detector result from Limelight's NetworkTables output.
+	 */
+	public record RawDetection(
+			int classId,
+			double txnc,
+			double tync,
+			double ta,
+			double corner0_X,
+			double corner0_Y,
+			double corner1_X,
+			double corner1_Y,
+			double corner2_X,
+			double corner2_Y,
+			double corner3_X,
+			double corner3_Y
+	) {
+
+		public RawDetection() {
+			this(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+		}
+
+	}
+	
+
+	/**
+	 * Represents a 3D Pose Estimate.
+	 */
+	public static class PoseEstimate {
+		public Pose2d pose;
+		public double timestampSeconds;
+		public double latency;
+		public int tagCount;
+		public double tagSpan;
+		public double avgTagDist;
+		public double avgTagArea;
+
+		public RawFiducial[] rawFiducials;
+		public boolean isMegaTag2;
+
+		/**
+		 * Instantiates a PoseEstimate object with default values
+		 */
+		public PoseEstimate() {
+			this.pose = new Pose2d();
+			this.timestampSeconds = 0;
+			this.latency = 0;
+			this.tagCount = 0;
+			this.tagSpan = 0;
+			this.avgTagDist = 0;
+			this.avgTagArea = 0;
+			this.rawFiducials = new RawFiducial[]{};
+			this.isMegaTag2 = false;
+		}
+
+		public PoseEstimate(Pose2d pose, double timestampSeconds, double latency,
+							int tagCount, double tagSpan, double avgTagDist,
+							double avgTagArea, RawFiducial[] rawFiducials, boolean isMegaTag2) {
+
+			this.pose = pose;
+			this.timestampSeconds = timestampSeconds;
+			this.latency = latency;
+			this.tagCount = tagCount;
+			this.tagSpan = tagSpan;
+			this.avgTagDist = avgTagDist;
+			this.avgTagArea = avgTagArea;
+			this.rawFiducials = rawFiducials;
+			this.isMegaTag2 = isMegaTag2;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj) return true;
+			if (obj == null || getClass() != obj.getClass()) return false;
 			PoseEstimate that = (PoseEstimate) obj;
 			// We don't compare the timestampSeconds as it isn't relevant for equality and makes
 			// unit testing harder
 			return Double.compare(that.latency, latency) == 0
-				&& tagCount == that.tagCount
-				&& Double.compare(that.tagSpan, tagSpan) == 0
-				&& Double.compare(that.avgTagDist, avgTagDist) == 0
-				&& Double.compare(that.avgTagArea, avgTagArea) == 0
-				&& pose.equals(that.pose)
-				&& Arrays.equals(rawFiducials, that.rawFiducials);
+					&& tagCount == that.tagCount
+					&& Double.compare(that.tagSpan, tagSpan) == 0
+					&& Double.compare(that.avgTagDist, avgTagDist) == 0
+					&& Double.compare(that.avgTagArea, avgTagArea) == 0
+					&& pose.equals(that.pose)
+					&& Arrays.equals(rawFiducials, that.rawFiducials);
 		}
 
 	}
@@ -712,9 +738,9 @@ public class LimelightHelpers {
 		public double Roll = 0.0;
 		public double Pitch = 0.0;
 		public double Yaw = 0.0;
-		public double gyroX = 0.0;
-		public double gyroY = 0.0;
-		public double gyroZ = 0.0;
+		public double IMUX = 0.0;
+		public double IMUY = 0.0;
+		public double IMUZ = 0.0;
 		public double accelX = 0.0;
 		public double accelY = 0.0;
 		public double accelZ = 0.0;
@@ -727,9 +753,9 @@ public class LimelightHelpers {
 				this.Roll = imuData[1];
 				this.Pitch = imuData[2];
 				this.Yaw = imuData[3];
-				this.gyroX = imuData[4];
-				this.gyroY = imuData[5];
-				this.gyroZ = imuData[6];
+				this.IMUX = imuData[4];
+				this.IMUY = imuData[5];
+				this.IMUZ = imuData[6];
 				this.accelX = imuData[7];
 				this.accelY = imuData[8];
 				this.accelZ = imuData[9];
@@ -1535,7 +1561,7 @@ public class LimelightHelpers {
 	}
 
 	/**
-	 * Gets the current IMU data from NetworkTables. IMU data is formatted as [robotYaw, Roll, Pitch, Yaw, gyroX, gyroY, gyroZ, accelX, accelY,
+	 * Gets the current IMU data from NetworkTables. IMU data is formatted as [robotYaw, Roll, Pitch, Yaw, IMUX, IMUY, IMUZ, accelX, accelY,
 	 * accelZ]. Returns all zeros if data is invalid or unavailable.
 	 *
 	 * @param limelightName Name/identifier of the Limelight

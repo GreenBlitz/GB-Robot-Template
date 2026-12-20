@@ -54,10 +54,8 @@ def install_pynput_if_missing() -> None:
 
     print("pynput is missing, installing it...")
     subprocess.run(
-        [sys.executable, "-m", "pip", "install", "pynput"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=False,
+    [sys.executable, "-m", "pip", "install", "pynput"],
+    check=True,
     )
 
 
@@ -65,7 +63,7 @@ def install_pynput_if_missing() -> None:
 if __name__ == "__main__":
     relaunch_with_python_that_has_ntcore_if_needed()
     redirect_output_to_log_file_if_not_in_terminal()
-install_pynput_if_missing()
+    install_pynput_if_missing()
 
 from ntcore import PubSubOptions
 from pynput import keyboard

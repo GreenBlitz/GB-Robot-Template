@@ -48,16 +48,19 @@ public class JoysticksBindings {
 
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void secondJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = SECOND_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void thirdJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = THIRD_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 

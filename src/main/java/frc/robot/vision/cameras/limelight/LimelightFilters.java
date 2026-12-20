@@ -99,11 +99,7 @@ public class LimelightFilters {
 
     private static Filter isRobotInField(
         Supplier<Translation2d> robotTranslation, double toleranceMeters) {
-      Rectangle2d field =
-          new Rectangle2d(
-              new Translation2d(-Field.LENGTH_METERS / 2, -Field.WIDTH_METERS / 2),
-              new Translation2d(Field.LENGTH_METERS / 2, Field.WIDTH_METERS));
-      return () -> field.getDistance(robotTranslation.get()) < toleranceMeters;
+      return () -> Field.FIELD.getDistance(robotTranslation.get()) < toleranceMeters;
     }
   }
 }

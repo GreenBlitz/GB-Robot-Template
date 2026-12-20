@@ -41,7 +41,7 @@ public class SparkMaxDriveBuilder {
 	private static SimpleMotorSimulation buildMechanismSimulation() {
 		return new SimpleMotorSimulation(
 			new DCMotorSim(
-				LinearSystemId.createDCMotorSystem(DCMotor.getNEO(1), MOMENT_OF_INERTIA_METERS_SQUARED, 1 / GEAR_RATIO),
+				LinearSystemId.createDCMotorSystem(DCMotor.getNEO(1), MOMENT_OF_INERTIA_METERS_SQUARED, GEAR_RATIO),
 				DCMotor.getNEO(1)
 			)
 		);

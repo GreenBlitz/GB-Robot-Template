@@ -9,25 +9,38 @@ import frc.robot.subsystems.swerve.factories.modules.steer.SteerFactory;
 import frc.robot.subsystems.swerve.module.Module;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.Modules;
+import frc.utils.MotorType;
 
 public class ModulesFactory {
 
 	private static Module createModule(String logPath, ModuleUtil.ModulePosition modulePosition) {
-		IAngleEncoder angleEncoder = EncoderFactory.createEncoder(logPath, modulePosition);
 		ControllableMotor steer = SteerFactory.createSteer(logPath, modulePosition);
 		ControllableMotor drive = DriveFactory.createDrive(logPath, modulePosition);
 
-		return new Module(
-			ModuleSpecificConstantsFactory.create(logPath, modulePosition),
-			angleEncoder,
-			EncoderFactory.createSignals(angleEncoder),
-			steer,
-			SteerFactory.createRequests(),
-			SteerFactory.createSignals(steer),
-			drive,
-			DriveFactory.createRequests(),
-			DriveFactory.createSignals(drive)
-		);
+		if (SteerFactory.MOTOR_TYPE != MotorType.SPARK_MAX) {
+			IAngleEncoder angleEncoder = EncoderFactory.createEncoder(logPath, modulePosition);
+			return new Module(
+				ModuleSpecificConstantsFactory.create(logPath, modulePosition),
+				angleEncoder,
+				EncoderFactory.createSignals(angleEncoder),
+				steer,
+				SteerFactory.createRequests(),
+				SteerFactory.createSignals(steer),
+				drive,
+				DriveFactory.createRequests(),
+				DriveFactory.createSignals(drive)
+			);
+		} else {
+			return new Module(
+				ModuleSpecificConstantsFactory.create(logPath, modulePosition),
+				steer,
+				SteerFactory.createRequests(),
+				SteerFactory.createSignals(steer),
+				drive,
+				DriveFactory.createRequests(),
+				DriveFactory.createSignals(drive)
+			);
+		}
 	}
 
 	public static Modules create(String logPath) {

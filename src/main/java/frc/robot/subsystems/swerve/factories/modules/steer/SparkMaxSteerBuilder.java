@@ -26,7 +26,6 @@ import frc.utils.AngleUnit;
 
 public class SparkMaxSteerBuilder {
 
-	public static final int SLIP_CURRENT = 60;
 	public static final double GEAR_RATIO = 7.13;
 	private static final double MOMENT_OF_INERTIA_METERS_SQUARED = 0.001;
 
@@ -42,7 +41,7 @@ public class SparkMaxSteerBuilder {
 	private static SimpleMotorSimulation buildMechanismSimulation() {
 		return new SimpleMotorSimulation(
 			new DCMotorSim(
-				LinearSystemId.createDCMotorSystem(DCMotor.getNEO(1), MOMENT_OF_INERTIA_METERS_SQUARED, 1 / GEAR_RATIO),
+				LinearSystemId.createDCMotorSystem(DCMotor.getNEO(1), MOMENT_OF_INERTIA_METERS_SQUARED, GEAR_RATIO),
 				DCMotor.getNEO(1)
 			)
 		);
@@ -57,7 +56,7 @@ public class SparkMaxSteerBuilder {
 		steerConfig.getSparkMaxConfig().smartCurrentLimit(30);
 
 		steerConfig.getSparkMaxConfig().encoder.positionConversionFactor(1 / GEAR_RATIO);
-		steerConfig.getSparkMaxConfig().encoder.velocityConversionFactor(1 / GEAR_RATIO);
+		steerConfig.getSparkMaxConfig().encoder.velocityConversionFactor(1 / (60 * GEAR_RATIO));
 
 		ClosedLoopConfig closedLoopConfig = new ClosedLoopConfig();
 		if (Robot.ROBOT_TYPE.isReal()) {
@@ -103,6 +102,7 @@ public class SparkMaxSteerBuilder {
 			closedLoopConfig.i(0);
 			closedLoopConfig.d(0);
 		}
+		steerConfig.getSparkMaxConfig().apply(closedLoopConfig);
 		steerConfig.getSparkMaxConfig().closedLoop.positionWrappingEnabled(true);
 
 		return steerConfig;

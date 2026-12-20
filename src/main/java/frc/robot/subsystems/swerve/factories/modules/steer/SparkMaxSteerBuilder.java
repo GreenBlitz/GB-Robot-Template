@@ -56,7 +56,7 @@ public class SparkMaxSteerBuilder {
 		steerConfig.getSparkMaxConfig().smartCurrentLimit(30);
 
 		steerConfig.getSparkMaxConfig().encoder.positionConversionFactor(1 / GEAR_RATIO);
-		steerConfig.getSparkMaxConfig().encoder.velocityConversionFactor(1 / (60 * GEAR_RATIO));
+		steerConfig.getSparkMaxConfig().encoder.velocityConversionFactor(1 / GEAR_RATIO);
 
 		ClosedLoopConfig closedLoopConfig = new ClosedLoopConfig();
 		if (Robot.ROBOT_TYPE.isReal()) {
@@ -109,10 +109,12 @@ public class SparkMaxSteerBuilder {
 	}
 
 	static ControllableMotor buildSteer(String logPath, SparkMaxDeviceID deviceID, boolean inverted, ModuleUtil.ModulePosition modulePosition) {
-		SparkMaxWrapper motor = new SparkMaxWrapper(deviceID);
-		motor.applyConfiguration(buildMotorConfig(inverted, modulePosition));
+		SparkMaxWrapper wrapper = new SparkMaxWrapper(deviceID);
+		wrapper.getEncoder().setPosition(0);
 
-		return new BrushlessSparkMAXMotor(logPath, motor, buildMechanismSimulation(), buildSysidConfig(logPath));
+		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(logPath, wrapper, buildMechanismSimulation(), buildSysidConfig(logPath));
+		motor.applyConfiguration(buildMotorConfig(inverted, modulePosition));
+		return motor;
 	}
 
 	static SteerRequests buildRequests() {

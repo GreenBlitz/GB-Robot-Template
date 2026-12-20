@@ -54,7 +54,7 @@ public class SparkMaxDriveBuilder {
 
 		driveConfig.getSparkMaxConfig().idleMode(SparkBaseConfig.IdleMode.kBrake);
 		driveConfig.getSparkMaxConfig().encoder.positionConversionFactor(1 / GEAR_RATIO);
-		driveConfig.getSparkMaxConfig().encoder.velocityConversionFactor(1 / GEAR_RATIO);
+		driveConfig.getSparkMaxConfig().encoder.velocityConversionFactor(1 / (GEAR_RATIO));
 
 		driveConfig.getSparkMaxConfig().smartCurrentLimit(SLIP_CURRENT);
 
@@ -84,10 +84,12 @@ public class SparkMaxDriveBuilder {
 	}
 
 	static ControllableMotor buildDrive(String logPath, SparkMaxDeviceID deviceID, boolean inverted) {
-		SparkMaxWrapper motor = new SparkMaxWrapper(deviceID);
-		motor.applyConfiguration(buildMotorConfig(inverted));
+		SparkMaxWrapper wrapper = new SparkMaxWrapper(deviceID);
+		wrapper.getEncoder().setPosition(0);
 
-		return new BrushlessSparkMAXMotor(logPath, motor, buildMechanismSimulation(), buildSysidConfig(logPath));
+		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(logPath, wrapper, buildMechanismSimulation(), buildSysidConfig(logPath));
+		motor.applyConfiguration(buildMotorConfig(inverted));
+		return motor;
 	}
 
 	static DriveRequests buildRequests() {

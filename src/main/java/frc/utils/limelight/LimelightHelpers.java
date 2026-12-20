@@ -613,12 +613,12 @@ public class LimelightHelpers {
 				return false;
 			RawFiducial other = (RawFiducial) obj;
 			return id == other.id
-					&& Double.compare(txnc, other.txnc) == 0
-					&& Double.compare(tync, other.tync) == 0
-					&& Double.compare(ta, other.ta) == 0
-					&& Double.compare(distToCamera, other.distToCamera) == 0
-					&& Double.compare(distToRobot, other.distToRobot) == 0
-					&& Double.compare(ambiguity, other.ambiguity) == 0;
+				&& Double.compare(txnc, other.txnc) == 0
+				&& Double.compare(tync, other.tync) == 0
+				&& Double.compare(ta, other.ta) == 0
+				&& Double.compare(distToCamera, other.distToCamera) == 0
+				&& Double.compare(distToRobot, other.distToRobot) == 0
+				&& Double.compare(ambiguity, other.ambiguity) == 0;
 		}
 
 	}

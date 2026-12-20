@@ -8,7 +8,8 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 @AutoLog
 public class ModuleInputs {
 
-  public boolean isClosedLoop = ModuleConstants.DEFAULT_IS_CLOSE_LOOP;
-  public SwerveModuleVelocity targetVelocity = new SwerveModuleVelocity();
-  public String controlMode = ModuleUtil.ControlMode.NONE.toLog();
+	public boolean isClosedLoop = ModuleConstants.DEFAULT_IS_CLOSE_LOOP;
+	public SwerveModuleVelocity targetVelocity = new SwerveModuleVelocity();
+	public String controlMode = ModuleUtil.ControlMode.NONE.toLog();
+
 }

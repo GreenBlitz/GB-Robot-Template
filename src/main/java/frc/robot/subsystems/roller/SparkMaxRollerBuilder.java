@@ -85,22 +85,19 @@ public class SparkMaxRollerBuilder {
         new BrushlessSparkMAXMotor(logPath, sparkMaxWrapper, buildSimulation(), sysIdRoutineConfig);
     motor.applyConfiguration(buildConfiguration());
 
-    SuppliedDoubleSignal voltageSignal =
-        new SuppliedDoubleSignal("voltage", sparkMaxWrapper::getVoltage);
-    SuppliedDoubleSignal currentSignal =
-        new SuppliedDoubleSignal("current", () -> sparkMaxWrapper.getOutputCurrent().get());
-    SuppliedAngleSignal positionSignal =
-        new SuppliedAngleSignal(
-            "position",
-            () -> sparkMaxWrapper.getEncoder().getPosition().get(),
-            AngleUnit.ROTATIONS);
-    SuppliedAngleSignal velocitySignal =
-        new SuppliedAngleSignal(
-            "velocity",
-            () -> sparkMaxWrapper.getEncoder().getVelocity().get(),
-            AngleUnit.ROTATIONS);
-    RollerSignals signals =
-        new RollerSignals(voltageSignal, currentSignal, velocitySignal, positionSignal);
+		SuppliedDoubleSignal voltageSignal = new SuppliedDoubleSignal("voltage", sparkMaxWrapper::getVoltage);
+		SuppliedDoubleSignal currentSignal = new SuppliedDoubleSignal("current", () -> sparkMaxWrapper.getOutputCurrent().get());
+		SuppliedAngleSignal positionSignal = new SuppliedAngleSignal(
+			"position",
+			() -> sparkMaxWrapper.getEncoder().getPosition().get(),
+			AngleUnit.ROTATIONS
+		);
+		SuppliedAngleSignal velocitySignal = new SuppliedAngleSignal(
+			"velocity",
+			() -> sparkMaxWrapper.getEncoder().getVelocity().get(),
+			AngleUnit.ROTATIONS
+		);
+		RollerSignals signals = new RollerSignals(voltageSignal, currentSignal, velocitySignal, positionSignal);
 
     SparkMaxRequest<Double> voltageRequest =
         SparkMaxRequestBuilder.build(0.0, SparkBase.ControlType.kVoltage, ClosedLoopSlot.kSlot0);
@@ -138,12 +135,12 @@ public class SparkMaxRollerBuilder {
             motor));
   }
 
-  private SparkMaxConfiguration buildConfiguration() {
-    SparkMaxConfiguration configs = new SparkMaxConfiguration();
-    configs.getSparkMaxConfig().smartCurrentLimit(currentLimit);
-    configs.getSparkMaxConfig().inverted(inverted);
-    configs.getSparkMaxConfig().encoder.positionConversionFactor(1 / gearRatio);
-    configs.getSparkMaxConfig().encoder.velocityConversionFactor(1 / gearRatio);
-    return configs;
-  }
+	private SparkMaxConfiguration buildConfiguration() {
+		SparkMaxConfiguration configs = new SparkMaxConfiguration();
+		configs.getSparkMaxConfig().smartCurrentLimit(currentLimit);
+		configs.getSparkMaxConfig().inverted(inverted);
+		configs.getSparkMaxConfig().encoder.positionConversionFactor(1 / gearRatio);
+		configs.getSparkMaxConfig().encoder.velocityConversionFactor(1 / gearRatio);
+		return configs;
+	}
 }

@@ -20,42 +20,41 @@ import org.littletonrobotics.junction.Logger;
 
 public abstract class SparkMaxMotor implements IMotor {
 
-  private static final int APPLY_CONFIG_RETRIES = 5;
+	private static final int APPLY_CONFIG_RETRIES = 5;
 
-  protected final SparkMaxWrapper motor;
-  private final Optional<SparkMaxSimulation> sparkMaxSimulationOptional;
-  private final String logPath;
-  private Signal<SparkBase.Warnings> warnings;
-  private Signal<SparkBase.Faults> faults;
+	protected final SparkMaxWrapper motor;
+	private final Optional<SparkMaxSimulation> sparkMaxSimulationOptional;
+	private final String logPath;
+	private Signal<SparkBase.Warnings> warnings;
+	private Signal<SparkBase.Faults> faults;
 
-  public SparkMaxMotor(
-      String logPath, SparkMaxWrapper motor, MechanismSimulation mechanismSimulation) {
-    this.logPath = logPath;
-    this.motor = motor;
-    this.sparkMaxSimulationOptional = createSimulation(mechanismSimulation);
-    this.warnings = motor.getWarnings();
-    this.faults = motor.getFaults();
+	public SparkMaxMotor(String logPath, SparkMaxWrapper motor, MechanismSimulation mechanismSimulation) {
+		this.logPath = logPath;
+		this.motor = motor;
+		this.sparkMaxSimulationOptional = createSimulation(mechanismSimulation);
+		this.warnings = motor.getWarnings();
+		this.faults = motor.getFaults();
 
-    createAlerts();
-  }
+		createAlerts();
+	}
 
-  public SparkMaxMotor(String logPath, SparkMaxWrapper motor) {
-    this(logPath, motor, null);
-  }
+	public SparkMaxMotor(String logPath, SparkMaxWrapper motor) {
+		this(logPath, motor, null);
+	}
 
-  private Optional<SparkMaxSimulation> createSimulation(MechanismSimulation mechanismSimulation) {
-    return Robot.ROBOT_TYPE.isSimulation() && mechanismSimulation != null
-        ? Optional.of(new SparkMaxSimulation(motor, mechanismSimulation))
-        : Optional.empty();
-  }
+	private Optional<SparkMaxSimulation> createSimulation(MechanismSimulation mechanismSimulation) {
+		return Robot.ROBOT_TYPE.isSimulation() && mechanismSimulation != null
+			? Optional.of(new SparkMaxSimulation(motor, mechanismSimulation))
+			: Optional.empty();
+	}
 
-  public void createAlerts() {
-    createFaultAlerts();
-    createWarningAlerts();
-  }
+	public void createAlerts() {
+		createFaultAlerts();
+		createWarningAlerts();
+	}
 
-  private void createFaultAlerts() {
-    // @formatter:off
+	private void createFaultAlerts() {
+	// @formatter:off
     AlertManager.addAlert(
         new PeriodicAlert(
             Alert.AlertType.ERROR, logPath + "OtherErrorAt", () -> faults.get().other, true));
@@ -103,10 +102,10 @@ public abstract class SparkMaxMotor implements IMotor {
         new PeriodicAlert(
             Alert.AlertType.ERROR, logPath + "FirmwareFaultAt", () -> faults.get().firmware, true));
     // @formatter:on
-  }
+	}
 
-  private void createWarningAlerts() {
-    // @formatter:off
+	private void createWarningAlerts() {
+	// @formatter:off
     AlertManager.addAlert(
         new PeriodicAlert(
             Alert.AlertType.WARNING,
@@ -154,73 +153,67 @@ public abstract class SparkMaxMotor implements IMotor {
         new PeriodicAlert(
             Alert.AlertType.WARNING, logPath + "OtherWarningAt", () -> warnings.get().other, true));
     // @formatter:on
-  }
+	}
 
-  @Override
-  public void updateSimulation() {
-    sparkMaxSimulationOptional.ifPresent(SparkMaxSimulation::updateMotor);
-  }
+	@Override
+	public void updateSimulation() {
+		sparkMaxSimulationOptional.ifPresent(SparkMaxSimulation::updateMotor);
+	}
 
-  public String getLogPath() {
-    return logPath;
-  }
+	public String getLogPath() {
+		return logPath;
+	}
 
-  public void applyConfiguration(SparkMaxConfiguration configuration) {
-    if (motor.applyConfiguration(configuration, APPLY_CONFIG_RETRIES) != REVLibError.kOk) {
-      new Alert(Alert.AlertType.ERROR, getLogPath() + "ConfigurationFailed", true).report();
-    }
-  }
+	public void applyConfiguration(SparkMaxConfiguration configuration) {
+		if (motor.applyConfiguration(configuration, APPLY_CONFIG_RETRIES) != REVLibError.kOk) {
+			new Alert(Alert.AlertType.ERROR, getLogPath() + "ConfigurationFailed", true).report();
+		}
+	}
 
-  @Override
-  public boolean isConnected() {
-    return true;
-  }
+	@Override
+	public boolean isConnected() {
+		return true;
+	}
 
-  private boolean isValid(InputSignal<?> signal) {
-    return signal instanceof SuppliedDoubleSignal || signal instanceof SuppliedAngleSignal;
-  }
+	private boolean isValid(InputSignal<?> signal) {
+		return signal instanceof SuppliedDoubleSignal || signal instanceof SuppliedAngleSignal;
+	}
 
-  private void reportInvalidSignal(InputSignal<?> invalidSignal) {
-    new Alert(
-            Alert.AlertType.WARNING,
-            logPath
-                + "signal named "
-                + invalidSignal.getName()
-                + " has invalid type "
-                + invalidSignal.getClass().getSimpleName())
-        .report();
-  }
+	private void reportInvalidSignal(InputSignal<?> invalidSignal) {
+		new Alert(
+			Alert.AlertType.WARNING,
+			logPath + "signal named " + invalidSignal.getName() + " has invalid type " + invalidSignal.getClass().getSimpleName()
+		).report();
+	}
 
-  @Override
-  public void updateInputs(InputSignal<?>... inputSignals) {
-    warnings = motor.getWarnings();
-    faults = motor.getFaults();
+	@Override
+	public void updateInputs(InputSignal<?>... inputSignals) {
+		warnings = motor.getWarnings();
+		faults = motor.getFaults();
 
-    for (InputSignal<?> signal : inputSignals) {
-      if (isValid(signal)) {
-        Logger.processInputs(logPath, signal);
-      } else {
-        reportInvalidSignal(signal);
-      }
-    }
-  }
+		for (InputSignal<?> signal : inputSignals) {
+			if (isValid(signal)) {
+				Logger.processInputs(logPath, signal);
+			} else {
+				reportInvalidSignal(signal);
+			}
+		}
+	}
 
-  @Override
-  public void setBrake(boolean brake) {
-    SparkBaseConfig.IdleMode idleMode =
-        brake ? SparkBaseConfig.IdleMode.kBrake : SparkBaseConfig.IdleMode.kCoast;
-    motor.applyConfiguration(
-        new SparkMaxConfiguration()
-            .withSparkMaxConfig((SparkMaxConfig) new SparkMaxConfig().idleMode(idleMode)));
-  }
+	@Override
+	public void setBrake(boolean brake) {
+		SparkBaseConfig.IdleMode idleMode = brake ? SparkBaseConfig.IdleMode.kBrake : SparkBaseConfig.IdleMode.kCoast;
+		motor.applyConfiguration(new SparkMaxConfiguration().withSparkMaxConfig((SparkMaxConfig) new SparkMaxConfig().idleMode(idleMode)));
+	}
 
-  @Override
-  public void stop() {
-    motor.stopMotor();
-  }
+	@Override
+	public void stop() {
+		motor.stopMotor();
+	}
 
-  @Override
-  public void setPower(double power) {
-    motor.setThrottle(power);
-  }
+	@Override
+	public void setPower(double power) {
+		motor.setThrottle(power);
+	}
+
 }

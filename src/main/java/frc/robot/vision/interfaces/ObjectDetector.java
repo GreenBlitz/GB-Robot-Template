@@ -5,5 +5,6 @@ import java.util.List;
 
 public interface ObjectDetector {
 
-  List<DetectedObjectObservation> getRobotRelativeObjectTranslations();
+	List<DetectedObjectObservation> getRobotRelativeObjectTranslations();
+
 }

@@ -5,5 +5,6 @@ import java.util.Optional;
 
 public interface IndependentRobotPoseSupplier {
 
-  Optional<RobotPoseObservation> getIndependentRobotPose();
+	Optional<RobotPoseObservation> getIndependentRobotPose();
+
 }

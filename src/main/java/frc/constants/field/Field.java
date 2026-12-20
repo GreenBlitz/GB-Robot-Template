@@ -14,49 +14,43 @@ import org.wpilib.math.geometry.Translation3d;
 
 public class Field {
 
-  public static final Alliance RELATIVE_FIELD_CONVENTION_ALLIANCE = Alliance.BLUE;
+	public static final Alliance RELATIVE_FIELD_CONVENTION_ALLIANCE = Alliance.BLUE;
 
-  public static boolean isFieldConventionAlliance() {
-    return DriverStationUtil.getAlliance() == RELATIVE_FIELD_CONVENTION_ALLIANCE;
-  }
+	public static boolean isFieldConventionAlliance() {
+		return DriverStationUtil.getAlliance() == RELATIVE_FIELD_CONVENTION_ALLIANCE;
+	}
 
-  public static final double LENGTH_METERS = 17.548225;
-  public static final double WIDTH_METERS = 8.0518;
+	public static final double LENGTH_METERS = 17.548225;
+	public static final double WIDTH_METERS = 8.0518;
 
-  public static Pose2d getAllianceRelative(Pose2d pose2d) {
-    return new Pose2d(
-        getAllianceRelative(pose2d.getTranslation()), getAllianceRelative(pose2d.getRotation()));
-  }
+	public static Pose2d getAllianceRelative(Pose2d pose2d) {
+		return new Pose2d(getAllianceRelative(pose2d.getTranslation()), getAllianceRelative(pose2d.getRotation()));
+	}
 
-  public static Translation2d getAllianceRelative(Translation2d translation) {
-    return isFieldConventionAlliance() ? translation : FieldMath.mirror(translation, true, true);
-  }
+	public static Translation2d getAllianceRelative(Translation2d translation) {
+		return isFieldConventionAlliance() ? translation : FieldMath.mirror(translation, true, true);
+	}
 
-  public static Rotation2d getAllianceRelative(Rotation2d rotation) {
-    return isFieldConventionAlliance()
-        ? rotation
-        : FieldMath.transformAngle(rotation, AngleTransform.INVERT);
-  }
+	public static Rotation2d getAllianceRelative(Rotation2d rotation) {
+		return isFieldConventionAlliance() ? rotation : FieldMath.transformAngle(rotation, AngleTransform.INVERT);
+	}
 
-  public static Angle2d getAllianceRelative(Angle2d angle) {
-    return isFieldConventionAlliance()
-        ? angle
-        : FieldMath.transformAngle(angle, AngleTransform.INVERT);
-  }
+	public static Angle2d getAllianceRelative(Angle2d angle) {
+		return isFieldConventionAlliance() ? angle : FieldMath.transformAngle(angle, AngleTransform.INVERT);
+	}
 
-  public static Pose3d getAllianceRelative(Pose3d pose) {
-    return new Pose3d(
-        getAllianceRelative(pose.getTranslation()), getAllianceRelative(pose.getRotation()));
-  }
+	public static Pose3d getAllianceRelative(Pose3d pose) {
+		return new Pose3d(getAllianceRelative(pose.getTranslation()), getAllianceRelative(pose.getRotation()));
+	}
 
-  public static Translation3d getAllianceRelative(Translation3d translation) {
-    return isFieldConventionAlliance() ? translation : FieldMath.mirror(translation, true, true);
-  }
+	public static Translation3d getAllianceRelative(Translation3d translation) {
+		return isFieldConventionAlliance() ? translation : FieldMath.mirror(translation, true, true);
+	}
 
-  public static Rotation3d getAllianceRelative(Rotation3d rotation) {
-    return isFieldConventionAlliance()
-        ? rotation
-        : FieldMath.transformAngle(
-            rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
-  }
+	public static Rotation3d getAllianceRelative(Rotation3d rotation) {
+		return isFieldConventionAlliance()
+			? rotation
+			: FieldMath.transformAngle(rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
+	}
+
 }

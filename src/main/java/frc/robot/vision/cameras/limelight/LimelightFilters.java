@@ -11,7 +11,6 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.shape.Rectangle2d;
 
 public class LimelightFilters {
 
@@ -97,9 +96,10 @@ public class LimelightFilters {
 			return () -> robotYaw.get().getRotations() != 0.0;
 		}
 
-    private static Filter isRobotInField(
-        Supplier<Translation2d> robotTranslation, double toleranceMeters) {
-      return () -> Field.FIELD.getDistance(robotTranslation.get()) < toleranceMeters;
-    }
-  }
+		private static Filter isRobotInField(Supplier<Translation2d> robotTranslation, double toleranceMeters) {
+			return () -> Field.FIELD.getDistance(robotTranslation.get()) < toleranceMeters;
+		}
+
+	}
+
 }

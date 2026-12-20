@@ -1,7 +1,6 @@
 package frc.utils.math;
 
 import frc.constants.MathConstants;
-import frc.constants.field.Field;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -52,13 +51,13 @@ public class FieldMath {
 		return new Rotation3d(roll, pitch, yaw);
 	}
 
-  public static double mirrorX(double x) {
-    return -x;
-  }
+	public static double mirrorX(double x) {
+		return -x;
+	}
 
-  public static double mirrorY(double y) {
-    return -y;
-  }
+	public static double mirrorY(double y) {
+		return -y;
+	}
 
 	public static Pose2d mirror(Pose2d pose2d, boolean mirrorX, boolean mirrorY, AngleTransform angleTransform) {
 		return new Pose2d(mirror(pose2d.getTranslation(), mirrorX, mirrorY), transformAngle(pose2d.getRotation(), angleTransform));

@@ -30,7 +30,6 @@ public class Phoenix6SignalBuilder {
 		return new Phoenix6AngleSignal(signalClone.getName(), signalClone, angleUnit);
 	}
 
-	/** use this if you already registered your slope signal */
 	public static Phoenix6LatencySignal buildLatencySignal(
 		StatusSignal<?> signal,
 		StatusSignal<?> signalSlope,
@@ -43,6 +42,7 @@ public class Phoenix6SignalBuilder {
 		return new Phoenix6LatencySignal(signalClone.getName(), signalClone, signalSlopeClone, angleUnit);
 	}
 
+	/** use this if you already registered your slope signal */
 	public static Phoenix6LatencySignal buildLatencySignalWithoutRegisteringSlope(
 		StatusSignal<?> signal,
 		StatusSignal<?> signalSlope,

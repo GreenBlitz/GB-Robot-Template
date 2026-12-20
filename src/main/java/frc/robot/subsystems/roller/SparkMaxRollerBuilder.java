@@ -126,7 +126,7 @@ public class SparkMaxRollerBuilder {
         isLimitSwitchInverted);
   }
 
-  private MechanismSimulation buildSimulation() {
+  private FlywheelSimulation buildSimulation() {
     DCMotor motor = DCMotor.getNEO(1);
     return new FlywheelSimulation(
         new FlywheelSim(

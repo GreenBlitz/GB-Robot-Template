@@ -16,7 +16,6 @@ import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
 import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
-import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
@@ -155,7 +154,7 @@ public class TalonFXRollerBuilder {
 		return motor;
 	}
 
-	private MechanismSimulation buildSimulation(
+	private FlywheelSimulation buildSimulation(
       RollerSimulationConstants simulationConstants, double gearing) {
     if (simulationConstants == null) {
       return null;

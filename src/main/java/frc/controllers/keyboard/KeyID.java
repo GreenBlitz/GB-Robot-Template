@@ -5,7 +5,6 @@ import java.util.Map;
 
 public enum KeyID {
 
-	// Letters
 	A(1),
 	B(2),
 	C(3),
@@ -33,7 +32,6 @@ public enum KeyID {
 	Y(25),
 	Z(26),
 
-	// Number row
 	ZERO(100),
 	ONE(101),
 	TWO(102),
@@ -45,7 +43,6 @@ public enum KeyID {
 	EIGHT(108),
 	NINE(109),
 
-	// Function keys
 	F1(200),
 	F2(201),
 	F3(202),
@@ -59,7 +56,6 @@ public enum KeyID {
 	F11(210),
 	F12(211),
 
-	// Arrows and navigation
 	UP(300),
 	DOWN(301),
 	LEFT(302),
@@ -71,7 +67,6 @@ public enum KeyID {
 	INSERT(308),
 	DELETE(309),
 
-	// Modifiers and lock keys
 	LEFT_SHIFT(400),
 	RIGHT_SHIFT(401),
 	LEFT_CTRL(402),
@@ -84,7 +79,6 @@ public enum KeyID {
 	NUM_LOCK(409),
 	SCROLL_LOCK(410),
 
-	// Whitespace and control keys
 	ESCAPE(500),
 	ENTER(501),
 	TAB(502),
@@ -94,7 +88,6 @@ public enum KeyID {
 	PAUSE(506),
 	MENU(507),
 
-	// Punctuation
 	GRAVE(600), // ` ~
 	MINUS(601), // - _
 	EQUALS(602), // = +
@@ -107,7 +100,6 @@ public enum KeyID {
 	PERIOD(609), // . >
 	SLASH(610), // / ?
 
-	// Numpad
 	NUMPAD_0(700),
 	NUMPAD_1(701),
 	NUMPAD_2(702),
@@ -143,7 +135,6 @@ public enum KeyID {
 		return id;
 	}
 
-	/** Returns the KeyID with the given id, or null if none exists. */
 	public static KeyID fromId(int id) {
 		return BY_ID.get(id);
 	}

@@ -47,39 +47,39 @@ public class JoysticksBindings {
 		}
 	}
 
-	public static void updateKeyboardInputs() {
-		KEYBOARD.getPressedKeys();
-	}
-
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
 		SmartKeyboard usedKeyboard = KEYBOARD;
-		usedKeyboard.getPressedKeys();
 		// bindings...
 	}
 
 	private static void secondJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = SECOND_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void thirdJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = THIRD_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void fourthJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = FOURTH_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void fifthJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = FIFTH_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void sixthJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = SIXTH_JOYSTICK;
+		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 

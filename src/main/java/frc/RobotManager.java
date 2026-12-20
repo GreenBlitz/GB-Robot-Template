@@ -47,6 +47,10 @@ public class RobotManager extends LoggedRobot {
 		PathPlannerUtil.startPathfinder();
 		PathPlannerUtil.setupPathPlannerLogging();
 
+		if (Robot.ROBOT_TYPE.isSimulation()) {
+			ComputerMain.main(new String[] {"127.0.0.1"});
+		}
+
 		this.roborioCycles = 0;
 		this.robot = new Robot();
 
@@ -99,7 +103,6 @@ public class RobotManager extends LoggedRobot {
 		JoysticksBindings.updateChassisDriverInputs();
 		robot.periodic();
 		AlertManager.reportAlerts();
-		JoysticksBindings.updateKeyboardInputs();
 		logCriticalAlerts();
 	}
 

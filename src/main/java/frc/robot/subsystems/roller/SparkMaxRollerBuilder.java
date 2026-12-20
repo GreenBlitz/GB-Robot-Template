@@ -14,7 +14,6 @@ import frc.robot.hardware.rev.request.SparkMaxRequest;
 import frc.robot.hardware.rev.request.SparkMaxRequestBuilder;
 import frc.robot.hardware.signal.supplied.SuppliedAngleSignal;
 import frc.robot.hardware.signal.supplied.SuppliedDoubleSignal;
-import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
 import org.wpilib.command2.sysid.SysIdRoutine;
@@ -26,64 +25,63 @@ import org.wpilib.util.Pair;
 
 public class SparkMaxRollerBuilder {
 
-  private boolean inverted;
-  private double gearRatio;
-  private int currentLimit;
-  private RollerSimulationConstants simulationConstants;
-  private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
+	private boolean inverted;
+	private double gearRatio;
+	private int currentLimit;
+	private RollerSimulationConstants simulationConstants;
+	private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
 
-  public SparkMaxRollerBuilder withInverted(boolean inverted) {
-    this.inverted = inverted;
-    return this;
-  }
+	public SparkMaxRollerBuilder withInverted(boolean inverted) {
+		this.inverted = inverted;
+		return this;
+	}
 
-  public SparkMaxRollerBuilder withGearRatio(double gearRatio) {
-    this.gearRatio = gearRatio;
-    return this;
-  }
+	public SparkMaxRollerBuilder withGearRatio(double gearRatio) {
+		this.gearRatio = gearRatio;
+		return this;
+	}
 
-  public SparkMaxRollerBuilder withCurrentLimit(int currentLimit) {
-    this.currentLimit = currentLimit;
-    return this;
-  }
+	public SparkMaxRollerBuilder withCurrentLimit(int currentLimit) {
+		this.currentLimit = currentLimit;
+		return this;
+	}
 
-  public SparkMaxRollerBuilder withSimulationConstants(
-      RollerSimulationConstants simulationConstants) {
-    this.simulationConstants = simulationConstants;
-    return this;
-  }
+	public SparkMaxRollerBuilder withSimulationConstants(RollerSimulationConstants simulationConstants) {
+		this.simulationConstants = simulationConstants;
+		return this;
+	}
 
-  public SparkMaxRollerBuilder withSysIdRoutineConfig(SysIdRoutine.Config sysIdRoutineConfig) {
-    this.sysIdRoutineConfig = sysIdRoutineConfig;
-    return this;
-  }
+	public SparkMaxRollerBuilder withSysIdRoutineConfig(SysIdRoutine.Config sysIdRoutineConfig) {
+		this.sysIdRoutineConfig = sysIdRoutineConfig;
+		return this;
+	}
 
-  public Roller buildRoller(String logPath, SparkMaxDeviceID id) {
-    return createRoller(logPath, new SparkMaxWrapper(id));
-  }
+	public Roller buildRoller(String logPath, SparkMaxDeviceID id) {
+		return createRoller(logPath, new SparkMaxWrapper(id));
+	}
 
-  public Pair<Roller, IDigitalInput> buildRollerWithDigitalInput(
-      String logPath,
-      SparkMaxDeviceID id,
-      String digitalInputName,
-      double debounceTime,
-      boolean isForwardLimitSwitch,
-      boolean isLimitSwitchInverted) {
-    SparkMaxWrapper sparkMaxWrapper = new SparkMaxWrapper(id);
-    IDigitalInput digitalInput =
-        buildDigitalInput(
-            sparkMaxWrapper,
-            digitalInputName,
-            debounceTime,
-            isForwardLimitSwitch,
-            isLimitSwitchInverted);
-    return new Pair<>(createRoller(logPath, sparkMaxWrapper), digitalInput);
-  }
+	public Pair<Roller, IDigitalInput> buildRollerWithDigitalInput(
+		String logPath,
+		SparkMaxDeviceID id,
+		String digitalInputName,
+		double debounceTime,
+		boolean isForwardLimitSwitch,
+		boolean isLimitSwitchInverted
+	) {
+		SparkMaxWrapper sparkMaxWrapper = new SparkMaxWrapper(id);
+		IDigitalInput digitalInput = buildDigitalInput(
+			sparkMaxWrapper,
+			digitalInputName,
+			debounceTime,
+			isForwardLimitSwitch,
+			isLimitSwitchInverted
+		);
+		return new Pair<>(createRoller(logPath, sparkMaxWrapper), digitalInput);
+	}
 
-  private Roller createRoller(String logPath, SparkMaxWrapper sparkMaxWrapper) {
-    BrushlessSparkMAXMotor motor =
-        new BrushlessSparkMAXMotor(logPath, sparkMaxWrapper, buildSimulation(), sysIdRoutineConfig);
-    motor.applyConfiguration(buildConfiguration());
+	private Roller createRoller(String logPath, SparkMaxWrapper sparkMaxWrapper) {
+		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(logPath, sparkMaxWrapper, buildSimulation(), sysIdRoutineConfig);
+		motor.applyConfiguration(buildConfiguration());
 
 		SuppliedDoubleSignal voltageSignal = new SuppliedDoubleSignal("voltage", sparkMaxWrapper::getVoltage);
 		SuppliedDoubleSignal currentSignal = new SuppliedDoubleSignal("current", () -> sparkMaxWrapper.getOutputCurrent().get());
@@ -99,41 +97,41 @@ public class SparkMaxRollerBuilder {
 		);
 		RollerSignals signals = new RollerSignals(voltageSignal, currentSignal, velocitySignal, positionSignal);
 
-    SparkMaxRequest<Double> voltageRequest =
-        SparkMaxRequestBuilder.build(0.0, SparkBase.ControlType.kVoltage, ClosedLoopSlot.kSlot0);
-    return new Roller(logPath, motor, signals, voltageRequest);
-  }
+		SparkMaxRequest<Double> voltageRequest = SparkMaxRequestBuilder.build(0.0, SparkBase.ControlType.kVoltage, ClosedLoopSlot.kSlot0);
+		return new Roller(logPath, motor, signals, voltageRequest);
+	}
 
-  private IDigitalInput buildDigitalInput(
-      SparkMaxWrapper sparkMaxWrapper,
-      String digitalInputName,
-      double debounceTime,
-      boolean isForwardLimitSwitch,
-      boolean isLimitSwitchInverted) {
-    if (Robot.ROBOT_TYPE.isSimulation()) {
-      return new ChooserDigitalInput(digitalInputName);
-    }
+	private IDigitalInput buildDigitalInput(
+		SparkMaxWrapper sparkMaxWrapper,
+		String digitalInputName,
+		double debounceTime,
+		boolean isForwardLimitSwitch,
+		boolean isLimitSwitchInverted
+	) {
+		if (Robot.ROBOT_TYPE.isSimulation()) {
+			return new ChooserDigitalInput(digitalInputName);
+		}
 
-    if (isForwardLimitSwitch) {
-      return new SuppliedDigitalInput(
-          () -> sparkMaxWrapper.getForwardLimitSwitch().isPressed().get(),
-          new Debouncer(debounceTime),
-          isLimitSwitchInverted);
-    }
-    return new SuppliedDigitalInput(
-        () -> sparkMaxWrapper.getReverseLimitSwitch().isPressed().get(),
-        new Debouncer(debounceTime),
-        isLimitSwitchInverted);
-  }
+		if (isForwardLimitSwitch) {
+			return new SuppliedDigitalInput(
+				() -> sparkMaxWrapper.getForwardLimitSwitch().isPressed().get(),
+				new Debouncer(debounceTime),
+				isLimitSwitchInverted
+			);
+		}
+		return new SuppliedDigitalInput(
+			() -> sparkMaxWrapper.getReverseLimitSwitch().isPressed().get(),
+			new Debouncer(debounceTime),
+			isLimitSwitchInverted
+		);
+	}
 
-  private FlywheelSimulation buildSimulation() {
-    DCMotor motor = DCMotor.getNEO(1);
-    return new FlywheelSimulation(
-        new FlywheelSim(
-            Models.flywheelFromPhysicalConstants(
-                motor, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio),
-            motor));
-  }
+	private FlywheelSimulation buildSimulation() {
+		DCMotor motor = DCMotor.getNEO(1);
+		return new FlywheelSimulation(
+			new FlywheelSim(Models.flywheelFromPhysicalConstants(motor, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio), motor)
+		);
+	}
 
 	private SparkMaxConfiguration buildConfiguration() {
 		SparkMaxConfiguration configs = new SparkMaxConfiguration();
@@ -143,4 +141,5 @@ public class SparkMaxRollerBuilder {
 		configs.getSparkMaxConfig().encoder.velocityConversionFactor(1 / gearRatio);
 		return configs;
 	}
+
 }

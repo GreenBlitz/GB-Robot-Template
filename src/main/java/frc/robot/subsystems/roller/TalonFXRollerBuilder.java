@@ -35,8 +35,8 @@ public class TalonFXRollerBuilder {
 	private double arbitraryFeedForward = 0.0;
 	private boolean enableFOC = true;
 	private LinearSystem<N1, N1, N1> rollerModel = null;
-  private DCMotor gearbox = DCMotor.getKrakenX60(1);
-  private RollerSimulationConstants simulationConstants = null;
+	private DCMotor gearbox = DCMotor.getKrakenX60(1);
+	private RollerSimulationConstants simulationConstants = null;
 
 	public TalonFXRollerBuilder() {
 		this.config = new TalonFXConfiguration();
@@ -72,8 +72,8 @@ public class TalonFXRollerBuilder {
 	public TalonFXRollerBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
 		this.followerConfig = followerConfig;
 		this.gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
-    return this;
-  }
+		return this;
+	}
 
 	public TalonFXRollerBuilder withSysIdRoutineConfig(SysIdRoutine.Config sysIdRoutineConfig) {
 		this.sysIdRoutineConfig = sysIdRoutineConfig;
@@ -96,18 +96,16 @@ public class TalonFXRollerBuilder {
 	}
 
 	public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearing) {
-    if (simulationConstants != null) {
-      rollerModel =
-          Models.flywheelFromPhysicalConstants(
-              gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
-    }
-    return this;
-  }
+		if (simulationConstants != null) {
+			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+		}
+		return this;
+	}
 
-  public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
-    TalonFXMotor motor = buildMotor(logPath, deviceID);
-    return new Roller(logPath, motor, buildSignals(motor), buildVoltageRequest());
-  }
+	public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
+		TalonFXMotor motor = buildMotor(logPath, deviceID);
+		return new Roller(logPath, motor, buildSignals(motor), buildVoltageRequest());
+	}
 
 	public VelocityRoller buildVelocityRoller(
 		String logPath,
@@ -143,27 +141,25 @@ public class TalonFXRollerBuilder {
 
 	private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
 		TalonFXMotor motor = new TalonFXMotor(
-            logPath,
-            deviceID,
-            followerConfig,
-            sysIdRoutineConfig,
-            buildSimulation(
-                simulationConstants,
-                config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio));
+			logPath,
+			deviceID,
+			followerConfig,
+			sysIdRoutineConfig,
+			buildSimulation(simulationConstants, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
+		);
 		motor.applyConfiguration(config);
 		return motor;
 	}
 
-	private FlywheelSimulation buildSimulation(
-      RollerSimulationConstants simulationConstants, double gearing) {
-    if (simulationConstants == null) {
-      return null;
-    }
-    double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
-    if (rollerModel == null) {
-      rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing);
-    }
-    return new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
+	private FlywheelSimulation buildSimulation(RollerSimulationConstants simulationConstants, double gearing) {
+		if (simulationConstants == null) {
+			return null;
+		}
+		double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
+		if (rollerModel == null) {
+			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing);
+		}
+		return new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {

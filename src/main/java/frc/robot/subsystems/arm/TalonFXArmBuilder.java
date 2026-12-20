@@ -38,8 +38,8 @@ public class TalonFXArmBuilder {
 	private double arbitraryFeedForward = 0.0;
 	private ArmSimulationConstants simulationConstants = null;
 	private LinearSystem<N2, N1, N2> armModel = null;
-  private DCMotor gearBox = DCMotor.getKrakenX60Foc(1);
-  private boolean enableFOC = true;
+	private DCMotor gearBox = DCMotor.getKrakenX60Foc(1);
+	private boolean enableFOC = true;
 
 	public TalonFXArmBuilder() {
 		this.config = new TalonFXConfiguration();
@@ -69,7 +69,7 @@ public class TalonFXArmBuilder {
 
 	public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
 		this.talonFXFollowerConfig = followerConfig;
-    this.gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
+		this.gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
 		return this;
 	}
 
@@ -85,10 +85,9 @@ public class TalonFXArmBuilder {
 
 	public TalonFXArmBuilder withSlotsConfig(Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
 		this.config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
-		this.armModel =
-        Models.singleJointedArmFromSysId(simulationSlotsConfig.kV, simulationSlotsConfig.kA);
-    return this;
-  }
+		this.armModel = Models.singleJointedArmFromSysId(simulationSlotsConfig.kV, simulationSlotsConfig.kA);
+		return this;
+	}
 
 	public TalonFXArmBuilder withSignalsFrequency(double signalsFrequency) {
 		this.signalsFrequency = signalsFrequency;
@@ -117,14 +116,12 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-  public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing) {
-    if (simulationConstants != null) {
-      armModel =
-          Models.singleJointedArmFromPhysicalConstants(
-              gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
-    }
-    return this;
-  }
+	public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing) {
+		if (simulationConstants != null) {
+			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+		}
+		return this;
+	}
 
 	public TalonFXArmBuilder withContinuesWrap() {
 		config.ClosedLoopGeneral.ContinuousWrap = true;
@@ -136,13 +133,14 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-  public DynamicMotionMagicArm buildDynamicMotionMagicArm(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      Angle2d maxVelocityAPS,
-      Angle2d maxAccelerationAPSSquared) {
-    config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityAPS.getRotations();
-    config.MotionMagic.MotionMagicAcceleration = maxAccelerationAPSSquared.getRotations();
+	public DynamicMotionMagicArm buildDynamicMotionMagicArm(
+		String logPath,
+		Phoenix6DeviceID deviceID,
+		Angle2d maxVelocityAPS,
+		Angle2d maxAccelerationAPSSquared
+	) {
+		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityAPS.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationAPSSquared.getRotations();
 
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 		ArmSignals signals = buildSignals(motor);
@@ -229,29 +227,23 @@ public class TalonFXArmBuilder {
 			deviceID,
 			talonFXFollowerConfig,
 			sysIdRoutineConfig,
-			buildSimulation(
-				simulationConstants,
-				config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
+			buildSimulation(simulationConstants, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
 		);
 		motor.applyConfiguration(config);
 		return motor;
 	}
 
-  private SingleJointedArmSimulation buildSimulation(
-      ArmSimulationConstants simulationConstants, double gearing
-	) {
+	private SingleJointedArmSimulation buildSimulation(ArmSimulationConstants simulationConstants, double gearing) {
 		if (simulationConstants == null) {
 			return null;
 		}
 		if (armModel == null) {
-      armModel =
-          Models.singleJointedArmFromPhysicalConstants(
-              gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
-    }
-    return new SingleJointedArmSimulation(
-        new SingleJointedArmSim(
-            armModel,
-            gearBox,
+			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+		}
+		return new SingleJointedArmSimulation(
+			new SingleJointedArmSim(
+				armModel,
+				gearBox,
 				gearing,
 				simulationConstants.armLengthMeters(),
 				simulationConstants.minPosition().getRadians(),

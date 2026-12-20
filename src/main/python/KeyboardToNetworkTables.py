@@ -67,10 +67,11 @@ if __name__ == "__main__":
     redirect_output_to_log_file_if_not_in_terminal()
 install_pynput_if_missing()
 
-from ntcore import PubSubOptions  # noqa: E402
-from pynput import keyboard  # noqa: E402
+from ntcore import PubSubOptions
+install_pynput_if_missing()
+from pynput import keyboard
 
-from NetworkTableManager import NetworkTableClient  # noqa: E402
+from NetworkTableManager import NetworkTableClient
 
 Key = object
 Publisher = object

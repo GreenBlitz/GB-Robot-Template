@@ -68,7 +68,6 @@ if __name__ == "__main__":
 install_pynput_if_missing()
 
 from ntcore import PubSubOptions
-install_pynput_if_missing()
 from pynput import keyboard
 
 from NetworkTableManager import NetworkTableClient

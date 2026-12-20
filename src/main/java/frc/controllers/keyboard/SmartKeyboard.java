@@ -204,7 +204,7 @@ public final class SmartKeyboard {
 	 * A trigger that is true only while ALL of the given keys are held at the same time, for key combos: keyboard.getKeys(KeyID.LEFT_SHIFT,
 	 * KeyID.A).onTrue(command).
 	 */
-	public Trigger getKeys(KeyID[] keys) {
+	public Trigger getKeys(KeyID... keys) {
 		KeyID[] requiredKeys = keys.clone();
 		return new Trigger(() -> {
 			for (KeyID key : requiredKeys) {

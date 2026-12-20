@@ -7,23 +7,24 @@ import org.wpilib.math.filter.Debouncer;
 
 public class ChanneledDigitalInput implements IDigitalInput {
 
-  private final DigitalInput digitalInput;
-  private final Debouncer debouncer;
-  private final boolean inverted;
+	private final DigitalInput digitalInput;
+	private final Debouncer debouncer;
+	private final boolean inverted;
 
-  public ChanneledDigitalInput(DigitalInput digitalInput, Debouncer debouncer, boolean inverted) {
-    this.digitalInput = digitalInput;
-    this.debouncer = debouncer;
-    this.inverted = inverted;
-  }
+	public ChanneledDigitalInput(DigitalInput digitalInput, Debouncer debouncer, boolean inverted) {
+		this.digitalInput = digitalInput;
+		this.debouncer = debouncer;
+		this.inverted = inverted;
+	}
 
-  public ChanneledDigitalInput(DigitalInput digitalInput, Debouncer debouncer) {
-    this(digitalInput, debouncer, false);
-  }
+	public ChanneledDigitalInput(DigitalInput digitalInput, Debouncer debouncer) {
+		this(digitalInput, debouncer, false);
+	}
 
-  @Override
-  public void updateInputs(DigitalInputInputs inputs) {
-    inputs.nonDebouncedValue = inverted ^ digitalInput.get();
-    inputs.debouncedValue = debouncer.calculate(inputs.nonDebouncedValue);
-  }
+	@Override
+	public void updateInputs(DigitalInputInputs inputs) {
+		inputs.nonDebouncedValue = inverted ^ digitalInput.get();
+		inputs.debouncedValue = debouncer.calculate(inputs.nonDebouncedValue);
+	}
+
 }

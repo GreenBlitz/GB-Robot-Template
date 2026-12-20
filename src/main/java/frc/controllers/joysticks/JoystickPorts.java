@@ -1,6 +1,6 @@
 package frc.controllers.joysticks;
 
-public enum JoystickPort {
+public enum JoystickPorts {
 
 	MAIN(0),
 	SECOND(1),
@@ -11,7 +11,7 @@ public enum JoystickPort {
 
 	private final int port;
 
-	JoystickPort(int port) {
+	JoystickPorts(int port) {
 		this.port = port;
 	}
 

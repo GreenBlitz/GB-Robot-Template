@@ -117,7 +117,9 @@ public class Swerve extends GBSubsystem {
 		this.driversPowerInputs = powers;
 	}
 
-	public void setHeading(Angle2d heading) {
+	public void setHeading(Angle2d heading, IMUWrapper imu) {
+		imu.setYaw(heading);
+		imu.update();
 		headingStabilizer.unlockTarget();
 		headingStabilizer.setTargetHeading(heading);
 	}

@@ -219,19 +219,19 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	private void updateVision(RobotPoseObservation visionRobotPoseObservation) {
 		addVisionMeasurement(visionRobotPoseObservation);
 
-		getEstimatedPoseToYawDifference(
+		getEstimatedPoseToOrientationSupplierYawDifference(
 			orientationSupplierYawBuffer.getSample(visionRobotPoseObservation.timestampSeconds()),
 			visionRobotPoseObservation.timestampSeconds()
 		).ifPresent(yawDifference -> {
 			poseToOrientationSupplierYawDifferenceBuffer.insert(yawDifference);
 
 			if (!isOrientationSupplierOffsetCalibrated) {
-				updateIsOffsetCalibrated();
+				updateIsYawOffsetCalibrated();
 			}
 		});
 	}
 
-	private void updateIsOffsetCalibrated() {
+	private void updateIsYawOffsetCalibrated() {
 		double poseToOrientationSupplierYawDifferenceStdDev = StatisticsMath
 			.calculateStandardDeviations(poseToOrientationSupplierYawDifferenceBuffer, Angle2d::getRadians);
 		isOrientationSupplierOffsetCalibrated = poseToOrientationSupplierYawDifferenceStdDev
@@ -240,7 +240,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		Logger.recordOutput(logPath + "/poseToOrientationSupplierYawDifferenceStdDev", poseToOrientationSupplierYawDifferenceStdDev);
 	}
 
-	public void resetIsOffsetCalibrated() {
+	public void resetIsYawOffsetCalibrated() {
 		poseToOrientationSupplierYawDifferenceBuffer.clear();
 		isOrientationSupplierOffsetCalibrated = false;
 	}
@@ -273,9 +273,12 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			: visionObservation.stdDevs().asColumnVector();
 	}
 
-	private Optional<Angle2d> getEstimatedPoseToYawDifference(Optional<Angle2d> gyroYaw, double timestampSeconds) {
+	private Optional<Angle2d> getEstimatedPoseToOrientationSupplierYawDifference(
+		Optional<Angle2d> orientationSupplierYaw,
+		double timestampSeconds
+	) {
 		return getEstimatedPoseAtTimestamp(timestampSeconds)
-			.flatMap(estimatedPose -> gyroYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
+			.flatMap(estimatedPose -> orientationSupplierYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
 	}
 
 	private Pose2d getPredictedOdometryPose() {

@@ -77,7 +77,7 @@ CLIENT_NAME = "KeyboardToNetworkTables"
 KEYS_TOPIC_PREFIX = "/Keyboard/Keys/"
 HEARTBEAT_TOPIC_NAME = "/Keyboard/heartbeat"
 NETWORK_TABLE_BOOLEAN_TYPE = "boolean"
-BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(sendAll=True, periodic=0.01)
+BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(sendAll=True, periodic=0.02)
 
 KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS = 0.05
 PRINT_KEY_CHANGES = True

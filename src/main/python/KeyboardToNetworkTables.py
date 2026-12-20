@@ -76,7 +76,7 @@ Publisher = object
 CLIENT_NAME = "KeyboardToNetworkTables"
 KEYS_TOPIC_PREFIX = "/Keyboard/Keys/"
 HEARTBEAT_TOPIC_NAME = "/Keyboard/heartbeat"
-BOOLEAN_TOPIC_TYPE = "boolean"
+NETWORK_TABLE_BOOLEAN_TYPE = "boolean"
 BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(sendAll=True, periodic=0.01)
 
 KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS = 0.05
@@ -131,7 +131,7 @@ def get_key_name(key: Key) -> Optional[str]:
 
 
 def create_boolean_publisher(client: NetworkTableClient, topic_name: str) -> Publisher:
-    return client.get_topic(topic_name).genericPublish(BOOLEAN_TOPIC_TYPE, BOOLEAN_PUBLISHER_OPTIONS)
+    return client.get_topic(topic_name).genericPublish(NETWORK_TABLE_BOOLEAN_TYPE, BOOLEAN_PUBLISHER_OPTIONS)
 
 
 def create_key_publishers(client: NetworkTableClient) -> Dict[str, Publisher]:

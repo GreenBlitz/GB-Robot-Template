@@ -38,8 +38,9 @@ public class TalonFXArmBuilder {
   private double arbitraryFeedForward = 0.0;
   private ArmSimulationConstants simulationConstants = null;
   private LinearSystem<N2, N1, N2> armModel = null;
-  private DCMotor gearBox;
+  private DCMotor gearBox = DCMotor.getKrakenX60Foc(1);
   private boolean enableFOC = true;
+  private Double simulationGearing;
 
   public TalonFXArmBuilder() {
     this.config = new TalonFXConfiguration();
@@ -71,6 +72,7 @@ public class TalonFXArmBuilder {
   public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
     this.talonFXFollowerConfig = followerConfig;
     gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
+    updatePhysicalSimulationModel();
     return this;
   }
 
@@ -87,7 +89,9 @@ public class TalonFXArmBuilder {
   public TalonFXArmBuilder withSlotsConfig(
       Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
     this.config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
-    this.armModel = Models.singleJointedArmFromSysId(simulationSlotsConfig.kV,simulationSlotsConfig.kA);
+    this.simulationGearing = null;
+    this.armModel =
+        Models.singleJointedArmFromSysId(simulationSlotsConfig.kV, simulationSlotsConfig.kA);
     return this;
   }
 
@@ -115,15 +119,22 @@ public class TalonFXArmBuilder {
 
   public TalonFXArmBuilder withSimulationConstants(ArmSimulationConstants simulationConstants) {
     this.simulationConstants = simulationConstants;
+    updatePhysicalSimulationModel();
     return this;
   }
 
-  public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing){
-    this.armModel = Models.singleJointedArmFromPhysicalConstants(
-            gearBox,
-            simulationConstants.momentOfInertiaKgMeterSquared(),
-            gearing);
+  public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing) {
+    this.simulationGearing = gearing;
+    updatePhysicalSimulationModel();
     return this;
+  }
+
+  private void updatePhysicalSimulationModel() {
+    if (simulationConstants != null && simulationGearing != null) {
+      armModel =
+          Models.singleJointedArmFromPhysicalConstants(
+              gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), simulationGearing);
+    }
   }
 
   public TalonFXArmBuilder withContinuesWrap() {
@@ -259,6 +270,11 @@ public class TalonFXArmBuilder {
       double gearing) {
     if (simulationConstants == null) {
       return null;
+    }
+    if (armModel == null) {
+      armModel =
+          Models.singleJointedArmFromPhysicalConstants(
+              gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
     }
     return new SingleJointedArmSimulation(
         new SingleJointedArmSim(

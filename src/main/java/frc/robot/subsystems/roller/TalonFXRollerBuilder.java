@@ -18,6 +18,7 @@ import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
 import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
+import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
@@ -25,6 +26,7 @@ import org.wpilib.math.numbers.N1;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
+import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.FlywheelSim;
 
 public class TalonFXRollerBuilder {
@@ -36,8 +38,9 @@ public class TalonFXRollerBuilder {
   private double arbitraryFeedForward = 0.0;
   private boolean enableFOC = true;
   private LinearSystem<N1, N1, N1> rollerModel = null;
-  private DCMotor gearbox;
+  private DCMotor gearbox = DCMotor.getKrakenX60(1);
   private RollerSimulationConstants simulationConstants = null;
+  private Double simulationGearing;
 
   public TalonFXRollerBuilder() {
     this.config = new TalonFXConfiguration();
@@ -74,6 +77,7 @@ public class TalonFXRollerBuilder {
   public TalonFXRollerBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
     this.followerConfig = followerConfig;
     this.gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
+    updatePhysicalSimulationModel();
     return this;
   }
 
@@ -95,11 +99,22 @@ public class TalonFXRollerBuilder {
   public TalonFXRollerBuilder withSimulationConstants(
       RollerSimulationConstants simulationConstants) {
     this.simulationConstants = simulationConstants;
+    updatePhysicalSimulationModel();
     return this;
   }
 
-  public TalonFXFollowerConfig withSimulationFromPhysicalConstants(double){
-    this.rollerModel = Models.flywheelFromPhysicalConstants(gearbox,simulationConstants.momentOfInertiaKgMeterSquared(),);
+  public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearing) {
+    this.simulationGearing = gearing;
+    updatePhysicalSimulationModel();
+    return this;
+  }
+
+  private void updatePhysicalSimulationModel() {
+    if (simulationConstants != null && simulationGearing != null) {
+      rollerModel =
+          Models.flywheelFromPhysicalConstants(
+              gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), simulationGearing);
+    }
   }
 
   public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
@@ -143,16 +158,27 @@ public class TalonFXRollerBuilder {
     return motor;
   }
 
-  private FlywheelSimulation buildSimulation() {
+  private MechanismSimulation buildSimulation() {
     if (simulationConstants == null) {
       return null;
     }
 
-    double gearing = config.Feedback.SensorToMechanismRatio * config.Feedback.RotorToSensorRatio;
+    double gearing =
+        simulationGearing == null
+            ? config.Feedback.SensorToMechanismRatio * config.Feedback.RotorToSensorRatio
+            : simulationGearing;
     double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
-    return new FlywheelSimulation(
-        new FlywheelSim(
-            Models.flywheelFromPhysicalConstants(this.gearbox, momentOfInertia, gearing), gearbox));
+    if (rollerModel == null) {
+      rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing);
+    }
+    return switch (simulationConstants.rollerType()) {
+      case FLYWHEEL -> new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
+      case SIMPLE ->
+          new SimpleMotorSimulation(
+              new DCMotorSim(
+                  Models.singleJointedArmFromPhysicalConstants(gearbox, momentOfInertia, gearing),
+                  gearbox));
+    };
   }
 
   private Phoenix6Request<Double> buildVoltageRequest() {

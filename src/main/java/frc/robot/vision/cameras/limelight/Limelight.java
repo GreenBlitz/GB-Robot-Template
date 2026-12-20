@@ -75,10 +75,9 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		if (pipeline.isNeuralDetecting()) {
 			neuralDetections.clear();
 
-      inputs.neuralDetectionInputs().target2dValues =
-          LimelightTarget2dValues.fromArray(LimelightHelpers.getT2DArray(name));
-      inputs.neuralDetectionInputs().rawDetections = LimelightHelpers.getRawDetections(name);
-      Logger.processInputs(logPath + "/neuralDetectionInputs", inputs.neuralDetectionInputs());
+			inputs.neuralDetectionInputs().target2dValues = LimelightTarget2dValues.fromArray(LimelightHelpers.getT2DArray(name));
+			inputs.neuralDetectionInputs().rawDetections = LimelightHelpers.getRawDetections(name);
+			Logger.processInputs(logPath + "/neuralDetectionInputs", inputs.neuralDetectionInputs());
 
 			if (getTarget2dValues().isValid()) {
 				for (LimelightHelpers.RawDetection rawDetection : getRawDetections()) {
@@ -133,12 +132,11 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		}
 	}
 
-  public void updateMT1() {
-    if (pipeline.isUsingMT()) {
-      inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
-      inputs.mt1Inputs().primaryTagPoseInCameraSpace =
-          LimelightHelpers.getTargetPose3d_CameraSpace(name);
-      Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
+	public void updateMT1() {
+		if (pipeline.isUsingMT()) {
+			inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
+			inputs.mt1Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
+			Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
 
 			mt1PoseObservation = new RobotPoseObservation(
 				getMT1RawData().timestampSeconds(),
@@ -152,12 +150,11 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		}
 	}
 
-  public void updateMT2() {
-    if (pipeline.isUsingMT()) {
-      inputs.mt2Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
-      inputs.mt2Inputs().primaryTagPoseInCameraSpace =
-          LimelightHelpers.getTargetPose3d_CameraSpace(name);
-      Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
+	public void updateMT2() {
+		if (pipeline.isUsingMT()) {
+			inputs.mt2Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
+			inputs.mt2Inputs().primaryTagPoseInCameraSpace = LimelightHelpers.getTargetPose3d_CameraSpace(name);
+			Logger.processInputs(logPath + "/mt2Inputs", inputs.mt2Inputs());
 
 			mt2PoseObservation = new RobotPoseObservation(
 				getMT2RawData().timestampSeconds(),
@@ -171,12 +168,11 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		}
 	}
 
-  public void updateHardwareInputs() {
-    inputs.hardwareInputs().connected = LimelightHelpersAdditions.getIsConnected(name);
-    inputs.hardwareInputs().temperatureCelsius =
-        LimelightHelpersAdditions.getTemperatureCelsius(name);
-    Logger.processInputs(logPath, inputs.hardwareInputs());
-  }
+	public void updateHardwareInputs() {
+		inputs.hardwareInputs().connected = LimelightHelpersAdditions.getIsConnected(name);
+		inputs.hardwareInputs().temperatureCelsius = LimelightHelpersAdditions.getTemperatureCelsius(name);
+		Logger.processInputs(logPath, inputs.hardwareInputs());
+	}
 
 	public String getName() {
 		return name;
@@ -284,14 +280,14 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		this.calculateMT2StdDevs = calculateMT2StdDevs;
 	}
 
-  protected LimelightTarget2dValues getTarget2dValues() {
-    if (pipeline.isNeuralDetecting()) {
-      return inputs.neuralDetectionInputs().target2dValues;
-    } else if (pipeline.isColorDetecting()) {
-      return inputs.colorDetectionInputs().target2dValues;
-    }
-    return new LimelightTarget2dValues();
-  }
+	protected LimelightTarget2dValues getTarget2dValues() {
+		if (pipeline.isNeuralDetecting()) {
+			return inputs.neuralDetectionInputs().target2dValues;
+		} else if (pipeline.isColorDetecting()) {
+			return inputs.colorDetectionInputs().target2dValues;
+		}
+		return new LimelightTarget2dValues();
+	}
 
 	protected LimelightHelpers.RawDetection[] getRawDetections() {
 		return inputs.neuralDetectionInputs().rawDetections;

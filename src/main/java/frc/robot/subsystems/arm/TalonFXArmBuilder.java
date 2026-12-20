@@ -38,6 +38,7 @@ public class TalonFXArmBuilder {
   private double arbitraryFeedForward = 0.0;
   private ArmSimulationConstants simulationConstants = null;
   private LinearSystem<N2, N1, N2> armModel = null;
+  private DCMotor gearBox;
   private boolean enableFOC = true;
 
   public TalonFXArmBuilder() {
@@ -67,8 +68,9 @@ public class TalonFXArmBuilder {
     return this;
   }
 
-  public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig talonFXFollowerConfig) {
-    this.talonFXFollowerConfig = talonFXFollowerConfig;
+  public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
+    this.talonFXFollowerConfig = followerConfig;
+    gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
     return this;
   }
 
@@ -116,9 +118,9 @@ public class TalonFXArmBuilder {
     return this;
   }
 
-  public TalonFXArmBuilder withSimulationFromPhysicalConstants(TalonFXFollowerConfig followerConfig, double gearing){
+  public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing){
     this.armModel = Models.singleJointedArmFromPhysicalConstants(
-            DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
+            gearBox,
             simulationConstants.momentOfInertiaKgMeterSquared(),
             gearing);
     return this;
@@ -261,7 +263,7 @@ public class TalonFXArmBuilder {
     return new SingleJointedArmSimulation(
         new SingleJointedArmSim(
             armModel,
-            DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
+            gearBox,
             gearing,
             simulationConstants.armLengthMeters(),
             simulationConstants.minPosition().getRadians(),

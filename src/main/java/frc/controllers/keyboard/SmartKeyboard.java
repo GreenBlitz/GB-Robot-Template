@@ -185,12 +185,12 @@ public final class SmartKeyboard {
 	 *
 	 * @return -1 if only negative is held, 1 if only positive is held, otherwise 0
 	 */
-	public double getAxisValue(KeyID negative, KeyID positive) {
+	public double getAxisValue(Trigger negative, Trigger positive) {
 		double value = 0;
-		if (isPressed(negative)) {
+		if (negative.getAsBoolean()) {
 			value -= 1;
 		}
-		if (isPressed(positive)) {
+		if (positive.getAsBoolean()) {
 			value += 1;
 		}
 		return value;

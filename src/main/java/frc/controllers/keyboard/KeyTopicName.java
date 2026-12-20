@@ -11,11 +11,11 @@ public final class KeyTopicName {
 	private KeyTopicName() {}
 
 	public static String of(KeyID key) {
-		String[] words = key.name().toLowerCase(Locale.ROOT).split("_");
+		String[] keyNames = key.name().toLowerCase(Locale.ROOT).split("_");
 
-		StringBuilder topicName = new StringBuilder(words[0]);
-		for (int i = 1; i < words.length; i++) {
-			topicName.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
+		StringBuilder topicName = new StringBuilder(keyNames[0]);
+		for (int i = 1; i < keyNames.length; i++) {
+			topicName.append(Character.toUpperCase(keyNames[i].charAt(0))).append(keyNames[i].substring(1));
 		}
 		return topicName.toString();
 	}

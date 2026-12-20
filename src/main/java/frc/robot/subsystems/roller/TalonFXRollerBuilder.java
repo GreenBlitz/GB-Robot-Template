@@ -76,7 +76,6 @@ public class TalonFXRollerBuilder {
   public TalonFXRollerBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
     this.followerConfig = followerConfig;
     this.gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
-    updatePhysicalSimulationModel();
     return this;
   }
 
@@ -98,7 +97,6 @@ public class TalonFXRollerBuilder {
   public TalonFXRollerBuilder withSimulationConstants(
       RollerSimulationConstants simulationConstants) {
     this.simulationConstants = simulationConstants;
-    updatePhysicalSimulationModel();
     return this;
   }
 
@@ -109,10 +107,6 @@ public class TalonFXRollerBuilder {
                           gearbox, simulationConstants.momentOfInertiaKgMeterSquared(),gearing);
       }
     return this;
-  }
-
-  private void updatePhysicalSimulationModel() {
-
   }
 
   public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
@@ -164,14 +158,7 @@ public class TalonFXRollerBuilder {
     if (rollerModel == null) {
       rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing);
     }
-    return switch (simulationConstants.rollerType()) {
-      case FLYWHEEL -> new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
-      case SIMPLE ->
-          new SimpleMotorSimulation(
-              new DCMotorSim(
-                  Models.singleJointedArmFromPhysicalConstants(gearbox, momentOfInertia, gearing),
-                  gearbox));
-    };
+    return new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
   }
 
   private Phoenix6Request<Double> buildVoltageRequest() {

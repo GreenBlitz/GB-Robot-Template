@@ -70,7 +70,7 @@ public class TalonFXArmBuilder {
 
   public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
     this.talonFXFollowerConfig = followerConfig;
-    gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
+    this.gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
     return this;
   }
 

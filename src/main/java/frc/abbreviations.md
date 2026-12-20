@@ -13,4 +13,6 @@
 
 - **APS** : Angle2d per second
 
+- **RPS** : rotations per second
+
 - **rot** : rotations

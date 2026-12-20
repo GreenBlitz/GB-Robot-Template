@@ -13,7 +13,6 @@ import frc.joysticks.JoystickManager;
 import frc.robot.Robot;
 import frc.robot.autonomous.AutonomousConstants;
 import frc.utils.alerts.Alert;
-import frc.utils.alerts.PeriodicAlert;
 import frc.utils.brakestate.BrakeMode;
 import frc.utils.driverstation.DriverStationUtil;
 import frc.utils.alerts.AlertManager;
@@ -128,8 +127,6 @@ public class RobotManager extends LoggedRobot {
 	}
 
 	private void logCriticalAlerts() {
-		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, "EStop", DriverStation::isEStopped, true));
-
 		ArrayList<Alert> alerts = AlertManager.getReportedAlerts();
 
 		String newAlertsMessage = alerts.stream().filter(Alert::isCritical).map(Alert::getName).collect(Collectors.joining(", "));

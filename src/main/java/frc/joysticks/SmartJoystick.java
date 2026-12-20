@@ -1,5 +1,6 @@
 package frc.joysticks;
 
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.Timer;
@@ -72,6 +73,8 @@ public class SmartJoystick {
 			AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, logPath + "/Isn't usable at", () -> !isUsable(), true));
 		}
 		JoystickManager.addJoystick(this);
+
+		AlertManager.addAlert(new PeriodicAlert(Alert.AlertType.ERROR, "EStop", DriverStation::isEStopped));
 	}
 
 	private Trigger button(ButtonID map) {

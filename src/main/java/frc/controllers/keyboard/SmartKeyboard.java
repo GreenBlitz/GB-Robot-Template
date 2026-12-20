@@ -166,7 +166,7 @@ public final class SmartKeyboard {
 	}
 
 	public boolean isPressed(KeyID key) {
-		return isConnected() && keys.isDown(key);
+		return isConnected() && keys.isPressed(key);
 	}
 
 	public boolean isAnyKeyPressed() {
@@ -177,7 +177,7 @@ public final class SmartKeyboard {
 		if (!isConnected()) {
 			return Collections.emptyList();
 		}
-		return keys.getDownKeys();
+		return keys.getPressedKeys();
 	}
 
 	/**

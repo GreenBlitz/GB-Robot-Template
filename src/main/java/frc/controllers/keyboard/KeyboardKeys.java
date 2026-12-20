@@ -26,11 +26,11 @@ public class KeyboardKeys {
 		}
 	}
 
-	public boolean isDown(KeyID key) {
+	public boolean isPressed(KeyID key) {
 		return keyInputs.get(key).get();
 	}
 
-	public List<KeyID> getDownKeys() {
+	public List<KeyID> getPressedKeys() {
 		List<KeyID> downKeys = new ArrayList<>();
 		for (Map.Entry<KeyID, LoggedNetworkBoolean> entry : keyInputs.entrySet()) {
 			if (entry.getValue().get()) {

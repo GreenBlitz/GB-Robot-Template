@@ -85,7 +85,7 @@ public class SparkMaxDriveBuilder {
 
 	static ControllableMotor buildDrive(String logPath, SparkMaxDeviceID deviceID, boolean inverted) {
 		SparkMaxWrapper wrapper = new SparkMaxWrapper(deviceID);
-		wrapper.getEncoder().setPosition(0);
+		wrapper.setPosition(MathConstants.ZERO_DEGREES);
 
 		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(logPath, wrapper, buildMechanismSimulation(), buildSysidConfig(logPath));
 		motor.applyConfiguration(buildMotorConfig(inverted));

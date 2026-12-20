@@ -34,4 +34,12 @@ public class SparkMaxWrapper extends SparkMax {
 		return applyConfiguration(configuration, DEFAULT_APPLY_CONFIG_RETRIES);
 	}
 
+	public REVLibError setPosition(Angle2d position, int numberOfTries) {
+		return REVUtil.checkWithRetry(() -> getEncoder().setPosition(position.getRotations()), numberOfTries);
+	}
+
+	public REVLibError setPosition(Angle2d position) {
+		return setPosition(position, DEFAULT_APPLY_CONFIG_RETRIES);
+	}
+
 }

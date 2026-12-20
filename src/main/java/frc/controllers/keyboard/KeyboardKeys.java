@@ -31,13 +31,13 @@ public class KeyboardKeys {
 	}
 
 	public List<KeyID> getPressedKeys() {
-		List<KeyID> downKeys = new ArrayList<>();
+		List<KeyID> pressedKeys = new ArrayList<>();
 		for (Map.Entry<KeyID, LoggedNetworkBoolean> entry : keyInputs.entrySet()) {
 			if (entry.getValue().get()) {
-				downKeys.add(entry.getKey());
+				pressedKeys.add(entry.getKey());
 			}
 		}
-		return downKeys;
+		return pressedKeys;
 	}
 
 }

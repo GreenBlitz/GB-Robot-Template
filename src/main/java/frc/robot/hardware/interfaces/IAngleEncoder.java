@@ -4,5 +4,6 @@ import frc.utils.angle2d.Angle2d;
 
 public interface IAngleEncoder extends IDevice {
 
-  void setPosition(Angle2d position);
+	void setPosition(Angle2d position);
+
 }

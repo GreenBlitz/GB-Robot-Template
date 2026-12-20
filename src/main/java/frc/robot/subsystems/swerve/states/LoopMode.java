@@ -1,16 +1,18 @@
 package frc.robot.subsystems.swerve.states;
 
 public enum LoopMode {
-  CLOSED(true),
-  OPEN(false);
 
-  private final boolean isClosedLoop;
+	CLOSED(true),
+	OPEN(false);
 
-  LoopMode(boolean isClosedLoop) {
-    this.isClosedLoop = isClosedLoop;
-  }
+	private final boolean isClosedLoop;
 
-  public boolean isClosedLoop() {
-    return isClosedLoop;
-  }
+	LoopMode(boolean isClosedLoop) {
+		this.isClosedLoop = isClosedLoop;
+	}
+
+	public boolean isClosedLoop() {
+		return isClosedLoop;
+	}
+
 }

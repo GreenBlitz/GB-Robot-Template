@@ -7,7 +7,8 @@ import org.wpilib.math.geometry.Pose3d;
 @AutoLog
 public class MTInputs {
 
-  public LimelightHelpers.PoseEstimate mtRawData = new LimelightHelpers.PoseEstimate();
+	public LimelightHelpers.PoseEstimate mtRawData = new LimelightHelpers.PoseEstimate();
 
-  public Pose3d primaryTagPoseInCameraSpace = new Pose3d();
+	public Pose3d primaryTagPoseInCameraSpace = new Pose3d();
+
 }

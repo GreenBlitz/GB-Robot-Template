@@ -12,56 +12,57 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 public class LoggerFactory {
 
-  private static final String LOG_PATH = "Logger";
+	private static final String LOG_PATH = "Logger";
 
-  public static void initializeLogger() {
-    switch (Robot.ROBOT_TYPE) {
-      case REAL -> startRealLogger();
-      case SIMULATION -> startSimulationLogger();
-      case REPLAY -> startReplayLogger();
-    }
-  }
+	public static void initializeLogger() {
+		switch (Robot.ROBOT_TYPE) {
+			case REAL -> startRealLogger();
+			case SIMULATION -> startSimulationLogger();
+			case REPLAY -> startReplayLogger();
+		}
+	}
 
-  public static void startReplayLogger() {
-    String logPath = LogFileUtil.findReplayLog();
-    Logger.setReplaySource(new WPILOGReader(logPath));
-    Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_replay")));
-    Logger.start();
-  }
+	public static void startReplayLogger() {
+		String logPath = LogFileUtil.findReplayLog();
+		Logger.setReplaySource(new WPILOGReader(logPath));
+		Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_replay")));
+		Logger.start();
+	}
 
-  private static void startRealLogger() {
-    SignalLogger.enableAutoLogging(true); // must be true to BusStatus to work
+	private static void startRealLogger() {
+		SignalLogger.enableAutoLogging(true); // must be true to BusStatus to work
 
-    if (LogSavePath.USB.isWritable()) {
-      startLoggerOnUSB();
-    } else {
-      new Alert(Alert.AlertType.WARNING, LOG_PATH + "/Didn't find USB", true).report();
-      startLoggerOnRoborio();
-    }
-  }
+		if (LogSavePath.USB.isWritable()) {
+			startLoggerOnUSB();
+		} else {
+			new Alert(Alert.AlertType.WARNING, LOG_PATH + "/Didn't find USB", true).report();
+			startLoggerOnRoborio();
+		}
+	}
 
-  private static void startSimulationLogger() {
-    startLogger(LogSavePath.COMPUTER);
-  }
+	private static void startSimulationLogger() {
+		startLogger(LogSavePath.COMPUTER);
+	}
 
-  private static void startLoggerOnUSB() {
-    startLogger(LogSavePath.USB);
-  }
+	private static void startLoggerOnUSB() {
+		startLogger(LogSavePath.USB);
+	}
 
-  private static void startLoggerOnRoborio() {
-    startLogger(LogSavePath.ROBORIO);
-  }
+	private static void startLoggerOnRoborio() {
+		startLogger(LogSavePath.ROBORIO);
+	}
 
-  private static void startLogger(LogSavePath logSavePath) {
-    setLoggingPath(logSavePath.getSavePath());
-    Logger.addDataReceiver(new NT4Publisher());
-    Logger.start();
-    Logger.recordOutput(LOG_PATH + "/Logged In", logSavePath);
-  }
+	private static void startLogger(LogSavePath logSavePath) {
+		setLoggingPath(logSavePath.getSavePath());
+		Logger.addDataReceiver(new NT4Publisher());
+		Logger.start();
+		Logger.recordOutput(LOG_PATH + "/Logged In", logSavePath);
+	}
 
-  private static void setLoggingPath(Path path) {
-    String stringPath = path.toString();
-    SignalLogger.setPath(stringPath);
-    Logger.addDataReceiver(new WPILOGWriter(stringPath));
-  }
+	private static void setLoggingPath(Path path) {
+		String stringPath = path.toString();
+		SignalLogger.setPath(stringPath);
+		Logger.addDataReceiver(new WPILOGWriter(stringPath));
+	}
+
 }

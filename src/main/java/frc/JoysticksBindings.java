@@ -35,14 +35,14 @@ public class JoysticksBindings {
 			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.getValue();
 			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.getValue();
 			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.RIGHT_X.getValue();
-		} else if (KEYBOARD.isConnected()) {
-			chassisDriverInputs.xPower = KEYBOARD.getAxisValue(KEYBOARD.S, KEYBOARD.W);
-			chassisDriverInputs.yPower = KEYBOARD.getAxisValue(KEYBOARD.A, KEYBOARD.D);
-			chassisDriverInputs.rotationalPower = KEYBOARD.getAxisValue(KEYBOARD.Q, KEYBOARD.E);
 		} else if (THIRD_JOYSTICK.isUsable()) {
 			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.getValue();
 			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.getValue();
 			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.getValue();
+		} else if (KEYBOARD.isConnected()) {
+			chassisDriverInputs.xPower = KEYBOARD.getAxisValue(KEYBOARD.S, KEYBOARD.W);
+			chassisDriverInputs.yPower = KEYBOARD.getAxisValue(KEYBOARD.A, KEYBOARD.D);
+			chassisDriverInputs.rotationalPower = KEYBOARD.getAxisValue(KEYBOARD.Q, KEYBOARD.E);
 		} else {
 			chassisDriverInputs.xPower = 0;
 			chassisDriverInputs.yPower = 0;

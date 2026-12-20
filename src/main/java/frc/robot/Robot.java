@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.RobotManager;
 import frc.robot.imu.IMUWrapper;
 import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.orientation.OrientationSupplier;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
@@ -41,23 +42,25 @@ public class Robot {
 	private final IMUWrapper imu;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
+	private OrientationSupplier orientationSupplier;
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
 
 		this.imu = IMUFactory.createIMUWrapper("IMU/");
+		this.orientationSupplier = imu;
 		this.swerve = new Swerve(
 			SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
 			ModulesFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
-			imu
+			() -> Angle2d.fromRotation2d(imu.getLatestOrientation().toRotation2d())
 		);
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
 			WPILibPoseEstimatorConstants.WPILIB_POSEESTIMATOR_LOGPATH,
 			swerve.getKinematics(),
+			orientationSupplier,
 			swerve.getModules().getWheelPositions(0),
 			swerve.getModules().getCurrentStates(),
-			imu.getLatestOrientation(),
 			imu.getLatestAccelerationG(),
 			imu.getWrappedYaw().getTimestamp()
 		);
@@ -81,7 +84,7 @@ public class Robot {
 						limelight,
 						timestamp -> poseEstimator.getEstimatedPoseAtTimestamp(timestamp)
 							.map(pose -> Angle2d.fromRotation2d(pose.getRotation())),
-						poseEstimator::isIMUOffsetCalibrated,
+						poseEstimator::isOrientationSupplierOffsetCalibrated,
 						LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
 						LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE
 					)
@@ -100,9 +103,9 @@ public class Robot {
 	public void periodic() {
 		BusChain.refreshAll();
 
-		imu.updateIMU();
+		imu.update();
 		updateSubsystems();
-		poseEstimator.updateOdometry(swerve.getAllOdometryData());
+		poseEstimator.updateOdometry(swerve.getAllOdometryData(imu, orientationSupplier));
 
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
@@ -119,8 +122,16 @@ public class Robot {
 		return poseEstimator;
 	}
 
+	public OrientationSupplier getOrientationSupplier() {
+		return orientationSupplier;
+	}
+
 	public Swerve getSwerve() {
 		return swerve;
+	}
+
+	public IMUWrapper getIMU() {
+		return imu;
 	}
 
 	public List<Limelight> getLimelights() {
@@ -129,6 +140,11 @@ public class Robot {
 
 	public PathPlannerAutoWrapper getAutonomousCommand() {
 		return new PathPlannerAutoWrapper();
+	}
+
+	public void setOrientationSupplier(OrientationSupplier orientationSupplier) {
+		this.orientationSupplier = orientationSupplier;
+		poseEstimator.setOrientationSupplier(orientationSupplier);
 	}
 
 	private void configureBrakeStateChooser() {

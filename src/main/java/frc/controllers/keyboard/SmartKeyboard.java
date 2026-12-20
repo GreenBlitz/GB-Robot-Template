@@ -1,6 +1,5 @@
 package frc.controllers.keyboard;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import java.util.Collections;
@@ -214,14 +213,6 @@ public final class SmartKeyboard {
 			}
 			return requiredKeys.length > 0;
 		});
-	}
-
-	public Trigger onTrue(KeyID key, Command command) {
-		return getKey(key).onTrue(command);
-	}
-
-	public Trigger whileTrue(KeyID key, Command command) {
-		return getKey(key).whileTrue(command);
 	}
 
 }

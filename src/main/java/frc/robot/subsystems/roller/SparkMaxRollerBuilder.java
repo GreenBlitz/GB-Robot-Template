@@ -62,18 +62,13 @@ public class SparkMaxRollerBuilder {
             "velocity",
             () -> sparkMaxWrapper.getEncoder().getVelocity().get(),
             AngleUnit.ROTATIONS);
+    RollerSignals signals =
+        new RollerSignals(voltageSignal, currentSignal, velocitySignal, positionSignal);
 
     SparkMaxRequest<Double> voltageRequest =
         SparkMaxRequestBuilder.build(0.0, SparkBase.ControlType.kVoltage, ClosedLoopSlot.kSlot0);
 
-    return new Roller(
-        logPath,
-        motor,
-        voltageSignal,
-        currentSignal,
-        positionSignal,
-        velocitySignal,
-        voltageRequest);
+    return new Roller(logPath, motor, signals, voltageRequest);
   }
 
   public static Roller build(

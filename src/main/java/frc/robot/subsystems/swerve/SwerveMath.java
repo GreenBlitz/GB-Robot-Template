@@ -1,10 +1,10 @@
 package frc.robot.subsystems.swerve;
 
 import frc.robot.subsystems.swerve.states.DriveSpeed;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.math.ToleranceMath;
 import frc.utils.time.TimeUtil;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
@@ -19,13 +19,13 @@ public class SwerveMath {
   }
 
   public static ChassisVelocities allianceToRobotRelativeVelocities(
-      ChassisVelocities allianceRelativeVelocities, Rotation2d allianceRelativeHeading) {
-    return allianceRelativeVelocities.toRobotRelative(allianceRelativeHeading);
+      ChassisVelocities allianceRelativeVelocities, Angle2d allianceRelativeHeading) {
+    return allianceRelativeVelocities.toRobotRelative(allianceRelativeHeading.toRotation2d());
   }
 
   public static ChassisVelocities robotToAllianceRelativeVelocities(
-      ChassisVelocities robotRelativeVelocities, Rotation2d allianceRelativeHeading) {
-    return robotRelativeVelocities.toFieldRelative(allianceRelativeHeading);
+      ChassisVelocities robotRelativeVelocities, Angle2d allianceRelativeHeading) {
+    return robotRelativeVelocities.toFieldRelative(allianceRelativeHeading.toRotation2d());
   }
 
   public static ChassisVelocities discretize(ChassisVelocities chassisVelocities) {
@@ -37,7 +37,7 @@ public class SwerveMath {
     return new ChassisVelocities(
         powers.xPower * constants.velocityAt12VoltsMetersPerSecond(),
         powers.yPower * constants.velocityAt12VoltsMetersPerSecond(),
-        powers.rotationalPower * constants.maxRotationalVelocityPerSecond().getRadians());
+        powers.rotationalPower * constants.maxAngularVelocityPerSecond().getRadians());
   }
 
   public static ChassisVelocities factorVelocities(

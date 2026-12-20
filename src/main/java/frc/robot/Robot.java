@@ -5,25 +5,25 @@
 package frc.robot;
 
 import frc.RobotManager;
-import frc.robot.hardware.interfaces.IIMU;
 import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.imu.IMUWrapper;
+import frc.robot.imu.factories.IMUFactory;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.factories.constants.SwerveConstantsFactory;
-import frc.robot.subsystems.swerve.factories.imu.IMUFactory;
 import frc.robot.subsystems.swerve.factories.modules.ModulesFactory;
 import frc.robot.vision.cameras.limelight.Limelight;
 import frc.robot.vision.cameras.limelight.LimelightFilters;
 import frc.robot.vision.cameras.limelight.LimelightStdDevCalculations;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.auto.PathPlannerAutoWrapper;
 import frc.utils.battery.BatteryUtil;
 import frc.utils.brakestate.BrakeMode;
 import frc.utils.brakestate.BrakeStateManager;
 import java.util.List;
 import org.wpilib.command2.CommandScheduler;
-import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
 
@@ -38,19 +38,19 @@ public class Robot {
   public static final RobotType ROBOT_TYPE = RobotType.determineRobotType(false);
 
   private final Swerve swerve;
+  private final IMUWrapper imu;
   private final IPoseEstimator poseEstimator;
   private final List<Limelight> limelights;
 
   public Robot() {
     BatteryUtil.scheduleLimiter();
 
-    IIMU imu = IMUFactory.createIMU(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve");
+    this.imu = IMUFactory.createIMUWrapper("IMU/");
     this.swerve =
         new Swerve(
             SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
             ModulesFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
-            imu,
-            IMUFactory.createSignals(imu));
+            imu);
     BrakeStateManager.add(
         () -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
     this.poseEstimator =
@@ -59,9 +59,9 @@ public class Robot {
             swerve.getKinematics(),
             swerve.getModules().getWheelPositions(0),
             swerve.getModules().getCurrentVelocities(),
-            swerve.getOrientationFromIMU(),
-            swerve.getIMUAccelerationG(),
-            swerve.getIMUAbsoluteYaw().getTimestamp());
+            imu.getLatestOrientation(),
+            imu.getLatestAccelerationG(),
+            imu.getWrappedYaw().getTimestamp());
 
     this.limelights = List.of();
     limelights.forEach(limelight ->
@@ -77,12 +77,15 @@ public class Robot {
             LimelightFilters.megaTag1Filter(
                 limelight,
                 timestamp ->
-                    poseEstimator.getEstimatedPoseAtTimestamp(timestamp).map(Pose2d::getRotation),
+                    poseEstimator
+                        .getEstimatedPoseAtTimestamp(timestamp)
+                        .map(pose -> Angle2d.fromRotation2d(pose.getRotation())),
                 poseEstimator::isIMUOffsetCalibrated,
                 LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
                 LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE)));
 
-    swerve.setHeadingSupplier(() -> poseEstimator.getEstimatedPose().getRotation());
+    swerve.setHeadingSupplier(
+        () -> Angle2d.fromRotation2d(poseEstimator.getEstimatedPose().getRotation()));
 
     configureBrakeStateChooser();
   }
@@ -94,6 +97,7 @@ public class Robot {
   public void periodic() {
     BusChain.refreshAll();
 
+    imu.updateIMU();
     updateSubsystems();
     poseEstimator.updateOdometry(swerve.getAllOdometryData());
 

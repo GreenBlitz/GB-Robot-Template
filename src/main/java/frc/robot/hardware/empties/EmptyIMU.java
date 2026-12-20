@@ -1,7 +1,7 @@
 package frc.robot.hardware.empties;
 
 import frc.robot.hardware.interfaces.IIMU;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 
 public class EmptyIMU extends EmptyDevice implements IIMU {
 
@@ -10,5 +10,5 @@ public class EmptyIMU extends EmptyDevice implements IIMU {
   }
 
   @Override
-  public void setYaw(Rotation2d yaw) {}
+  public void setYaw(Angle2d yaw) {}
 }

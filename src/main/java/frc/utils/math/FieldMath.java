@@ -2,6 +2,7 @@ package frc.utils.math;
 
 import frc.constants.MathConstants;
 import frc.constants.field.Field;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
@@ -25,16 +26,20 @@ public class FieldMath {
     return toRelative.rotateBy(relativeTo.getRotation()).plus(relativeTo.getTranslation());
   }
 
-  public static Pose2d rotatePose(Rotation2d rotation, Pose2d toRelative) {
-    return toRelative.rotateBy(rotation.unaryMinus());
+  public static Pose2d rotatePose(Angle2d angle, Pose2d toRelative) {
+    return toRelative.rotateBy(angle.unaryMinus().toRotation2d());
   }
 
   public static Rotation2d transformAngle(Rotation2d angle, AngleTransform angleTransform) {
+    return transformAngle(Angle2d.fromRotation2d(angle), angleTransform).toRotation2d();
+  }
+
+  public static Angle2d transformAngle(Angle2d angle, AngleTransform angleTransform) {
     return switch (angleTransform) {
       case KEEP -> angle;
-      case MIRROR_X -> MathConstants.HALF_CIRCLE.minus(angle);
+      case MIRROR_X -> MathConstants.COUNTER_CLOCKWISE_180DEG.minus(angle);
       case MIRROR_Y -> MathConstants.FULL_CIRCLE.minus(angle);
-      case INVERT -> MathConstants.HALF_CIRCLE.plus(angle);
+      case INVERT -> MathConstants.COUNTER_CLOCKWISE_180DEG.plus(angle);
     };
   }
 
@@ -45,11 +50,10 @@ public class FieldMath {
       AngleTransform rollTransform,
       AngleTransform pitchTransform,
       AngleTransform yawTransform) {
-    double roll =
-        transformAngle(Rotation2d.fromRadians(rotation.getX()), rollTransform).getRadians();
+    double roll = transformAngle(Angle2d.fromRadians(rotation.getX()), rollTransform).getRadians();
     double pitch =
-        transformAngle(Rotation2d.fromRadians(rotation.getY()), pitchTransform).getRadians();
-    double yaw = transformAngle(Rotation2d.fromRadians(rotation.getZ()), yawTransform).getRadians();
+        transformAngle(Angle2d.fromRadians(rotation.getY()), pitchTransform).getRadians();
+    double yaw = transformAngle(Angle2d.fromRadians(rotation.getZ()), yawTransform).getRadians();
     return new Rotation3d(roll, pitch, yaw);
   }
 

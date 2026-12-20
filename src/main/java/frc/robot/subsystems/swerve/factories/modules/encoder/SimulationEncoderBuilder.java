@@ -6,8 +6,8 @@ import frc.robot.hardware.signal.AngleSignal;
 import frc.robot.subsystems.swerve.module.records.EncoderSignals;
 import frc.utils.AngleUnit;
 import frc.utils.TimedValue;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class SimulationEncoderBuilder {
 
@@ -20,8 +20,8 @@ public class SimulationEncoderBuilder {
         new AngleSignal("yaw", AngleUnit.DEGREES) {
 
           @Override
-          protected void updateValue(TimedValue<Rotation2d> timedValue) {
-            timedValue.setValue(new Rotation2d());
+          protected void updateValue(TimedValue<Angle2d> timedValue) {
+            timedValue.setValue(new Angle2d());
             timedValue.setTimestamp(TimeUtil.getCurrentTimeSeconds());
           }
         });

@@ -19,11 +19,11 @@ import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.calibration.sysid.SysIdCalibrator;
 import java.util.Optional;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 
@@ -150,7 +150,7 @@ public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
       followerInputs[i].followerData =
           new FollowerInputsAutoLogged.FollowerData(
               followers[i].isConnected(),
-              new Rotation2d(followers[i].getPosition().getValue()),
+              new Angle2d(followers[i].getPosition().getValue()),
               followers[i].getMotorVoltage().getValueAsDouble());
       Logger.processInputs(followerLogPath, followerInputs[i]);
     }
@@ -171,7 +171,7 @@ public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
   }
 
   @Override
-  public void resetPosition(Rotation2d position) {
+  public void resetPosition(Angle2d position) {
     motor.setPosition(position.getRotations());
   }
 

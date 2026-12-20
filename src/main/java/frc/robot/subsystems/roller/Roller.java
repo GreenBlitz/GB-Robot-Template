@@ -1,43 +1,33 @@
 package frc.robot.subsystems.roller;
 
+import frc.constants.MathConstants;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IRequest;
-import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.subsystems.GBSubsystem;
+import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class Roller extends GBSubsystem {
 
   protected final ControllableMotor motor;
-
-  private final InputSignal<Double> voltageSignal;
-  private final InputSignal<Double> currentSignal;
-  private final InputSignal<Rotation2d> positionSignal;
-  private final InputSignal<Rotation2d> velocitySignal;
-
+  private final RollerSignals signals;
   private final IRequest<Double> voltageRequest;
   private final RollerCommandsBuilder commandsBuilder;
-  private Rotation2d targetPosition;
+  private Angle2d targetPosition;
 
   public Roller(
       String logPath,
       ControllableMotor motor,
-      InputSignal<Double> voltageSignal,
-      InputSignal<Double> currentSignal,
-      InputSignal<Rotation2d> positionSignal,
-      InputSignal<Rotation2d> velocitySignal,
+      RollerSignals signals,
       IRequest<Double> voltageRequest) {
     super(logPath);
     this.motor = motor;
-    this.voltageSignal = voltageSignal;
-    this.currentSignal = currentSignal;
-    this.positionSignal = positionSignal;
-    this.velocitySignal = velocitySignal;
+    this.signals = signals;
     this.voltageRequest = voltageRequest;
     this.commandsBuilder = new RollerCommandsBuilder(this);
-    this.motor.resetPosition(Rotation2d.fromRotations(0));
-    this.targetPosition = Rotation2d.fromRotations(0);
+
+    this.targetPosition = MathConstants.ZERO_DEGREES;
+    this.motor.resetPosition(targetPosition);
     setDefaultCommand(commandsBuilder.stop());
   }
 
@@ -45,7 +35,7 @@ public class Roller extends GBSubsystem {
     return commandsBuilder;
   }
 
-  public void updateTargetPosition(Rotation2d targetPosition) {
+  public void updateTargetPosition(Angle2d targetPosition) {
     this.targetPosition = targetPosition;
   }
 
@@ -65,32 +55,32 @@ public class Roller extends GBSubsystem {
     motor.setBrake(brake);
   }
 
-  public Double getVoltage() {
-    return voltageSignal.getLatestValue();
+  public double getVoltage() {
+    return signals.voltage().getLatestValue();
   }
 
-  public Double getCurrent() {
-    return currentSignal.getLatestValue();
+  public double getCurrent() {
+    return signals.statorCurrent().getLatestValue();
   }
 
-  public Rotation2d getPosition() {
-    return positionSignal.getLatestValue();
+  public Angle2d getPosition() {
+    return signals.position().getLatestValue();
   }
 
-  public Rotation2d getVelocity() {
-    return velocitySignal.getLatestValue();
+  public Angle2d getVelocity() {
+    return signals.velocity().getLatestValue();
   }
 
-  public boolean isAtPosition(Rotation2d position, Rotation2d tolerance) {
-    return positionSignal.isNear(position, tolerance);
+  public boolean isAtPosition(Angle2d position, Angle2d tolerance) {
+    return signals.position().isNear(position, tolerance);
   }
 
-  public boolean isBehindPosition(Rotation2d position) {
-    return positionSignal.isLess(position);
+  public boolean isBehindPosition(Angle2d position) {
+    return signals.position().isLess(position);
   }
 
-  public boolean isPastPosition(Rotation2d position) {
-    return positionSignal.isGreater(position);
+  public boolean isPastPosition(Angle2d position) {
+    return signals.position().isGreater(position);
   }
 
   public boolean isPastTargetPosition() {
@@ -103,7 +93,8 @@ public class Roller extends GBSubsystem {
 
   public void update() {
     motor.updateSimulation();
-    motor.updateInputs(voltageSignal, currentSignal, positionSignal, velocitySignal);
+    motor.updateInputs(
+        signals.voltage(), signals.statorCurrent(), signals.position(), signals.velocity());
     Logger.recordOutput(getLogPath() + "/PositionTarget", targetPosition);
   }
 }

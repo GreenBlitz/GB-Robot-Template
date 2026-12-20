@@ -1,8 +1,10 @@
 package frc.robot.subsystems.swerve.module;
 
+import frc.utils.angle2d.Angle2d;
+import frc.utils.time.TimeUtil;
 import java.util.Arrays;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
@@ -11,10 +13,12 @@ public class Modules {
 
   private final Module[] modules;
   private final String logPath;
+  private final double[] lastCycleLimitedTargetVelocities;
 
   public Modules(String logPath, Module... modules) {
     this.logPath = logPath + ModuleConstants.MODULES_LOG_PATH_ADDITION;
     this.modules = modules;
+    this.lastCycleLimitedTargetVelocities = new double[modules.length];
   }
 
   public Module getModule(ModuleUtil.ModulePosition modulePosition) {
@@ -41,7 +45,7 @@ public class Modules {
     }
   }
 
-  public void pointWheels(Rotation2d targetSteerPosition, boolean optimize) {
+  public void pointWheels(Angle2d targetSteerPosition, boolean optimize) {
     for (Module module : modules) {
       module.pointSteer(targetSteerPosition, optimize);
     }
@@ -79,10 +83,24 @@ public class Modules {
     }
   }
 
-  public void setTargetVelocities(SwerveModuleVelocity[] moduleVelocities, boolean isClosedLoop) {
+  public void setTargetVelocities(
+      SwerveModuleVelocity[] moduleVelocities,
+      boolean isClosedLoop,
+      SlewRateLimiter slewRateLimiter) {
+    double[] targetLimitedAccelerationsMetersPerSecondSquared = new double[modules.length];
     for (int i = 0; i < modules.length; i++) {
+      double limitedVelocityMetersPerSecond =
+          slewRateLimiter.calculate(moduleVelocities[i].velocity);
+      moduleVelocities[i].velocity = limitedVelocityMetersPerSecond;
+      targetLimitedAccelerationsMetersPerSecondSquared[i] =
+          (limitedVelocityMetersPerSecond - lastCycleLimitedTargetVelocities[i])
+              / TimeUtil.DEFAULT_CYCLE_TIME_SECONDS;
+      lastCycleLimitedTargetVelocities[i] = limitedVelocityMetersPerSecond;
       modules[i].setTargetState(moduleVelocities[i], isClosedLoop);
     }
+    Logger.recordOutput(
+        logPath + "/TargetAccelerationMetersPerSecondsSquared",
+        targetLimitedAccelerationsMetersPerSecondSquared);
   }
 
   public Translation2d[] getModulePositionsFromCenterMeters() {
@@ -112,8 +130,8 @@ public class Modules {
         .toArray(SwerveModuleVelocity[]::new);
   }
 
-  public Rotation2d[] getDrivesPositions() {
-    return Arrays.stream(modules).map(Module::getDrivePosition).toArray(Rotation2d[]::new);
+  public Angle2d[] getDrivesPositions() {
+    return Arrays.stream(modules).map(Module::getDrivePosition).toArray(Angle2d[]::new);
   }
 
   public SwerveModulePosition[] getWheelPositions(int odometrySampleIndex) {
@@ -134,7 +152,7 @@ public class Modules {
   }
 
   public boolean isSteerAtTargetPositions(
-      Rotation2d steerPositionTolerance, Rotation2d steerVelocityPerSecondDeadband) {
+      Angle2d steerPositionTolerance, Angle2d steerVelocityPerSecondDeadband) {
     for (Module module : modules) {
       if (!module.isSteerAtTargetPosition(steerPositionTolerance, steerVelocityPerSecondDeadband)) {
         return false;
@@ -144,8 +162,8 @@ public class Modules {
   }
 
   public boolean isAtTargetVelocities(
-      Rotation2d steerPositionTolerance,
-      Rotation2d steerVelocityPerSecondDeadband,
+      Angle2d steerPositionTolerance,
+      Angle2d steerVelocityPerSecondDeadband,
       double speedToleranceMetersPerSecond) {
     return isSteerAtTargetPositions(steerPositionTolerance, steerVelocityPerSecondDeadband)
         && isAtTargetVelocities(speedToleranceMetersPerSecond);

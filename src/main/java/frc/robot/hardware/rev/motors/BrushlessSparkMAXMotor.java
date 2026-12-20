@@ -6,9 +6,9 @@ import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.rev.request.SparkMaxRequest;
 import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.utils.alerts.Alert;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.calibration.sysid.SysIdCalibrator;
 import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class BrushlessSparkMAXMotor extends SparkMaxMotor implements ControllableMotor {
 
@@ -38,7 +38,7 @@ public class BrushlessSparkMAXMotor extends SparkMaxMotor implements Controllabl
   }
 
   @Override
-  public void resetPosition(Rotation2d position) {
+  public void resetPosition(Angle2d position) {
     motor.getEncoder().setPosition(position.getRotations());
   }
 

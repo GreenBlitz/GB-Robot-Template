@@ -8,248 +8,168 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.InvertedValue;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
-import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
 import frc.robot.hardware.phoenix6.request.Phoenix6FeedForwardRequest;
 import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
+import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
 import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.FlywheelSim;
 
 public class TalonFXRollerBuilder {
 
-  public static VelocityRoller buildVelocityRoller(
-      String logPath,
-      Phoenix6DeviceID deviceID,
-      Slot0Configs realVelocityControlConfig,
-      Slot0Configs simulationVelocityControlConfig,
-      TalonFXFollowerConfig talonFXFollowerConfig,
-      SysIdRoutine.Config sysIdRoutineConfig,
-      int currentLimit,
-      FeedbackConfigs feedbackConfigs,
-      double momentOfInertia,
-      boolean isInverted,
-      boolean isFlywheel) {
-    MechanismSimulation motorSimulation;
-    motorSimulation =
-        new FlywheelSimulation(
-            new FlywheelSim(
-                Models.flywheelFromPhysicalConstants(
-                    DCMotor.getKrakenX60(talonFXFollowerConfig.followerIDs.length + 1),
-                    momentOfInertia,
-                    feedbackConfigs.SensorToMechanismRatio * feedbackConfigs.RotorToSensorRatio),
-                DCMotor.getKrakenX60(talonFXFollowerConfig.followerIDs.length + 1)));
+  private final TalonFXConfiguration config;
+  private TalonFXFollowerConfig followerConfig = new TalonFXFollowerConfig();
+  private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
+  private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
+  private double arbitraryFeedForward = 0.0;
+  private boolean enableFOC = true;
+  private RollerSimulationConstants simulationConstants = null;
 
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath, deviceID, talonFXFollowerConfig, sysIdRoutineConfig, motorSimulation);
-
-    motor.applyConfiguration(
-        buildConfiguration(
-            isInverted,
-            feedbackConfigs,
-            currentLimit,
-            Robot.ROBOT_TYPE.isSimulation()
-                ? simulationVelocityControlConfig
-                : realVelocityControlConfig));
-
-    InputSignal<Double> voltageSignal =
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getMotorVoltage(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            deviceID.busChain());
-    InputSignal<Double> currentSignal =
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getStatorCurrent(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            deviceID.busChain());
-    InputSignal<Rotation2d> positionSignal =
-        Phoenix6SignalBuilder.buildLatencySignal(
-            motor.getDevice().getPosition(),
-            motor.getDevice().getVelocity(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            AngleUnit.ROTATIONS,
-            deviceID.busChain());
-    InputSignal<Rotation2d> velocitySignal =
-        Phoenix6SignalBuilder.buildAngleSignal(
-            motor.getDevice().getVelocity(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            AngleUnit.ROTATIONS,
-            deviceID.busChain());
-
-    Phoenix6Request<Double> voltageRequest =
-        Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
-    Phoenix6FeedForwardRequest velocityVoltage =
-        Phoenix6RequestBuilder.buildVelocityVoltageRequest(new VelocityVoltage(0), 0, true);
-
-    return new VelocityRoller(
-        logPath,
-        motor,
-        voltageSignal,
-        currentSignal,
-        positionSignal,
-        velocitySignal,
-        voltageRequest,
-        velocityVoltage);
+  public TalonFXRollerBuilder() {
+    this.config = new TalonFXConfiguration();
   }
 
-  public static VelocityRoller buildBangBangControlledVelocityRoller(
+  public TalonFXRollerBuilder withInverted(boolean isInverted) {
+    config.MotorOutput.Inverted =
+        isInverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withDisableFOC() {
+    enableFOC = false;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withSupplyCurrentLimit(double currentLimit) {
+    config.CurrentLimits.SupplyCurrentLimitEnable = true;
+    config.CurrentLimits.SupplyCurrentLimit = currentLimit;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withStatorCurrentLimit(double currentLimit) {
+    config.CurrentLimits.StatorCurrentLimitEnable = true;
+    config.CurrentLimits.StatorCurrentLimit = currentLimit;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withFeedbackConfigs(FeedbackConfigs feedbackConfigs) {
+    config.Feedback = feedbackConfigs;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
+    this.followerConfig = followerConfig;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withSysIdRoutineConfig(SysIdRoutine.Config sysIdRoutineConfig) {
+    this.sysIdRoutineConfig = sysIdRoutineConfig;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withSignalsFrequency(double signalsFrequency) {
+    this.signalsFrequency = signalsFrequency;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withArbitraryFeedForward(double arbitraryFeedForward) {
+    this.arbitraryFeedForward = arbitraryFeedForward;
+    return this;
+  }
+
+  public TalonFXRollerBuilder withSimulationConstants(
+      RollerSimulationConstants simulationConstants) {
+    this.simulationConstants = simulationConstants;
+    return this;
+  }
+
+  public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
+    TalonFXMotor motor = buildMotor(logPath, deviceID);
+    return new Roller(logPath, motor, buildSignals(motor), buildVoltageRequest());
+  }
+
+  public VelocityRoller buildVelocityRoller(
       String logPath,
       Phoenix6DeviceID deviceID,
-      Slot0Configs realVelocityControlConfig,
-      Slot0Configs simulationVelocityControlConfig,
-      double maxForwardPower,
-      double maxBackwardPower,
-      int currentLimit,
-      FeedbackConfigs feedbackConfigs,
-      double momentOfInertia,
-      boolean isInverted) {
-    FlywheelSimulation motorSimulation =
-        new FlywheelSimulation(
-            new FlywheelSim(
-                Models.flywheelFromPhysicalConstants(
-                    DCMotor.getKrakenX60(1),
-                    momentOfInertia,
-                    feedbackConfigs.SensorToMechanismRatio * feedbackConfigs.RotorToSensorRatio),
-                DCMotor.getKrakenX60(1)));
-    TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath,
-            deviceID,
-            new TalonFXFollowerConfig(),
-            new SysIdRoutine.Config(),
-            motorSimulation);
+      Slot0Configs realSlotsConfig,
+      Slot0Configs simulationSlotsConfig) {
+    config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
 
-    motor.applyConfiguration(
-        buildConfiguration(
-            isInverted,
-            feedbackConfigs,
-            currentLimit,
-            Robot.ROBOT_TYPE.isSimulation()
-                ? simulationVelocityControlConfig
-                : realVelocityControlConfig));
+    TalonFXMotor motor = buildMotor(logPath, deviceID);
+    RollerSignals signals = buildSignals(motor);
 
-    InputSignal<Double> voltageSignal =
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getMotorVoltage(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            deviceID.busChain());
-    InputSignal<Double> currentSignal =
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getStatorCurrent(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            deviceID.busChain());
-    InputSignal<Rotation2d> positionSignal =
-        Phoenix6SignalBuilder.buildLatencySignal(
-            motor.getDevice().getPosition(),
-            motor.getDevice().getVelocity(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            AngleUnit.ROTATIONS,
-            deviceID.busChain());
-    InputSignal<Rotation2d> velocitySignal =
-        Phoenix6SignalBuilder.buildAngleSignal(
-            motor.getDevice().getVelocity(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            AngleUnit.ROTATIONS,
-            deviceID.busChain());
+    Phoenix6FeedForwardRequest velocityRequest =
+        Phoenix6RequestBuilder.buildVelocityVoltageRequest(
+            new VelocityVoltage(0), arbitraryFeedForward, enableFOC);
 
-    Phoenix6Request<Double> voltageRequest =
-        Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
-    Phoenix6Request<Rotation2d> velocityRequest =
+    return new VelocityRoller(logPath, motor, signals, buildVoltageRequest(), velocityRequest);
+  }
+
+  public VelocityRoller buildBangBangVelocityRoller(
+      String logPath, Phoenix6DeviceID deviceID, double maxForwardPower, double maxBackwardPower) {
+    TalonFXMotor motor = buildMotor(logPath, deviceID);
+    RollerSignals signals = buildSignals(motor);
+
+    Phoenix6Request<Angle2d> velocityRequest =
         Phoenix6RequestBuilder.buildBangBangRequest(
-            velocitySignal::getLatestValue, maxForwardPower, maxBackwardPower, true);
+            signals.velocity()::getLatestValue, maxForwardPower, maxBackwardPower, enableFOC);
 
-    return new VelocityRoller(
-        logPath,
-        motor,
-        voltageSignal,
-        currentSignal,
-        positionSignal,
-        velocitySignal,
-        voltageRequest,
-        velocityRequest);
+    return new VelocityRoller(logPath, motor, signals, buildVoltageRequest(), velocityRequest);
   }
 
-  public static Roller build(
-      String logPath,
-      Phoenix6DeviceID id,
-      boolean inverted,
-      FeedbackConfigs feedbackConfigs,
-      int currentLimit,
-      double momentOfInertia) {
-    FlywheelSimulation motorSimulation =
-        new FlywheelSimulation(
-            new FlywheelSim(
-                Models.flywheelFromPhysicalConstants(
-                    DCMotor.getKrakenX60(1),
-                    momentOfInertia,
-                    feedbackConfigs.SensorToMechanismRatio * feedbackConfigs.RotorToSensorRatio),
-                DCMotor.getKrakenX60(1)));
+  private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
     TalonFXMotor motor =
-        new TalonFXMotor(
-            logPath, id, new TalonFXFollowerConfig(), new SysIdRoutine.Config(), motorSimulation);
+        new TalonFXMotor(logPath, deviceID, followerConfig, sysIdRoutineConfig, buildSimulation());
+    motor.applyConfiguration(config);
+    return motor;
+  }
 
-    motor.applyConfiguration(
-        buildConfiguration(inverted, feedbackConfigs, currentLimit, new Slot0Configs()));
+  private MechanismSimulation buildSimulation() {
+    if (simulationConstants == null) {
+      return null;
+    }
 
-    InputSignal<Double> voltageSignal =
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getMotorVoltage(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            id.busChain());
-    InputSignal<Double> currentSignal =
-        Phoenix6SignalBuilder.buildDoubleSignal(
-            motor.getDevice().getStatorCurrent(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            id.busChain());
-    InputSignal<Rotation2d> positionSignal =
-        Phoenix6SignalBuilder.buildLatencySignal(
-            motor.getDevice().getPosition(),
-            motor.getDevice().getVelocity(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-            AngleUnit.ROTATIONS,
-            id.busChain());
-    InputSignal<Rotation2d> velocitySignal =
+    DCMotor gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
+    double gearing = config.Feedback.SensorToMechanismRatio * config.Feedback.RotorToSensorRatio;
+    double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
+    return new FlywheelSimulation(
+        new FlywheelSim(
+            Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing), gearbox));
+  }
+
+  private Phoenix6Request<Double> buildVoltageRequest() {
+    return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
+  }
+
+  private RollerSignals buildSignals(TalonFXMotor motor) {
+    Phoenix6AngleSignal velocitySignal =
         Phoenix6SignalBuilder.buildAngleSignal(
             motor.getDevice().getVelocity(),
-            RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
+            signalsFrequency,
             AngleUnit.ROTATIONS,
-            id.busChain());
+            motor.getBusChain());
 
-    Phoenix6Request<Double> VoltageRequest =
-        Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), true);
-
-    return new Roller(
-        logPath,
-        motor,
-        voltageSignal,
-        currentSignal,
-        positionSignal,
+    return new RollerSignals(
+        Phoenix6SignalBuilder.buildDoubleSignal(
+            motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain()),
+        Phoenix6SignalBuilder.buildDoubleSignal(
+            motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
         velocitySignal,
-        VoltageRequest);
-  }
-
-  public static TalonFXConfiguration buildConfiguration(
-      boolean inverted,
-      FeedbackConfigs feedbackConfigs,
-      int currentLimit,
-      Slot0Configs ConfigurationSlots) {
-    TalonFXConfiguration configs = new TalonFXConfiguration();
-    configs.Slot0 = ConfigurationSlots;
-    configs.CurrentLimits.SupplyCurrentLimit = currentLimit;
-    configs.CurrentLimits.SupplyCurrentLimitEnable = true;
-    configs.Feedback = feedbackConfigs;
-    configs.MotorOutput.Inverted =
-        inverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
-    return (configs);
+        Phoenix6SignalBuilder.buildLatencySignalWithoutRegisteringSlope(
+            motor.getDevice().getPosition(),
+            velocitySignal.getSignal(),
+            signalsFrequency,
+            AngleUnit.ROTATIONS,
+            motor.getBusChain()));
   }
 }

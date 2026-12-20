@@ -6,7 +6,7 @@ import org.littletonrobotics.junction.inputs.LoggableInputs;
 public class DriveInputsAutoLogged extends DriveInputs implements LoggableInputs, Cloneable {
   @Override
   public void toLog(LogTable table) {
-    table.put("UncoupledVelocityAnglesPerSecond", uncoupledVelocityAnglesPerSecond);
+    table.put("UncoupledVelocityAnglesPerSecond", uncoupledVelocityAPS);
     table.put("UncoupledPositions", uncoupledPositions);
     table.put("VelocityMetersPerSecond", velocityMetersPerSecond);
     table.put("PositionsMeters", positionsMeters);
@@ -14,8 +14,7 @@ public class DriveInputsAutoLogged extends DriveInputs implements LoggableInputs
 
   @Override
   public void fromLog(LogTable table) {
-    uncoupledVelocityAnglesPerSecond =
-        table.get("UncoupledVelocityAnglesPerSecond", uncoupledVelocityAnglesPerSecond);
+    uncoupledVelocityAPS = table.get("UncoupledVelocityAnglesPerSecond", uncoupledVelocityAPS);
     uncoupledPositions = table.get("UncoupledPositions", uncoupledPositions);
     velocityMetersPerSecond = table.get("VelocityMetersPerSecond", velocityMetersPerSecond);
     positionsMeters = table.get("PositionsMeters", positionsMeters);
@@ -23,7 +22,7 @@ public class DriveInputsAutoLogged extends DriveInputs implements LoggableInputs
 
   public DriveInputsAutoLogged clone() {
     DriveInputsAutoLogged copy = new DriveInputsAutoLogged();
-    copy.uncoupledVelocityAnglesPerSecond = this.uncoupledVelocityAnglesPerSecond;
+    copy.uncoupledVelocityAPS = this.uncoupledVelocityAPS;
     copy.uncoupledPositions = this.uncoupledPositions.clone();
     copy.velocityMetersPerSecond = this.velocityMetersPerSecond;
     copy.positionsMeters = this.positionsMeters.clone();

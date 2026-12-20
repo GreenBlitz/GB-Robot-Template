@@ -3,14 +3,14 @@ package frc.robot.subsystems.swerve.module.records;
 import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.utils.Conversions;
-import org.wpilib.math.geometry.Rotation2d;
+import frc.utils.angle2d.Angle2d;
 import org.wpilib.math.geometry.Translation2d;
 
 public record ModuleSpecificConstants(
     String logPath,
     double wheelDiameterMeters,
     double couplingRatio,
-    Rotation2d velocityAt12VoltsPerSecond,
+    Angle2d velocityAt12VoltsPerSecond,
     Translation2d positionFromCenterMeters) {
 
   public ModuleSpecificConstants(

@@ -4,8 +4,8 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.utils.Conversions;
+import frc.utils.angle2d.Angle2d;
 import java.util.function.Function;
-import org.wpilib.math.geometry.Rotation2d;
 
 public class SparkMaxRequest<T> implements IRequest<T> {
 
@@ -54,8 +54,8 @@ public class SparkMaxRequest<T> implements IRequest<T> {
     return setPointToDoubleConverter.apply(
         isVelocity
             ? (T)
-                Rotation2d.fromRotations(
-                    Conversions.perSecondToPerMinute(((Rotation2d) setPoint).getRotations()))
+                Angle2d.fromRotations(
+                    Conversions.perSecondToPerMinute(((Angle2d) setPoint).getRotations()))
             : setPoint);
   }
 

@@ -1,10 +1,10 @@
 package frc.utils.time;
 
-import edu.wpi.first.wpilibj.Timer;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.system.Timer;
 
 public class TimeUtil {
 

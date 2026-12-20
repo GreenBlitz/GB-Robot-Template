@@ -1,8 +1,5 @@
 package frc.robot.subsystems.swerve.module;
 
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.constants.MathConstants;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IAngleEncoder;
@@ -16,11 +13,13 @@ import frc.robot.subsystems.swerve.module.records.SteerRequests;
 import frc.robot.subsystems.swerve.module.records.SteerSignals;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
-import frc.utils.math.ToleranceMath;
 import frc.utils.calibration.sysid.SysIdCalibrator;
-import org.littletonrobotics.junction.Logger;
-
+import frc.utils.math.ToleranceMath;
 import java.util.Arrays;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class Module {
 
@@ -40,7 +39,7 @@ public class Module {
 	private final ModuleInputsAutoLogged moduleInputs;
 	private final DriveInputsAutoLogged driveInputs;
 
-	private SwerveModuleState targetState;
+	private SwerveModuleVelocity targetVelocity;
 	private Angle2d startingSteerPosition;
 	private boolean isClosedLoop;
 
@@ -68,7 +67,7 @@ public class Module {
 		this.driveRequests = driveRequests;
 		this.driveSignals = driveSignals;
 
-		this.targetState = new SwerveModuleState();
+		this.targetVelocity = new SwerveModuleVelocity();
 		this.startingSteerPosition = new Angle2d();
 		this.isClosedLoop = ModuleConstants.DEFAULT_IS_CLOSE_LOOP;
 		this.moduleInputs = new ModuleInputsAutoLogged();
@@ -98,7 +97,6 @@ public class Module {
 		return Conversions.angleToDistance(angle, constants.wheelDiameterMeters());
 	}
 
-
 	private void fixDriveInputsCoupling() {
 		driveInputs.uncoupledVelocityAPS = ModuleUtil
 			.uncoupleDriveAngle(driveSignals.velocity().getLatestValue(), steerSignals.velocity().getLatestValue(), constants.couplingRatio());
@@ -126,12 +124,11 @@ public class Module {
 		driveInputs.positionsMeters = Arrays.stream(driveInputs.uncoupledPositions).mapToDouble(this::toDriveMeters).toArray();
 
 		moduleInputs.isClosedLoop = isClosedLoop;
-		moduleInputs.targetState = targetState;
+		moduleInputs.targetVelocity = targetVelocity;
 
 		Logger.processInputs(constants.logPath() + "/ModuleControl", moduleInputs);
 		Logger.processInputs(constants.logPath() + "/DriveConversions", driveInputs);
 	}
-
 
 	public void setClosedLoop(boolean closedLoop) {
 		isClosedLoop = closedLoop;
@@ -147,9 +144,8 @@ public class Module {
 		steer.resetPosition(startingSteerPosition);
 	}
 
-
 	public void stop() {
-		targetState = new SwerveModuleState(0, getSteerPosition().toRotation2d());
+		targetVelocity = new SwerveModuleVelocity(0, getSteerPosition().toRotation2d());
 		moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
 		steer.stop();
 		drive.stop();
@@ -176,7 +172,6 @@ public class Module {
 		steer.applyRequest(steerRequests.voltage().withSetPoint(voltage));
 	}
 
-
 	public void pointToCenter() {
 		double angleRadians = Math.atan(constants.positionFromCenterMeters().getY() / constants.positionFromCenterMeters().getX());
 		pointSteer(Angle2d.fromRadians(angleRadians), true);
@@ -189,25 +184,24 @@ public class Module {
 	}
 
 	public void pointSteer(Angle2d steerTargetPosition, boolean optimize) {
-		SwerveModuleState moduleState = new SwerveModuleState(0, steerTargetPosition.toRotation2d());
+		SwerveModuleVelocity moduleState = new SwerveModuleVelocity(0, steerTargetPosition.toRotation2d());
 		if (optimize) {
-			moduleState.optimize(getSteerPosition().toRotation2d());
+			moduleState = moduleState.optimize(getSteerPosition().toRotation2d());
 		}
-		targetState.angle = moduleState.angle;
+		targetVelocity.angle = moduleState.angle;
 		moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
-		setTargetSteerPosition(Angle2d.fromRotation2d(targetState.angle));
+		setTargetSteerPosition(Angle2d.fromRotation2d(targetVelocity.angle));
 	}
 
+	public void setTargetState(SwerveModuleVelocity targetVelocity, boolean isClosedLoop) {
+		targetVelocity = targetVelocity.optimize(getSteerPosition().toRotation2d());
+		targetVelocity = targetVelocity.cosineScale(getSteerPosition().toRotation2d());
 
-	public void setTargetState(SwerveModuleState targetState, boolean isClosedLoop) {
-		targetState.optimize(getSteerPosition().toRotation2d());
-		targetState.cosineScale(getSteerPosition().toRotation2d());
-
-		this.targetState = targetState;
+		this.targetVelocity = targetVelocity;
 		moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
 
-		setTargetSteerPosition(Angle2d.fromRotation2d(this.targetState.angle));
-		setTargetVelocity(this.targetState.speedMetersPerSecond, isClosedLoop);
+		setTargetSteerPosition(Angle2d.fromRotation2d(this.targetVelocity.angle));
+		setTargetVelocity(this.targetVelocity.velocity, isClosedLoop);
 	}
 
 	private void setTargetSteerPosition(Angle2d targetSteerPosition) {
@@ -242,7 +236,6 @@ public class Module {
 		setDriveVoltage(voltage, true);
 	}
 
-
 	/**
 	 * The odometry thread can update itself faster than the main code loop (which is 50 hertz). Instead of using the latest odometry update, the
 	 * accumulated odometry positions since the last loop to get a more accurate position.
@@ -261,12 +254,12 @@ public class Module {
 		return Math.min(driveInputs.positionsMeters.length, steerSignals.position().asArray().length);
 	}
 
-	public SwerveModuleState getTargetState() {
-		return targetState;
+	public SwerveModuleVelocity getTargetVelocity() {
+		return targetVelocity;
 	}
 
-	public SwerveModuleState getCurrentState() {
-		return new SwerveModuleState(getDriveVelocityMetersPerSecond(), getSteerPosition().toRotation2d());
+	public SwerveModuleVelocity getCurrentVelocity() {
+		return new SwerveModuleVelocity(getDriveVelocityMetersPerSecond(), getSteerPosition().toRotation2d());
 	}
 
 	public Angle2d getDrivePosition() {
@@ -281,9 +274,8 @@ public class Module {
 		return steerSignals.position().getLatestValue();
 	}
 
-
 	public boolean isAtTargetVelocity(double speedToleranceMetersPerSecond) {
-		return ToleranceMath.isNear(getTargetState().speedMetersPerSecond, getDriveVelocityMetersPerSecond(), speedToleranceMetersPerSecond);
+		return ToleranceMath.isNear(getTargetVelocity().velocity, getDriveVelocityMetersPerSecond(), speedToleranceMetersPerSecond);
 	}
 
 	public boolean isSteerAtTargetPosition(Angle2d steerPositionTolerance, Angle2d steerVelocityPerSecondDeadband) {
@@ -292,7 +284,7 @@ public class Module {
 			return false;
 		}
 		boolean isAtSteerPosition = ToleranceMath
-			.isNearWrapped(Angle2d.fromRotation2d(getTargetState().angle), getSteerPosition(), steerPositionTolerance);
+			.isNearWrapped(Angle2d.fromRotation2d(getTargetVelocity().angle), getSteerPosition(), steerPositionTolerance);
 		return isAtSteerPosition;
 	}
 

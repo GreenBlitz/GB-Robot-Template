@@ -1,8 +1,8 @@
 package frc.utils;
 
 import frc.utils.angle2d.Angle2d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import java.util.function.DoubleFunction;
+import org.wpilib.math.geometry.Rotation3d;
 
 public enum AngleUnit {
 

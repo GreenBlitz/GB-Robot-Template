@@ -1,6 +1,6 @@
 package frc.joysticks;
 
-import edu.wpi.first.wpilibj.DriverStation;
+import org.wpilib.driverstation.DriverStation;
 
 public enum JoystickType {
 
@@ -9,7 +9,7 @@ public enum JoystickType {
 	NONE;
 
 	public static JoystickType detect(JoystickPort port) {
-		String name = DriverStation.getJoystickName(port.getPort()).toLowerCase();
+		String name = DriverStation.getGenericHID(port.getPort()).getName().toLowerCase();
 
 		if (name.isEmpty()) {
 			return NONE;

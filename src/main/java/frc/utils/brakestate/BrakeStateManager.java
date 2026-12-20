@@ -1,10 +1,8 @@
 package frc.utils.brakestate;
 
-
-import org.littletonrobotics.junction.Logger;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.littletonrobotics.junction.Logger;
 
 public class BrakeStateManager {
 

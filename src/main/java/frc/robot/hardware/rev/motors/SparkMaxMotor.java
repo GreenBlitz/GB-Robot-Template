@@ -1,22 +1,22 @@
 package frc.robot.hardware.rev.motors;
 
-import com.revrobotics.spark.SparkBase;
 import com.revrobotics.REVLibError;
+import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.config.SparkBaseConfig;
-import frc.robot.Robot;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.util.Signal;
+import frc.robot.Robot;
 import frc.robot.hardware.interfaces.IMotor;
 import frc.robot.hardware.interfaces.InputSignal;
-import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.rev.motors.simulation.SparkMaxSimulation;
 import frc.robot.hardware.signal.supplied.SuppliedAngleSignal;
 import frc.robot.hardware.signal.supplied.SuppliedDoubleSignal;
+import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
-import org.littletonrobotics.junction.Logger;
-
 import java.util.Optional;
+import org.littletonrobotics.junction.Logger;
 
 public abstract class SparkMaxMotor implements IMotor {
 
@@ -25,8 +25,8 @@ public abstract class SparkMaxMotor implements IMotor {
 	protected final SparkMaxWrapper motor;
 	private final Optional<SparkMaxSimulation> sparkMaxSimulationOptional;
 	private final String logPath;
-	private SparkBase.Warnings warnings;
-	private SparkBase.Faults faults;
+	private Signal<SparkBase.Warnings> warnings;
+	private Signal<SparkBase.Faults> faults;
 
 	public SparkMaxMotor(String logPath, SparkMaxWrapper motor, MechanismSimulation mechanismSimulation) {
 		this.logPath = logPath;
@@ -54,153 +54,105 @@ public abstract class SparkMaxMotor implements IMotor {
 	}
 
 	private void createFaultAlerts() {
-		//@formatter:off
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "OtherErrorAt",
-                        () -> faults.other,
-                        true
-                )
-        );
+	// @formatter:off
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR, logPath + "OtherErrorAt", () -> faults.get().other, true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "MotorTypeMismatchAt",
-                        () -> faults.motorType,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "MotorTypeMismatchAt",
+            () -> faults.get().motorType,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "ConnectedSensorFaultAt",
-                        () -> faults.sensor,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "ConnectedSensorFaultAt",
+            () -> faults.get().sensor,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "CANFatalFaultAt",
-                        () -> faults.can,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR, logPath + "CANFatalFaultAt", () -> faults.get().can, true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "OverHeatingAt",
-                        () -> faults.temperature,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "OverHeatingAt",
+            () -> faults.get().temperature,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "GateDriveCircuitryFaultAt",
-                        () -> faults.gateDriver,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "GateDriveCircuitryFaultAt",
+            () -> faults.get().gateDriver,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "ClosedLoopControllerMemoryFaultAt",
-                        () -> faults.escEeprom,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR,
+            logPath + "ClosedLoopControllerMemoryFaultAt",
+            () -> faults.get().escEeprom,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.ERROR,
-                        logPath + "FirmwareFaultAt",
-                        () -> faults.firmware,
-                        true
-                )
-        );
-        //@formatter:on
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.ERROR, logPath + "FirmwareFaultAt", () -> faults.get().firmware, true));
+    // @formatter:on
 	}
 
 	private void createWarningAlerts() {
-		//@formatter:off
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "SignificantVoltageDropAt",
-                        () -> warnings.brownout,
-                        true
-                )
-        );
+	// @formatter:off
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "SignificantVoltageDropAt",
+            () -> warnings.get().brownout,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "OverCurrentDrawAt",
-                        () -> warnings.overcurrent,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "OverCurrentDrawAt",
+            () -> warnings.get().overcurrent,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "ClosedLoopControllerMemoryWarningAt",
-                        () -> warnings.escEeprom,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "ClosedLoopControllerMemoryWarningAt",
+            () -> warnings.get().escEeprom,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "ExternalMemoryWarningAt",
-                        () -> warnings.extEeprom,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "ExternalMemoryWarningAt",
+            () -> warnings.get().extEeprom,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "ConnectedSensorWarningAt",
-                        () -> warnings.sensor,
-                        true
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING,
+            logPath + "ConnectedSensorWarningAt",
+            () -> warnings.get().sensor,
+            true));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "MotorStalledAt",
-                        () -> warnings.stall
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING, logPath + "MotorStalledAt", () -> warnings.get().stall));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "MotorHasResetAt",
-                        () -> warnings.hasReset
-                )
-        );
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING, logPath + "MotorHasResetAt", () -> warnings.get().hasReset));
 
-        AlertManager.addAlert(
-                new PeriodicAlert(
-                        Alert.AlertType.WARNING,
-                        logPath + "OtherWarningAt",
-                        () -> warnings.other,
-                        true
-                )
-        );
-        //@formatter:on
+    AlertManager.addAlert(
+        new PeriodicAlert(
+            Alert.AlertType.WARNING, logPath + "OtherWarningAt", () -> warnings.get().other, true));
+    // @formatter:on
 	}
 
 	@Override
@@ -261,7 +213,7 @@ public abstract class SparkMaxMotor implements IMotor {
 
 	@Override
 	public void setPower(double power) {
-		motor.set(power);
+		motor.setThrottle(power);
 	}
 
 }

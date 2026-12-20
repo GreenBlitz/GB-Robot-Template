@@ -1,11 +1,10 @@
 package frc.robot.subsystems.arm;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.RunCommand;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.utilcommands.InitExecuteCommand;
-
 import java.util.function.Supplier;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.RunCommand;
 
 public class DynamicMotionMagicArmCommandsBuilder extends ArmCommandsBuilder {
 

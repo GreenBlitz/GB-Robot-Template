@@ -4,28 +4,26 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
-import frc.robot.hardware.FollowerInputs;
 import frc.robot.hardware.FollowerInputsAutoLogged;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IMotionMagicRequest;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.interfaces.InputSignal;
-import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.phoenix6.Phoenix6Device;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.simulation.TalonFXSimulation;
 import frc.robot.hardware.phoenix6.request.Phoenix6Request;
+import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.calibration.sysid.SysIdCalibrator;
-import org.littletonrobotics.junction.Logger;
-
 import java.util.Optional;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.sysid.SysIdRoutine;
 
 public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 
@@ -141,7 +139,7 @@ public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 		super.updateInputs(inputSignals);
 		for (int i = 0; i < followers.length; i++) {
 			String followerLogPath = getLogPath() + "/followers/" + followerConfig.followerIDs[i].name();
-			followerInputs[i].followerData = new FollowerInputs.FollowerData(
+			followerInputs[i].followerData = new FollowerInputsAutoLogged.FollowerData(
 				followers[i].isConnected(),
 				new Angle2d(followers[i].getPosition().getValue()),
 				followers[i].getMotorVoltage().getValueAsDouble()
@@ -158,9 +156,9 @@ public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 	@Override
 	public void setBrake(boolean brake) {
 		NeutralModeValue neutralModeValue = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
-		motor.setNeutralMode(neutralModeValue);
+		motor.configNeutralMode(neutralModeValue);
 		for (TalonFXWrapper follower : followers) {
-			follower.setNeutralMode(neutralModeValue);
+			follower.configNeutralMode(neutralModeValue);
 		}
 	}
 
@@ -169,7 +167,6 @@ public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 		motor.setPosition(position.getRotations());
 	}
 
-
 	@Override
 	public void stop() {
 		motor.stopMotor();
@@ -177,7 +174,7 @@ public class TalonFXMotor extends Phoenix6Device implements ControllableMotor {
 
 	@Override
 	public void setPower(double power) {
-		motor.set(power);
+		motor.setThrottle(power);
 	}
 
 	@Override

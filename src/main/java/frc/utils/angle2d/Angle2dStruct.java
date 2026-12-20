@@ -1,7 +1,7 @@
 package frc.utils.angle2d;
 
 import java.nio.ByteBuffer;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.util.struct.Struct;
 
 public final class Angle2dStruct implements Struct<Angle2d> {
 
@@ -17,7 +17,7 @@ public final class Angle2dStruct implements Struct<Angle2d> {
 
 	@Override
 	public int getSize() {
-		return kSizeDouble;
+		return DOUBLE_SIZE;
 	}
 
 	@Override

@@ -1,16 +1,22 @@
 package frc.utils.math;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import frc.robot.subsystems.swerve.SwerveMath;
 import frc.utils.angle2d.Angle2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.MathUtil;
 
 public class ToleranceMath {
 
-	public static boolean isAtPose(Pose2d targetPose, Pose2d currentPose, ChassisSpeeds currentSpeeds, Pose2d tolerances, Pose2d deadbands) {
-		return isNear(targetPose, currentPose, tolerances) && SwerveMath.isStill(currentSpeeds, deadbands);
+	public static boolean isAtPose(
+		Pose2d targetPose,
+		Pose2d currentPose,
+		ChassisVelocities currentVelocities,
+		Pose2d tolerances,
+		Pose2d deadbands
+	) {
+		return isNear(targetPose, currentPose, tolerances) && SwerveMath.isStill(currentVelocities, deadbands);
 	}
 
 	public static boolean isNear(Pose2d wantedPose, Pose2d pose, Pose2d tolerance) {
@@ -52,11 +58,11 @@ public class ToleranceMath {
 	}
 
 	public static Angle2d clamp(Angle2d angle, Angle2d maxAngle) {
-		return Angle2d.fromRadians(MathUtil.clamp(angle.getRadians(), -maxAngle.getRadians(), maxAngle.getRadians()));
+		return Angle2d.fromRadians(Math.clamp(angle.getRadians(), -maxAngle.getRadians(), maxAngle.getRadians()));
 	}
 
 	public static Angle2d clamp(Angle2d angle, Angle2d minAngle, Angle2d maxAngle) {
-		return Angle2d.fromRadians(MathUtil.clamp(angle.getRadians(), minAngle.getRadians(), maxAngle.getRadians()));
+		return Angle2d.fromRadians(Math.clamp(angle.getRadians(), minAngle.getRadians(), maxAngle.getRadians()));
 	}
 
 }

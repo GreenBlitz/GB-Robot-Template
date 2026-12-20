@@ -2,9 +2,9 @@ package frc.robot.hardware.phoenix6.signal;
 
 import com.ctre.phoenix6.StatusSignal;
 import frc.robot.hardware.signal.AngleSignal;
-import frc.utils.angle2d.Angle2d;
-import frc.utils.TimedValue;
 import frc.utils.AngleUnit;
+import frc.utils.TimedValue;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
 
 public class Phoenix6AngleSignal extends AngleSignal implements SignalGetter {
@@ -16,9 +16,7 @@ public class Phoenix6AngleSignal extends AngleSignal implements SignalGetter {
 		this.statusSignal = statusSignal;
 	}
 
-	/**
-	 * For using refresh all with more signals...
-	 */
+	/** For using refresh all with more signals... */
 	@Override
 	public StatusSignal<?> getSignal() {
 		return statusSignal;

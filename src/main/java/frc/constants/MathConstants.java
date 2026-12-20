@@ -23,7 +23,6 @@ public class MathConstants {
 	public static final Angle2d COUNTER_CLOCKWISE_180DEG = COUNTER_CLOCKWISE_PI;
 
 	public static final Angle2d EIGHTH_CIRCLE = Angle2d.fromRotations(0.125);
-
 	public static final Angle2d ZERO_DEGREES = new Angle2d();
 
 }

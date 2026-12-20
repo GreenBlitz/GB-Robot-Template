@@ -1,11 +1,9 @@
 package frc.utils.utilcommands;
 
-import edu.wpi.first.wpilibj2.command.FunctionalCommand;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.command2.FunctionalCommand;
+import org.wpilib.command2.SubsystemBase;
 
-/**
- * A command that runs a given runnable when it is initialized, and another runnable on execute.
- */
+/** A command that runs a given runnable when it is initialized, and another runnable on execute. */
 public class InitExecuteCommand extends FunctionalCommand {
 
 	/**
@@ -16,7 +14,7 @@ public class InitExecuteCommand extends FunctionalCommand {
 	 * @param requirements the subsystems required by this command
 	 */
 	public InitExecuteCommand(Runnable onInit, Runnable onExecute, SubsystemBase... requirements) {
-		super(onInit, onExecute, (interrupted) -> {}, () -> false, requirements);
+		super(onInit, onExecute, interrupted -> {}, () -> false, requirements);
 	}
 
 }

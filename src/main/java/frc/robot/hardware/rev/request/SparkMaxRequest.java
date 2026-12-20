@@ -5,7 +5,6 @@ import com.revrobotics.spark.SparkBase;
 import frc.robot.hardware.interfaces.IRequest;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
-
 import java.util.function.Function;
 
 public class SparkMaxRequest<T> implements IRequest<T> {

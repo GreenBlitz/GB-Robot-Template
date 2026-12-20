@@ -1,14 +1,13 @@
 package frc.utils;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import frc.utils.angle2d.Angle2d;
+import org.wpilib.math.trajectory.TrapezoidProfile;
 
 public class Conversions {
 
 	public static final double MAG_TICKS = 4096;
 	public static final double HUNDRED_MILLISECONDS_PER_SECONDS = 10;
 	public static final double SECONDS_PER_MINUTE = 60;
-
 
 	/**
 	 * Converts ticks from a Mag Encoder to angle.
@@ -113,7 +112,6 @@ public class Conversions {
 	public static double perSecondToPer100Milliseconds(double frequency) {
 		return frequency / HUNDRED_MILLISECONDS_PER_SECONDS;
 	}
-
 
 	/**
 	 * Converts a micro seconds to seconds

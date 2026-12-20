@@ -1,9 +1,9 @@
 package frc.robot.hardware.simulations.wpilib;
 
-import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
+import org.wpilib.simulation.ElevatorSim;
 
 public class ElevatorSimulation implements WPILibMechanismSimulation {
 
@@ -19,12 +19,12 @@ public class ElevatorSimulation implements WPILibMechanismSimulation {
 
 	@Override
 	public Angle2d getMechanismPosition() {
-		return Conversions.distanceToAngle(elevatorSimulation.getPositionMeters(), drumDiameter);
+		return Conversions.distanceToAngle(elevatorSimulation.getPosition(), drumDiameter);
 	}
 
 	@Override
 	public Angle2d getMechanismVelocityAPS() {
-		return Conversions.distanceToAngle(elevatorSimulation.getVelocityMetersPerSecond(), drumDiameter);
+		return Conversions.distanceToAngle(elevatorSimulation.getVelocity(), drumDiameter);
 	}
 
 	@Override

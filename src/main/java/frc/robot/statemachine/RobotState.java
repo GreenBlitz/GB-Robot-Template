@@ -3,7 +3,6 @@ package frc.robot.statemachine;
 import frc.robot.subsystems.swerve.states.SwerveState;
 
 public enum RobotState {
-
 	;
 
 	private final SwerveState swerveState;

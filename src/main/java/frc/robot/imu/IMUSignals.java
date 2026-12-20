@@ -1,9 +1,9 @@
 package frc.robot.imu;
 
-import edu.wpi.first.math.geometry.*;
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.utils.Angle3d;
 import frc.utils.angle2d.Angle2d;
+import org.wpilib.math.geometry.*;
 
 public record IMUSignals(
 	InputSignal<Angle2d> rollSignal,

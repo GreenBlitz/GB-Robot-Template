@@ -3,13 +3,12 @@ package frc.utils.logger;
 import com.ctre.phoenix6.SignalLogger;
 import frc.robot.Robot;
 import frc.utils.alerts.Alert;
+import java.nio.file.Path;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
-
-import java.nio.file.Path;
 
 public class LoggerFactory {
 

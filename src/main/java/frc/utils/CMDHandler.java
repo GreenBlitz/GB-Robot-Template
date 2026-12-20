@@ -1,7 +1,6 @@
 package frc.utils;
 
 import frc.constants.DirectoryPaths;
-
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +10,6 @@ public class CMDHandler {
 	private static final ComputerLogFile CMD_COMPUTER_LOG_FILE = new ComputerLogFile("CMDHandler");
 	private static final List<String> WINDOWS_SHELL = List.of("cmd.exe", "/c");
 	private static final List<String> NON_WINDOWS_SHELL = List.of("bash", "-c");
-
 
 	public static boolean isWindows() {
 		return System.getProperty("os.name").toLowerCase().contains("win");

@@ -12,7 +12,6 @@ import frc.robot.autonomous.PathFollowingCommandsBuilder;
 import frc.robot.subsystems.swerve.module.ModuleConstants;
 import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.Modules;
-import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.robot.subsystems.swerve.states.RotateAxis;
 import frc.robot.subsystems.swerve.states.SwerveState;
 import frc.utils.angle2d.Angle2d;
@@ -83,13 +82,9 @@ public class SwerveCommandsBuilder {
 		return swerve.asSubsystemCommand(new RunCommand(modules::pointWheelsInX), "Point wheels in X");
 	}
 
-	public Command setTargetModuleStates(
-		Supplier<SwerveModuleState[]> statesSupplier,
-		boolean isClosedLoop,
-		DriveAcceleration driveAcceleration
-	) {
+	public Command setTargetModuleStates(Supplier<SwerveModuleState[]> statesSupplier, boolean isClosedLoop) {
 		return swerve.asSubsystemCommand(
-			new RunCommand(() -> modules.setTargetStates(statesSupplier.get(), isClosedLoop, driveAcceleration.getSlewRateLimiter())),
+			new RunCommand(() -> modules.setTargetStates(statesSupplier.get(), isClosedLoop)),
 			"Set states by " + "supplier"
 		);
 	}

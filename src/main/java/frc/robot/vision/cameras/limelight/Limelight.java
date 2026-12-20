@@ -10,6 +10,7 @@ import frc.utils.Conversions;
 import frc.utils.Filter;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.limelight.LimelightHelpers;
+import frc.utils.limelight.LimelightHelpersAdditions;
 import frc.utils.math.StandardDeviations2D;
 import frc.utils.time.TimeUtil;
 import java.util.ArrayList;
@@ -79,10 +80,10 @@ public class Limelight
     if (pipeline.isNeuralDetecting()) {
       neuralDetections.clear();
 
-      //			inputs.neuralDetectionInputs().target2dValues =
-      // LimelightTarget2dValues.fromArray(LimelightHelpers.getT2DArray(name));
-      //			inputs.neuralDetectionInputs().rawDetections = LimelightHelpers.getRawDetections(name);
-      //			Logger.processInputs(logPath + "/neuralDetectionInputs", inputs.neuralDetectionInputs());
+      inputs.neuralDetectionInputs().target2dValues =
+          LimelightTarget2dValues.fromArray(LimelightHelpers.getT2DArray(name));
+      inputs.neuralDetectionInputs().rawDetections = LimelightHelpers.getRawDetections(name);
+      Logger.processInputs(logPath + "/neuralDetectionInputs", inputs.neuralDetectionInputs());
 
       if (getTarget2dValues().isValid()) {
         for (LimelightHelpers.RawDetection rawDetection : getRawDetections()) {
@@ -146,10 +147,10 @@ public class Limelight
 
   public void updateMT1() {
     if (pipeline.isUsingMT()) {
-      //			inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
-      //			inputs.mt1Inputs().primaryTagPoseInCameraSpace =
-      // LimelightHelpers.getTargetPose3d_CameraSpace(name);
-      //			Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
+      inputs.mt1Inputs().mtRawData = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
+      inputs.mt1Inputs().primaryTagPoseInCameraSpace =
+          LimelightHelpers.getTargetPose3d_CameraSpace(name);
+      Logger.processInputs(logPath + "/mt1Inputs", inputs.mt1Inputs());
 
       mt1PoseObservation =
           new RobotPoseObservation(
@@ -183,10 +184,10 @@ public class Limelight
   }
 
   public void updateHardwareInputs() {
-    //		inputs.hardwareInputs().connected = LimelightHelpersAdditions.getIsConnected(name);
-    //		inputs.hardwareInputs().temperatureCelsius =
-    // LimelightHelpersAdditions.getTemperatureCelsius(name);
-    //		Logger.processInputs(logPath, inputs.hardwareInputs());
+    inputs.hardwareInputs().connected = LimelightHelpersAdditions.getIsConnected(name);
+    inputs.hardwareInputs().temperatureCelsius =
+        LimelightHelpersAdditions.getTemperatureCelsius(name);
+    Logger.processInputs(logPath, inputs.hardwareInputs());
   }
 
   public String getName() {
@@ -301,11 +302,11 @@ public class Limelight
   }
 
   protected LimelightTarget2dValues getTarget2dValues() {
-    //		if (pipeline.isNeuralDetecting()) {
-    //			return inputs.neuralDetectionInputs().target2dValues;
-    //		} else if (pipeline.isColorDetecting()) {
-    //			return inputs.colorDetectionInputs().target2dValues;
-    //		}
+    if (pipeline.isNeuralDetecting()) {
+      return inputs.neuralDetectionInputs().target2dValues;
+    } else if (pipeline.isColorDetecting()) {
+      return inputs.colorDetectionInputs().target2dValues;
+    }
     return new LimelightTarget2dValues();
   }
 

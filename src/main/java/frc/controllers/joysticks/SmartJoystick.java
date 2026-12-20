@@ -22,25 +22,25 @@ public class SmartJoystick {
 	public final Axis LEFT_X, LEFT_Y, LEFT_TRIGGER, RIGHT_TRIGGER, RIGHT_X, RIGHT_Y;
 
 	private final Joystick joystick;
-	private final JoystickPorts port;
+	private final JoystickPort port;
 	private final String logPath;
 
 	private JoystickType type = JoystickType.NONE;
 	private double lastDetectTime = Double.NEGATIVE_INFINITY;
 
-	public SmartJoystick(JoystickPorts joystickPort) {
+	public SmartJoystick(JoystickPort joystickPort) {
 		this(joystickPort, DEADZONE, false);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, double deadzone) {
+	public SmartJoystick(JoystickPort joystickPort, double deadzone) {
 		this(joystickPort, deadzone, false);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, boolean alertOnDisconnect) {
+	public SmartJoystick(JoystickPort joystickPort, boolean alertOnDisconnect) {
 		this(joystickPort, DEADZONE, alertOnDisconnect);
 	}
 
-	public SmartJoystick(JoystickPorts joystickPort, double deadzone, boolean alertOnDisconnect) {
+	public SmartJoystick(JoystickPort joystickPort, double deadzone, boolean alertOnDisconnect) {
 		this.port = joystickPort;
 		this.joystick = new Joystick(port.getPort());
 		this.logPath = "Joysticks/" + port;
@@ -95,7 +95,7 @@ public class SmartJoystick {
 		Logger.recordOutput(getLogPath(), type);
 	}
 
-	public JoystickPorts getPort() {
+	public JoystickPort getPort() {
 		return port;
 	}
 

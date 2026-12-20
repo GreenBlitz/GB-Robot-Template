@@ -110,10 +110,11 @@ public class SparkMaxSteerBuilder {
 
 	static ControllableMotor buildSteer(String logPath, SparkMaxDeviceID deviceID, boolean inverted, ModuleUtil.ModulePosition modulePosition) {
 		SparkMaxWrapper wrapper = new SparkMaxWrapper(deviceID);
-		wrapper.setPosition(MathConstants.ZERO_DEGREES);
 
 		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(logPath, wrapper, buildMechanismSimulation(), buildSysidConfig(logPath));
 		motor.applyConfiguration(buildMotorConfig(inverted, modulePosition));
+		motor.setPosition(MathConstants.ZERO_DEGREES);
+
 		return motor;
 	}
 

@@ -14,6 +14,7 @@ import frc.robot.hardware.signal.supplied.SuppliedDoubleSignal;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
+import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 
 import java.util.Optional;
@@ -219,6 +220,12 @@ public abstract class SparkMaxMotor implements IMotor {
 	public void applyConfiguration(SparkMaxConfiguration configuration) {
 		if (motor.applyConfiguration(configuration, APPLY_CONFIG_RETRIES) != REVLibError.kOk) {
 			new Alert(Alert.AlertType.ERROR, getLogPath() + "ConfigurationFailed", true).report();
+		}
+	}
+
+	public void setPosition(Angle2d position) {
+		if (motor.setPosition(position, APPLY_CONFIG_RETRIES) != REVLibError.kOk) {
+			new Alert(Alert.AlertType.ERROR, getLogPath() + "ResetPositionFailed", true).report();
 		}
 	}
 

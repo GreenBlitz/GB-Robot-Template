@@ -1,6 +1,5 @@
 package frc;
 
-import frc.controllers.joysticks.Axis;
 import frc.controllers.joysticks.JoystickPorts;
 import frc.controllers.joysticks.SmartJoystick;
 import frc.controllers.keyboard.SmartKeyboard;

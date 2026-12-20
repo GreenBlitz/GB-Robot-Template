@@ -40,7 +40,6 @@ public class TalonFXRollerBuilder {
   private LinearSystem<N1, N1, N1> rollerModel = null;
   private DCMotor gearbox = DCMotor.getKrakenX60(1);
   private RollerSimulationConstants simulationConstants = null;
-  private Double simulationGearing;
 
   public TalonFXRollerBuilder() {
     this.config = new TalonFXConfiguration();
@@ -104,17 +103,16 @@ public class TalonFXRollerBuilder {
   }
 
   public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearing) {
-    this.simulationGearing = gearing;
-    updatePhysicalSimulationModel();
+      if (simulationConstants != null) {
+          rollerModel =
+                  Models.flywheelFromPhysicalConstants(
+                          gearbox, simulationConstants.momentOfInertiaKgMeterSquared(),gearing);
+      }
     return this;
   }
 
   private void updatePhysicalSimulationModel() {
-    if (simulationConstants != null && simulationGearing != null) {
-      rollerModel =
-          Models.flywheelFromPhysicalConstants(
-              gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), simulationGearing);
-    }
+
   }
 
   public Roller buildRoller(String logPath, Phoenix6DeviceID deviceID) {
@@ -153,20 +151,15 @@ public class TalonFXRollerBuilder {
 
   private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
     TalonFXMotor motor =
-        new TalonFXMotor(logPath, deviceID, followerConfig, sysIdRoutineConfig, buildSimulation());
+        new TalonFXMotor(logPath, deviceID, followerConfig, sysIdRoutineConfig, buildSimulation(simulationConstants, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio));
     motor.applyConfiguration(config);
     return motor;
   }
 
-  private MechanismSimulation buildSimulation() {
+  private MechanismSimulation buildSimulation(RollerSimulationConstants simulationConstants,double gearing) {
     if (simulationConstants == null) {
       return null;
     }
-
-    double gearing =
-        simulationGearing == null
-            ? config.Feedback.SensorToMechanismRatio * config.Feedback.RotorToSensorRatio
-            : simulationGearing;
     double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
     if (rollerModel == null) {
       rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing);

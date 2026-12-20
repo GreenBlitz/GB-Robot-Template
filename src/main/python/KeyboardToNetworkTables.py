@@ -235,4 +235,8 @@ def run_keyboard_tracking_client(ip: str) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Missing IP address argument.")
+        sys.exit(1)
+
     run_keyboard_tracking_client(sys.argv[1])

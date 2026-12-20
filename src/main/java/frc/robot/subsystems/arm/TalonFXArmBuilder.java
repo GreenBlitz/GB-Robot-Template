@@ -122,11 +122,11 @@ public class TalonFXArmBuilder {
 	public DynamicMotionMagicArm buildDynamicMotionMagicArm(
 		String logPath,
 		Phoenix6DeviceID deviceID,
-		Angle2d maxVelocityRPS,
-		Angle2d maxAccelerationRPSSquared
+		Angle2d maxVelocityAPS,
+		Angle2d maxAccelerationAPSSquared
 	) {
-		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
-		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquared.getRotations();
+		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityAPS.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationAPSSquared.getRotations();
 
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 		ArmSignals signals = buildSignals(motor);
@@ -134,8 +134,8 @@ public class TalonFXArmBuilder {
 		IDynamicMotionMagicRequest positionRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
 			new DynamicMotionMagicVoltage(
 				signals.position().getLatestValue().getRotations(),
-				maxVelocityRPS.getRotations(),
-				maxAccelerationRPSSquared.getRotations()
+				maxVelocityAPS.getRotations(),
+				maxAccelerationAPSSquared.getRotations()
 			),
 			arbitraryFeedForward,
 			enableFOC
@@ -148,15 +148,15 @@ public class TalonFXArmBuilder {
 			buildVoltageRequest(),
 			buildCurrentRequest(),
 			positionRequest,
-			maxAccelerationRPSSquared,
-			maxVelocityRPS,
+			maxAccelerationAPSSquared,
+			maxVelocityAPS,
 			config.Slot0.kG
 		);
 	}
 
-	public Arm buildMotionMagicArm(String logPath, Phoenix6DeviceID deviceID, Angle2d maxVelocityRPS, Angle2d maxAccelerationRPSSquare) {
-		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
-		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquare.getRotations();
+	public Arm buildMotionMagicArm(String logPath, Phoenix6DeviceID deviceID, Angle2d maxVelocityAPS, Angle2d maxAccelerationAPSSquare) {
+		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityAPS.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationAPSSquare.getRotations();
 
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 

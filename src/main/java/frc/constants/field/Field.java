@@ -25,7 +25,7 @@ public class Field {
 	public static final double WIDTH_METERS = 8.0518;
 	public static final Rectangle2d FIELD = new Rectangle2d(
 		new Translation2d(-LENGTH_METERS / 2, -WIDTH_METERS / 2),
-		new Translation2d(LENGTH_METERS / 2, WIDTH_METERS)
+		new Translation2d(LENGTH_METERS / 2, WIDTH_METERS / 2)
 	);
 
 	public static Pose2d getAllianceRelative(Pose2d pose2d) {

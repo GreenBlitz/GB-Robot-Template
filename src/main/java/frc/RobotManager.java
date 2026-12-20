@@ -52,9 +52,6 @@ public class RobotManager extends LoggedRobot {
 		if (Robot.ROBOT_TYPE.isSimulation()) {
 			ComputerMain.main(new String[] {IPs.SIMULATION_IP});
 		}
-		if (Robot.ROBOT_TYPE.isReal()) {
-			ComputerMain.main(new String[] {IPs.ROUTER_IP});
-		}
 		this.roborioCycles = 0;
 		this.robot = new Robot();
 

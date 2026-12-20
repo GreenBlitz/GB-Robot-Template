@@ -114,8 +114,7 @@ public enum KeyID {
 	NUMPAD_MULTIPLY(711),
 	NUMPAD_SUBTRACT(712),
 	NUMPAD_ADD(713),
-	NUMPAD_ENTER(714),
-	NUMPAD_DECIMAL(715);
+	NUMPAD_DECIMAL(714);
 
 	private static final Map<Integer, KeyID> BY_ID = new HashMap<>();
 

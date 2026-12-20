@@ -102,7 +102,6 @@ def build_virtual_key_to_key_name() -> Dict[int, str]:
         names[0x60 + offset] = f"numpad{offset}"
 
     names.update({
-        # Arrows and navigation
         0x26: "up", 0x28: "down", 0x25: "left", 0x27: "right",
         0x24: "home", 0x23: "end", 0x21: "pageUp", 0x22: "pageDown",
         0x2D: "insert", 0x2E: "delete",
@@ -111,14 +110,11 @@ def build_virtual_key_to_key_name() -> Dict[int, str]:
         0xA4: "leftAlt", 0xA5: "rightAlt", 0x12: "leftAlt",
         0x5B: "leftMeta", 0x5C: "rightMeta",
         0x14: "capsLock", 0x90: "numLock", 0x91: "scrollLock",
-        # Whitespace and control keys
         0x1B: "escape", 0x0D: "enter", 0x09: "tab", 0x20: "space", 0x08: "backspace",
         0x2C: "printScreen", 0x13: "pause", 0x5D: "menu",
-        # Punctuation
         0xC0: "grave", 0xBD: "minus", 0xBB: "equals", 0xDB: "leftBracket", 0xDD: "rightBracket",
         0xDC: "backslash", 0xBA: "semicolon", 0xDE: "apostrophe", 0xBC: "comma", 0xBE: "period",
         0xBF: "slash",
-        # Numpad operators
         0x6F: "numpadDivide", 0x6A: "numpadMultiply", 0x6D: "numpadSubtract",
         0x6B: "numpadAdd", 0x6E: "numpadDecimal",
     })
@@ -127,8 +123,7 @@ def build_virtual_key_to_key_name() -> Dict[int, str]:
 
 VIRTUAL_KEY_TO_KEY_NAME = build_virtual_key_to_key_name()
 
-ALL_KEY_NAMES: List[str] = sorted(set(VIRTUAL_KEY_TO_KEY_NAME.values()) | {"numpadEnter"})
-
+ALL_KEY_NAMES: List[str] = sorted(set(VIRTUAL_KEY_TO_KEY_NAME.values()))
 
 def get_key_name(key: Key) -> Optional[str]:
     virtual_key = getattr(key, "vk", None)

@@ -120,11 +120,11 @@ public class TalonFXArmBuilder {
   }
 
   public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing) {
-      if (simulationConstants != null) {
-          armModel =
-                  Models.singleJointedArmFromPhysicalConstants(
-                          gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
-      }
+    if (simulationConstants != null) {
+      armModel =
+          Models.singleJointedArmFromPhysicalConstants(
+              gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+    }
     return this;
   }
 
@@ -255,8 +255,7 @@ public class TalonFXArmBuilder {
   }
 
   private SingleJointedArmSimulation buildSimulation(
-      ArmSimulationConstants simulationConstants,
-      double gearing) {
+      ArmSimulationConstants simulationConstants, double gearing) {
     if (simulationConstants == null) {
       return null;
     }

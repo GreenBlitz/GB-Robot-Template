@@ -18,7 +18,6 @@ import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
 import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
-import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
@@ -26,7 +25,6 @@ import org.wpilib.math.numbers.N1;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
-import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.FlywheelSim;
 
 public class TalonFXRollerBuilder {
@@ -101,11 +99,11 @@ public class TalonFXRollerBuilder {
   }
 
   public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearing) {
-      if (simulationConstants != null) {
-          rollerModel =
-                  Models.flywheelFromPhysicalConstants(
-                          gearbox, simulationConstants.momentOfInertiaKgMeterSquared(),gearing);
-      }
+    if (simulationConstants != null) {
+      rollerModel =
+          Models.flywheelFromPhysicalConstants(
+              gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+    }
     return this;
   }
 
@@ -145,12 +143,20 @@ public class TalonFXRollerBuilder {
 
   private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
     TalonFXMotor motor =
-        new TalonFXMotor(logPath, deviceID, followerConfig, sysIdRoutineConfig, buildSimulation(simulationConstants, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio));
+        new TalonFXMotor(
+            logPath,
+            deviceID,
+            followerConfig,
+            sysIdRoutineConfig,
+            buildSimulation(
+                simulationConstants,
+                config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio));
     motor.applyConfiguration(config);
     return motor;
   }
 
-  private MechanismSimulation buildSimulation(RollerSimulationConstants simulationConstants,double gearing) {
+  private MechanismSimulation buildSimulation(
+      RollerSimulationConstants simulationConstants, double gearing) {
     if (simulationConstants == null) {
       return null;
     }

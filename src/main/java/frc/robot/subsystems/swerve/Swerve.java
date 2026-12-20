@@ -338,7 +338,7 @@ public class Swerve extends GBSubsystem {
 		joystick.L1.whileTrue(getCommandsBuilder().turnToHeading(new Angle2d()));
 
 		// Translation pid tests
-		joystick.getAxisAsButton(Axis.LEFT_TRIGGER)
+		joystick.LEFT_TRIGGER.getAsButton()
 			.onTrue(
 				new DeferredCommand(
 					() -> getCommandsBuilder()
@@ -346,7 +346,7 @@ public class Swerve extends GBSubsystem {
 					Set.of(this)
 				)
 			);
-		joystick.getAxisAsButton(Axis.RIGHT_TRIGGER)
+		joystick.RIGHT_TRIGGER.getAsButton()
 			.onTrue(
 				new DeferredCommand(
 					() -> getCommandsBuilder()

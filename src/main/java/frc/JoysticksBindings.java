@@ -32,14 +32,14 @@ public class JoysticksBindings {
 	}
 
 	public static void updateChassisDriverInputs() {
-		if (MAIN_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = MAIN_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.getAxisValue(Axis.RIGHT_X);
-		} else if (THIRD_JOYSTICK.isConnected()) {
-			chassisDriverInputs.xPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_Y);
-			chassisDriverInputs.yPower = THIRD_JOYSTICK.getAxisValue(Axis.LEFT_X);
-			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.getAxisValue(Axis.RIGHT_X);
+		if (MAIN_JOYSTICK.isUsable()) {
+			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.getValue();
+			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.getValue();
+			chassisDriverInputs.rotationalPower = MAIN_JOYSTICK.RIGHT_X.getValue();
+		} else if (THIRD_JOYSTICK.isUsable()) {
+			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.getValue();
+			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.getValue();
+			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.getValue();
 		} else {
 			chassisDriverInputs.xPower = 0;
 			chassisDriverInputs.yPower = 0;
@@ -49,19 +49,16 @@ public class JoysticksBindings {
 
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
-		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void secondJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = SECOND_JOYSTICK;
-		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 
 	private static void thirdJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = THIRD_JOYSTICK;
-		SmartKeyboard usedKeyboard = KEYBOARD;
 		// bindings...
 	}
 

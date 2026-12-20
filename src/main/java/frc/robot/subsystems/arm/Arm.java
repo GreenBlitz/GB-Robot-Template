@@ -148,8 +148,7 @@ public class Arm extends GBSubsystem {
 
 		// Check limits
 		joystick.R1.whileTrue(
-			commandsBuilder
-				.setPower(() -> joystick.getAxisValue(Axis.LEFT_Y) * maxCalibrationPower + (getKgVoltage() / BatteryUtil.getCurrentVoltage()))
+			commandsBuilder.setPower(() -> joystick.LEFT_Y.getValue() * maxCalibrationPower + (getKgVoltage() / BatteryUtil.getCurrentVoltage()))
 		);
 
 		// Calibrate feed forward using sys id:

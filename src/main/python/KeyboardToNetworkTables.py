@@ -54,8 +54,8 @@ def install_pynput_if_missing() -> None:
 
     print("pynput is missing, installing it...")
     subprocess.run(
-    [sys.executable, "-m", "pip", "install", "pynput"],
-    check=True,
+        [sys.executable, "-m", "pip", "install", "pynput"],
+        check=True,
     )
 
 

@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.constants.IPs;
 import frc.controllers.joysticks.JoystickManager;
 import frc.robot.Robot;
 import frc.robot.autonomous.AutonomousConstants;
@@ -49,9 +50,11 @@ public class RobotManager extends LoggedRobot {
 		PathPlannerUtil.setupPathPlannerLogging();
 
 		if (Robot.ROBOT_TYPE.isSimulation()) {
-			ComputerMain.main(new String[] {"127.0.0.1"});
+			ComputerMain.main(new String[] {IPs.SIMULATION_IP});
 		}
-
+		if (Robot.ROBOT_TYPE.isReal()) {
+			ComputerMain.main(new String[] {IPs.ROUTER_IP});
+		}
 		this.roborioCycles = 0;
 		this.robot = new Robot();
 

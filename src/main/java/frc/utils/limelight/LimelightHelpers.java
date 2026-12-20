@@ -629,20 +629,6 @@ public class LimelightHelpers {
 
 	/**
 	 * Represents a Limelight Raw Neural Detector result from Limelight's NetworkTables output.
-	 double corner2_Y,
-	 double corner3_X,
-	 double corner3_Y
-	 ) {
-
-	 public RawDetection() {
-	 this(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-	 }
-
-	 }
-
-
-	/**
-	 * Represents a Limelight Raw Neural Detector result from Limelight's NetworkTables output.
 	 */
 	public record RawDetection(
 			int classId,

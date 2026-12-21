@@ -191,8 +191,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		lastOdometryData.getIMUOrientation()
 			.ifPresent(
 				(imuOrientation) -> Logger.recordOutput(
-					logPath + "/isTilted",
-					PoseUtil.isTilted(
+					logPath + "/isRobotTilted",
+					PoseUtil.isRobotTilted(
 						Angle2d.fromRadians(imuOrientation.getX()),
 						Angle2d.fromRadians(imuOrientation.getY()),
 						WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_ROLL,
@@ -265,9 +265,9 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			: visionObservation.stdDevs().asColumnVector();
 	}
 
-	private Optional<Angle2d> getEstimatedPoseToIMUYawDifference(Optional<Angle2d> gyroYaw, double timestampSeconds) {
+	private Optional<Angle2d> getEstimatedPoseToIMUYawDifference(Optional<Angle2d> imuYaw, double timestampSeconds) {
 		return getEstimatedPoseAtTimestamp(timestampSeconds)
-			.flatMap(estimatedPose -> gyroYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
+			.flatMap(estimatedPose -> imuYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
 	}
 
 	private Pose2d getPredictedOdometryPose() {

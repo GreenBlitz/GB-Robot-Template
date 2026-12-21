@@ -67,6 +67,10 @@ public class Roller extends GBSubsystem {
 		return signals.velocity().getLatestValue();
 	}
 
+	public boolean isAtVelocity(Angle2d velocity, Angle2d tolerance) {
+		return signals.velocity().isNear(velocity, tolerance);
+	}
+
 	public boolean isAtPosition(Angle2d position, Angle2d tolerance) {
 		return signals.position().isNear(position, tolerance);
 	}

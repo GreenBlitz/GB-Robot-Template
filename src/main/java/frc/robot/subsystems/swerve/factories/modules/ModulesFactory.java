@@ -11,6 +11,8 @@ import frc.robot.subsystems.swerve.module.ModuleUtil;
 import frc.robot.subsystems.swerve.module.Modules;
 import frc.utils.MotorType;
 
+import java.util.Optional;
+
 public class ModulesFactory {
 
 	private static Module createModule(String logPath, ModuleUtil.ModulePosition modulePosition) {
@@ -21,8 +23,8 @@ public class ModulesFactory {
 			IAngleEncoder angleEncoder = EncoderFactory.createEncoder(logPath, modulePosition);
 			return new Module(
 				ModuleSpecificConstantsFactory.create(logPath, modulePosition),
-				angleEncoder,
-				EncoderFactory.createSignals(angleEncoder),
+				Optional.of(angleEncoder),
+				Optional.of(EncoderFactory.createSignals(angleEncoder)),
 				steer,
 				SteerFactory.createRequests(),
 				SteerFactory.createSignals(steer),
@@ -33,6 +35,8 @@ public class ModulesFactory {
 		} else {
 			return new Module(
 				ModuleSpecificConstantsFactory.create(logPath, modulePosition),
+				Optional.empty(),
+				Optional.empty(),
 				steer,
 				SteerFactory.createRequests(),
 				SteerFactory.createSignals(steer),

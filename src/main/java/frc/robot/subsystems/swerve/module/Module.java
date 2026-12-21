@@ -47,8 +47,8 @@ public class Module {
 
 	public Module(
 		ModuleSpecificConstants constants,
-		IAngleEncoder encoder,
-		EncoderSignals encoderSignals,
+		Optional<IAngleEncoder> encoder,
+		Optional<EncoderSignals> encoderSignals,
 		ControllableMotor steer,
 		SteerRequests steerRequests,
 		SteerSignals steerSignals,
@@ -58,8 +58,8 @@ public class Module {
 	) {
 		this.constants = constants;
 
-		this.encoder = Optional.of(encoder);
-		this.encoderSignals = Optional.of(encoderSignals);
+		this.encoder = encoder;
+		this.encoderSignals = encoderSignals;
 
 		this.steer = steer;
 		this.steerRequests = steerRequests;
@@ -77,37 +77,6 @@ public class Module {
 
 		updateInputs();
 		resetSteerByEncoder();
-	}
-
-	public Module(
-		ModuleSpecificConstants constants,
-		ControllableMotor steer,
-		SteerRequests steerRequests,
-		SteerSignals steerSignals,
-		ControllableMotor drive,
-		DriveRequests driveRequests,
-		DriveSignals driveSignals
-	) {
-		this.constants = constants;
-
-		this.encoder = Optional.empty();
-		this.encoderSignals = Optional.empty();
-
-		this.steer = steer;
-		this.steerRequests = steerRequests;
-		this.steerSignals = steerSignals;
-
-		this.drive = drive;
-		this.driveRequests = driveRequests;
-		this.driveSignals = driveSignals;
-
-		this.targetState = new SwerveModuleState();
-		this.startingSteerPosition = new Angle2d();
-		this.isClosedLoop = ModuleConstants.DEFAULT_IS_CLOSE_LOOP;
-		this.moduleInputs = new ModuleInputsAutoLogged();
-		this.driveInputs = new DriveInputsAutoLogged();
-
-		updateInputs();
 	}
 
 	public ModuleSpecificConstants getConstants() {

@@ -21,13 +21,14 @@ import frc.utils.calibration.sysid.SysIdCalibrator;
 import org.littletonrobotics.junction.Logger;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 public class Module {
 
 	private final ModuleSpecificConstants constants;
 
-	private final IAngleEncoder encoder;
-	private final EncoderSignals encoderSignals;
+	private final Optional<IAngleEncoder> encoder;
+	private final Optional<EncoderSignals> encoderSignals;
 
 	private final ControllableMotor steer;
 	private final SteerRequests steerRequests;
@@ -46,8 +47,8 @@ public class Module {
 
 	public Module(
 		ModuleSpecificConstants constants,
-		IAngleEncoder encoder,
-		EncoderSignals encoderSignals,
+		Optional<IAngleEncoder> encoder,
+		Optional<EncoderSignals> encoderSignals,
 		ControllableMotor steer,
 		SteerRequests steerRequests,
 		SteerSignals steerSignals,
@@ -116,7 +117,9 @@ public class Module {
 		steer.updateSimulation();
 		drive.updateSimulation();
 
-		encoder.updateInputs(encoderSignals.position());
+		if (encoder.isPresent() && encoderSignals.isPresent()) {
+			encoder.get().updateInputs(encoderSignals.get().position());
+		}
 		steer.updateInputs(steerSignals.position(), steerSignals.velocity(), steerSignals.current(), steerSignals.voltage());
 		drive.updateInputs(driveSignals.position(), driveSignals.velocity(), driveSignals.current(), driveSignals.voltage());
 
@@ -143,8 +146,10 @@ public class Module {
 	}
 
 	public void resetSteerByEncoder() {
-		startingSteerPosition = encoderSignals.position().getLatestValue();
-		steer.resetPosition(startingSteerPosition);
+		if (encoder.isPresent() && encoderSignals.isPresent()) {
+			startingSteerPosition = encoderSignals.get().position().getLatestValue();
+			steer.resetPosition(startingSteerPosition);
+		}
 	}
 
 

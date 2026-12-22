@@ -1,7 +1,9 @@
 package frc.robot;
 
+import com.revrobotics.spark.SparkLowLevel;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
+import frc.robot.hardware.rev.motors.SparkMaxDeviceID;
 
 public class IDs {
 
@@ -47,6 +49,23 @@ public class IDs {
 	}
 
 	public static class SparkMAXIDs {
+
+		public static final SparkMaxDeviceID SWERVE_FRONT_LEFT_STEER = new SparkMaxDeviceID(0, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_FRONT_LEFT_DRIVE = new SparkMaxDeviceID(1, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_FRONT_RIGHT_STEER = new SparkMaxDeviceID(2, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_FRONT_RIGHT_DRIVE = new SparkMaxDeviceID(3, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_BACK_LEFT_STEER = new SparkMaxDeviceID(4, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_BACK_LEFT_DRIVE = new SparkMaxDeviceID(5, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_BACK_RIGHT_STEER = new SparkMaxDeviceID(6, SparkLowLevel.MotorType.kBrushless);
+
+		public static final SparkMaxDeviceID SWERVE_BACK_RIGHT_DRIVE = new SparkMaxDeviceID(7, SparkLowLevel.MotorType.kBrushless);
+
 	}
 
 	public static class DigitalInputsIDs {

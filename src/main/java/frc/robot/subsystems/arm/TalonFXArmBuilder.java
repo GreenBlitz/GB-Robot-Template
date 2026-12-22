@@ -1,9 +1,9 @@
 package frc.robot.subsystems.arm;
 
-import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.*;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -67,18 +67,30 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
+	public TalonFXArmBuilder withEncoder(int encoderID, FeedbackSensorSourceValue source, double sensorToMechanismRatio) {
+		config.Feedback.FeedbackRemoteSensorID = encoderID;
+		config.Feedback.FeedbackSensorSource = source;
+		config.Feedback.RotorToSensorRatio = config.Feedback.SensorToMechanismRatio;
+		config.Feedback.SensorToMechanismRatio = sensorToMechanismRatio;
+		return this;
+	}
+
 	public TalonFXArmBuilder withSysIdRoutineConfig(SysIdRoutine.Config sysIdRoutineConfig) {
 		this.sysIdRoutineConfig = sysIdRoutineConfig;
 		return this;
 	}
 
-	public TalonFXArmBuilder withFeedbackConfigs(FeedbackConfigs feedbackConfigs) {
-		this.config.Feedback = feedbackConfigs;
+	public TalonFXArmBuilder withGearRatioToSensor(double rotorToSensorRatio) {
+		if (config.Feedback.FeedbackSensorSource != FeedbackSensorSourceValue.RotorSensor) {
+			config.Feedback.RotorToSensorRatio = rotorToSensorRatio;
+			return this;
+		}
+		config.Feedback.SensorToMechanismRatio = rotorToSensorRatio;
 		return this;
 	}
 
 	public TalonFXArmBuilder withSlotsConfig(Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
-		this.config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
+		config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
 		return this;
 	}
 

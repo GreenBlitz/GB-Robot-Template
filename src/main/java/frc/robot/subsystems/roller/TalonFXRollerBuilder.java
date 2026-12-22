@@ -95,9 +95,9 @@ public class TalonFXRollerBuilder {
 		return this;
 	}
 
-	public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearing) {
+	public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearRatio) {
 		if (simulationConstants != null) {
-			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio);
 		}
 		return this;
 	}
@@ -151,13 +151,13 @@ public class TalonFXRollerBuilder {
 		return motor;
 	}
 
-	private FlywheelSimulation buildSimulation(RollerSimulationConstants simulationConstants, double gearing) {
+	private FlywheelSimulation buildSimulation(RollerSimulationConstants simulationConstants, double gearRatio) {
 		if (simulationConstants == null) {
 			return null;
 		}
 		double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
 		if (rollerModel == null) {
-			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing);
+			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearRatio);
 		}
 		return new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
 	}

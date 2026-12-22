@@ -116,9 +116,9 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearing) {
+	public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearRatio) {
 		if (simulationConstants != null) {
-			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio);
 		}
 		return this;
 	}
@@ -233,25 +233,25 @@ public class TalonFXArmBuilder {
 		return motor;
 	}
 
-	private SingleJointedArmSimulation buildSimulation(ArmSimulationConstants simulationConstants, double gearing) {
+	private SingleJointedArmSimulation buildSimulation(ArmSimulationConstants simulationConstants, double gearRatio) {
 		if (simulationConstants == null) {
 			return null;
 		}
 		if (armModel == null) {
-			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearing);
+			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio);
 		}
 		return new SingleJointedArmSimulation(
 			new SingleJointedArmSim(
 				armModel,
 				gearBox,
-				gearing,
+				gearRatio,
 				simulationConstants.armLengthMeters(),
 				simulationConstants.minPosition().getRadians(),
 				simulationConstants.maxPosition().getRadians(),
 				false,
 				simulationConstants.startingPosition().getRadians()
 			),
-			gearing
+			gearRatio
 		);
 	}
 

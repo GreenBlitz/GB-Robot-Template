@@ -1,5 +1,6 @@
 package frc.robot.subsystems.swerve.factories.modules.steer;
 
+import frc.robot.Robot;
 import frc.robot.IDs;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
@@ -33,7 +34,11 @@ public class SteerFactory {
 	}
 
 	public static SteerSignals createSignals(ControllableMotor steer) {
-		return KrakenX60SteerBuilder.buildSignals((TalonFXMotor) steer);
+		TalonFXMotor motor = (TalonFXMotor) steer;
+		return switch (Robot.ROBOT_TYPE) {
+			case REAL, REPLAY -> KrakenX60SteerBuilder.buildThreadedSignals(motor);
+			case SIMULATION -> KrakenX60SteerBuilder.buildSignals(motor);
+		};
 	}
 
 }

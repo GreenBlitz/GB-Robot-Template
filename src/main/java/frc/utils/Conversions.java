@@ -136,6 +136,16 @@ public class Conversions {
 	}
 
 	/**
+	 * Converts a time from seconds to milliseconds
+	 *
+	 * @param seconds the seconds
+	 * @return the milliseconds
+	 */
+	public static double secondsToMilliSeconds(double seconds) {
+		return seconds * 1e3;
+	}
+
+	/**
 	 * Converts angle to distance.
 	 *
 	 * @param angle         the angle

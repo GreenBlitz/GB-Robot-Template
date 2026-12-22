@@ -1,16 +1,14 @@
 package frc.robot.imu.factories;
 
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedAngleSignal;
+import frc.robot.hardware.phoenix6.signal.threaded.Phoenix6ThreadSignalBuilder;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
-import frc.robot.RobotConstants;
 import frc.robot.hardware.interfaces.IIMU;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.imu.Pigeon2IMU;
 import frc.robot.hardware.phoenix6.imu.Pigeon2Wrapper;
-import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
-import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
-import frc.robot.hardware.phoenix6.signal.SignalGetter;
 import frc.robot.hardware.signal.AngleSignal;
 import frc.robot.hardware.signal.DoubleSignal;
 import frc.robot.imu.IMUSignals;
@@ -40,47 +38,34 @@ public class Pigeon2IMUBuilder {
 		return new Pigeon2IMU(logPath, pigeon2Wrapper);
 	}
 
-	private static Phoenix6AngleSignal buildAnglePigeonSignal(StatusSignal<?> signal, BusChain busChain) {
-		return Phoenix6SignalBuilder.buildAngleSignal(signal, RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, AngleUnit.DEGREES, busChain);
+	private static ThreadedAngleSignal buildAuxiliaryAnglePigeonSignal(StatusSignal<?> signal, BusChain busChain) {
+		return Phoenix6ThreadSignalBuilder.buildAuxiliary(signal, busChain.getOdometryFrequencyHertz(), AngleUnit.DEGREES, busChain);
 	}
 
-	private static AngleSignal buildAnglePigeonSignal(StatusSignal<?> signal, SignalGetter signalSlope, BusChain busChain) {
-		return Phoenix6SignalBuilder.buildLatencySignalWithoutRegisteringSlope(
-			signal,
-			signalSlope.getSignal(),
-			RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ,
-			AngleUnit.DEGREES,
-			busChain
-		);
+	private static AngleSignal buildAuxiliaryAnglePigeonSignal(StatusSignal<?> signal, ThreadedAngleSignal signalSlope, BusChain busChain) {
+		return Phoenix6ThreadSignalBuilder
+			.buildAuxiliary(signal, signalSlope, busChain.getOdometryFrequencyHertz(), AngleUnit.DEGREES, busChain);
 	}
 
-	private static DoubleSignal buildDoublePigeonSignal(StatusSignal<?> signal, BusChain busChain) {
-		return Phoenix6SignalBuilder.buildDoubleSignal(signal, RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, busChain);
+	private static DoubleSignal buildAuxiliaryDoublePigeonSignal(StatusSignal<?> signal, BusChain busChain) {
+		return Phoenix6ThreadSignalBuilder.buildAuxiliary(signal, busChain.getOdometryFrequencyHertz(), busChain);
 	}
 
-	static IMUSignals buildSignals(Pigeon2IMU pigeon2imu) {
-		Phoenix6AngleSignal angularVelocityXWorld = buildAnglePigeonSignal(
-			pigeon2imu.getDevice().getAngularVelocityXWorld(),
-			pigeon2imu.getDevice().getBusChain()
-		);
-		Phoenix6AngleSignal angularVelocityYWorld = buildAnglePigeonSignal(
-			pigeon2imu.getDevice().getAngularVelocityYWorld(),
-			pigeon2imu.getDevice().getBusChain()
-		);
-		Phoenix6AngleSignal angularVelocityZWorld = buildAnglePigeonSignal(
-			pigeon2imu.getDevice().getAngularVelocityZWorld(),
-			pigeon2imu.getDevice().getBusChain()
-		);
+	static IMUSignals buildThreadedSignals(Pigeon2IMU pigeon2imu) {
+		BusChain bus = pigeon2imu.getDevice().getBusChain();
+		ThreadedAngleSignal angularVelocityXWorld = buildAuxiliaryAnglePigeonSignal(pigeon2imu.getDevice().getAngularVelocityXWorld(), bus);
+		ThreadedAngleSignal angularVelocityYWorld = buildAuxiliaryAnglePigeonSignal(pigeon2imu.getDevice().getAngularVelocityYWorld(), bus);
+		ThreadedAngleSignal angularVelocityZWorld = buildAuxiliaryAnglePigeonSignal(pigeon2imu.getDevice().getAngularVelocityZWorld(), bus);
 		return new IMUSignals(
-			buildAnglePigeonSignal(pigeon2imu.getDevice().getRoll(), angularVelocityXWorld, pigeon2imu.getDevice().getBusChain()),
-			buildAnglePigeonSignal(pigeon2imu.getDevice().getPitch(), angularVelocityYWorld, pigeon2imu.getDevice().getBusChain()),
-			buildAnglePigeonSignal(pigeon2imu.getDevice().getYaw(), angularVelocityZWorld, pigeon2imu.getDevice().getBusChain()),
+			buildAuxiliaryAnglePigeonSignal(pigeon2imu.getDevice().getRoll(), angularVelocityXWorld, bus),
+			buildAuxiliaryAnglePigeonSignal(pigeon2imu.getDevice().getPitch(), angularVelocityYWorld, bus),
+			buildAuxiliaryAnglePigeonSignal(pigeon2imu.getDevice().getYaw(), angularVelocityZWorld, bus),
 			angularVelocityXWorld,
 			angularVelocityYWorld,
 			angularVelocityZWorld,
-			buildDoublePigeonSignal(pigeon2imu.getDevice().getAccelerationX(), pigeon2imu.getDevice().getBusChain()),
-			buildDoublePigeonSignal(pigeon2imu.getDevice().getAccelerationY(), pigeon2imu.getDevice().getBusChain()),
-			buildDoublePigeonSignal(pigeon2imu.getDevice().getAccelerationZ(), pigeon2imu.getDevice().getBusChain())
+			buildAuxiliaryDoublePigeonSignal(pigeon2imu.getDevice().getAccelerationX(), bus),
+			buildAuxiliaryDoublePigeonSignal(pigeon2imu.getDevice().getAccelerationY(), bus),
+			buildAuxiliaryDoublePigeonSignal(pigeon2imu.getDevice().getAccelerationZ(), bus)
 		);
 	}
 

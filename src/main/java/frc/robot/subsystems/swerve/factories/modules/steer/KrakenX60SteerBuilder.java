@@ -1,5 +1,8 @@
 package frc.robot.subsystems.swerve.factories.modules.steer;
 
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedLatencySignal;
+import frc.robot.hardware.phoenix6.signal.threaded.ThreadedAngleSignal;
+import frc.robot.hardware.phoenix6.signal.threaded.Phoenix6ThreadSignalBuilder;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -154,6 +157,19 @@ class KrakenX60SteerBuilder {
 			steer.getBusChain()
 		);
 
+		return new SteerSignals(positionSignal, velocitySignal, currentSignal, voltageSignal);
+	}
+
+	static SteerSignals buildThreadedSignals(TalonFXMotor steer) {
+		double frequencyHertz = steer.getBusChain().getOdometryFrequencyHertz();
+		ThreadedAngleSignal velocitySignal = Phoenix6ThreadSignalBuilder
+			.build(steer.getDevice().getVelocity(), frequencyHertz, AngleUnit.ROTATIONS, steer.getBusChain());
+		ThreadedLatencySignal positionSignal = Phoenix6ThreadSignalBuilder
+			.build(steer.getDevice().getPosition(), velocitySignal, frequencyHertz, AngleUnit.ROTATIONS, steer.getBusChain());
+		Phoenix6DoubleSignal voltageSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(steer.getDevice().getMotorVoltage(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, steer.getBusChain());
+		Phoenix6DoubleSignal currentSignal = Phoenix6SignalBuilder
+			.buildDoubleSignal(steer.getDevice().getStatorCurrent(), RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ, steer.getBusChain());
 		return new SteerSignals(positionSignal, velocitySignal, currentSignal, voltageSignal);
 	}
 

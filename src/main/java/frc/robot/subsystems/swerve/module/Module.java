@@ -1,11 +1,13 @@
 package frc.robot.subsystems.swerve.module;
 
+import frc.robot.hardware.interfaces.BufferedInputSignal;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.constants.MathConstants;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IAngleEncoder;
+import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.subsystems.swerve.module.extrainputs.DriveInputsAutoLogged;
 import frc.robot.subsystems.swerve.module.extrainputs.ModuleInputsAutoLogged;
 import frc.robot.subsystems.swerve.module.records.DriveRequests;
@@ -72,7 +74,7 @@ public class Module {
 		this.startingSteerPosition = new Angle2d();
 		this.isClosedLoop = ModuleConstants.DEFAULT_IS_CLOSE_LOOP;
 		this.moduleInputs = new ModuleInputsAutoLogged();
-		this.driveInputs = new DriveInputsAutoLogged();
+		this.driveInputs = driveSignals.position() instanceof BufferedInputSignal<?> ? new BufferedDriveInputs() : new DriveInputsAutoLogged();
 
 		updateInputs();
 		resetSteerByEncoder();
@@ -103,13 +105,21 @@ public class Module {
 		driveInputs.uncoupledVelocityAPS = ModuleUtil
 			.uncoupleDriveAngle(driveSignals.velocity().getLatestValue(), steerSignals.velocity().getLatestValue(), constants.couplingRatio());
 
-		driveInputs.uncoupledPositions = new Angle2d[driveSignals.position().asArray().length];
-		for (int i = 0; i < driveInputs.uncoupledPositions.length; i++) {
-			Angle2d steerDelta = Angle2d
-				.fromRotations(steerSignals.position().asArray()[i].getRotations() - startingSteerPosition.getRotations());
-			driveInputs.uncoupledPositions[i] = ModuleUtil
-				.uncoupleDriveAngle(driveSignals.position().asArray()[i], steerDelta, constants.couplingRatio());
+		if (driveInputs instanceof BufferedDriveInputs buffered) {
+			buffered.latestPosition = uncouplePosition(driveSignals.position().getLatestValue(), steerSignals.position().getLatestValue());
 		}
+		Angle2d[] drivePositions = driveSignals.position().asArray();
+		Angle2d[] steerPositions = steerSignals.position().asArray();
+		int sampleCount = Math.min(drivePositions.length, steerPositions.length);
+		driveInputs.uncoupledPositions = new Angle2d[sampleCount];
+		for (int i = 0; i < sampleCount; i++) {
+			driveInputs.uncoupledPositions[i] = uncouplePosition(drivePositions[i], steerPositions[i]);
+		}
+	}
+
+	private Angle2d uncouplePosition(Angle2d drivePosition, Angle2d steerPosition) {
+		Angle2d steerDelta = Angle2d.fromRotations(steerPosition.getRotations() - startingSteerPosition.getRotations());
+		return ModuleUtil.uncoupleDriveAngle(drivePosition, steerDelta, constants.couplingRatio());
 	}
 
 	public void updateInputs() {
@@ -257,8 +267,55 @@ public class Module {
 		);
 	}
 
+	public SwerveModuleState getOdometryState(int index) {
+		Angle2d driveVelocity = ModuleUtil
+			.uncoupleDriveAngle(driveSignals.velocity().asArray()[index], steerSignals.velocity().asArray()[index], constants.couplingRatio());
+		return new SwerveModuleState(toDriveMeters(driveVelocity), steerSignals.position().asArray()[index].toRotation2d());
+	}
+
+	boolean usesBufferedOdometry() {
+		return BufferedInputSignal.isBuffered(driveSignals.position())
+			|| BufferedInputSignal.isBuffered(steerSignals.position())
+			|| BufferedInputSignal.isBuffered(driveSignals.velocity())
+			|| BufferedInputSignal.isBuffered(steerSignals.velocity());
+	}
+
+	private static boolean hasAngleSample(InputSignal<Angle2d> signal, int index) {
+		return BufferedInputSignal.isBuffered(signal)
+			&& BufferedInputSignal.hasFrame(signal, index)
+			&& Double.isFinite(signal.asArray()[index].getRadians());
+	}
+
+	boolean hasOdometryFrame(int index, double timestampSeconds) {
+		// Compensated positions share the frame clock. Rates retain their individual acquisition times.
+		return hasAngleSample(driveSignals.position(), index)
+			&& hasAngleSample(steerSignals.position(), index)
+			&& hasAngleSample(driveSignals.velocity(), index)
+			&& hasAngleSample(steerSignals.velocity(), index)
+			&& driveSignals.position().getTimestamps()[index] == timestampSeconds
+			&& steerSignals.position().getTimestamps()[index] == timestampSeconds
+			&& Double.isFinite(driveInputs.positionsMeters[index]);
+	}
+
+	int getMaxOdometryFrameCount() {
+		int drive = Math.max(BufferedInputSignal.slotCount(driveSignals.position()), BufferedInputSignal.slotCount(driveSignals.velocity()));
+		int steer = Math.max(BufferedInputSignal.slotCount(steerSignals.position()), BufferedInputSignal.slotCount(steerSignals.velocity()));
+		return Math.max(drive, steer);
+	}
+
 	public int getNumberOfOdometrySamples() {
-		return Math.min(driveInputs.positionsMeters.length, steerSignals.position().asArray().length);
+		if (!usesBufferedOdometry()) {
+			return Math.min(driveInputs.positionsMeters.length, steerSignals.position().asArray().length);
+		}
+		int driveCount = Math
+			.min(BufferedInputSignal.frameCount(driveSignals.position()), BufferedInputSignal.frameCount(driveSignals.velocity()));
+		int steerCount = Math
+			.min(BufferedInputSignal.frameCount(steerSignals.position()), BufferedInputSignal.frameCount(steerSignals.velocity()));
+		return Math.min(driveInputs.positionsMeters.length, Math.min(driveCount, steerCount));
+	}
+
+	public double[] getOdometryTimestampsSeconds() {
+		return driveSignals.position().getTimestamps();
 	}
 
 	public SwerveModuleState getTargetState() {
@@ -270,6 +327,9 @@ public class Module {
 	}
 
 	public Angle2d getDrivePosition() {
+		if (driveInputs instanceof BufferedDriveInputs buffered && usesBufferedOdometry()) {
+			return buffered.latestPosition;
+		}
 		return driveInputs.uncoupledPositions[driveInputs.uncoupledPositions.length - 1];
 	}
 

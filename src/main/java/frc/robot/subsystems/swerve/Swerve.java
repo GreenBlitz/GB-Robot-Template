@@ -49,6 +49,8 @@ public class Swerve extends GBSubsystem {
 	private final SwerveStateHandler stateHandler;
 	private final LoggedNetworkNumber calibrationVoltageTunable;
 
+	private final OdometrySampleCollector odometryCollector = new OdometrySampleCollector();
+	private OdometryData[] bufferedOdometry;
 	private SwerveState currentState;
 	private Supplier<Angle2d> headingSupplier;
 	private ChassisPowers driversPowerInputs;
@@ -69,6 +71,12 @@ public class Swerve extends GBSubsystem {
 		this.stateHandler = new SwerveStateHandler(this);
 		this.commandsBuilder = new SwerveCommandsBuilder(this);
 
+		if (modules.usesBufferedOdometry()) {
+			imu.updateIMU();
+			if (!imu.isEmpty() && imu.isConnected()) {
+				odometryCollector.seedOrientation(imu.getLatestOrientation());
+			}
+		}
 		this.calibrationVoltageTunable = new LoggedNetworkNumber("Tunable/SwerveDriveCalibrationVoltage", 0);
 		update();
 		setDefaultCommand(commandsBuilder.driveByDriversInputs(SwerveState.DEFAULT_DRIVE));
@@ -143,6 +151,16 @@ public class Swerve extends GBSubsystem {
 		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
 		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
 
+		if (modules.usesBufferedOdometry()) {
+			bufferedOdometry = odometryCollector.collect(modules, imu);
+			Logger.recordOutput(getLogPath() + "/InvalidOdometrySamples", odometryCollector.invalidCount());
+			Logger.recordOutput(getLogPath() + "/OdometryYawStale", odometryCollector.staleYaw());
+			Logger.recordOutput(getLogPath() + "/StaleYawSamples", odometryCollector.staleCount());
+			Logger.recordOutput(getLogPath() + "/OdometryYawDegraded", isOdometryYawDegraded());
+			Logger.recordOutput(getLogPath() + "/LastValidYawTimestamp", odometryCollector.lastYawTime());
+		} else {
+			bufferedOdometry = null;
+		}
 		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
 
 		Logger.recordOutput(
@@ -154,11 +172,22 @@ public class Swerve extends GBSubsystem {
 		);
 	}
 
+	/** True when buffered wheel odometry has advanced a full cycle without a measured Pigeon heading. */
+	public boolean isOdometryYawDegraded() {
+		return bufferedOdometry != null && !imu.isEmpty() && odometryCollector.isYawDegraded();
+	}
+
 	public int getNumberOfOdometrySamples() {
+		if (bufferedOdometry != null) {
+			return bufferedOdometry.length;
+		}
 		return Math.min(imu.getYawSignal().asArray().length, modules.getNumberOfOdometrySamples());
 	}
 
 	public OdometryData[] getAllOdometryData() {
+		if (bufferedOdometry != null) {
+			return bufferedOdometry;
+		}
 		OdometryData[] odometryData = new OdometryData[getNumberOfOdometrySamples()];
 
 		for (int i = 0; i < odometryData.length; i++) {

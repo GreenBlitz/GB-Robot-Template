@@ -5,12 +5,15 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import frc.robot.RobotConstants;
 import frc.robot.hardware.empties.EmptyIMU;
+import frc.robot.hardware.interfaces.BufferedInputSignal;
 import frc.robot.hardware.interfaces.IIMU;
 import frc.robot.hardware.interfaces.InputSignal;
 import frc.utils.Angle3d;
 import frc.utils.TimedValue;
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
+
+import java.util.Optional;
 
 public class IMUWrapper {
 
@@ -40,6 +43,34 @@ public class IMUWrapper {
 
 	public Rotation3d[] getAllOrientations() {
 		return imuSignals.getAllOrientations();
+	}
+
+	public Rotation3d getOrientation(int index) {
+		return imuSignals.getOrientation(index);
+	}
+
+	public Translation3d getAccelerationG(int index) {
+		return imuSignals.getAccelerationG(index);
+	}
+
+	public Optional<Rotation3d> getOdometryOrientation(int index) {
+		if (!BufferedInputSignal.hasFrame(imuSignals.yawSignal(), index)) {
+			return Optional.empty();
+		}
+		// A missing auxiliary tilt slot holds the last reading. Only measured yaw can supply heading.
+		Rotation3d orientation = getOrientation(index);
+		return Double.isFinite(orientation.getZ()) ? Optional.of(orientation) : Optional.empty();
+	}
+
+	public Optional<Translation3d> getOdometryAccelerationG(int index) {
+		if (
+			!BufferedInputSignal.hasFrame(imuSignals.xAccelerationGSignal(), index)
+				|| !BufferedInputSignal.hasFrame(imuSignals.yAccelerationGSignal(), index)
+				|| !BufferedInputSignal.hasFrame(imuSignals.zAccelerationGSignal(), index)
+		) {
+			return Optional.empty();
+		}
+		return Optional.of(getAccelerationG(index));
 	}
 
 	public Rotation3d getLatestOrientation() {

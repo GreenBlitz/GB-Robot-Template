@@ -293,7 +293,7 @@ public class Swerve extends GBSubsystem {
 
 
 	public boolean isAtHeading(Angle2d targetHeading, Angle2d tolerance, Angle2d velocityDeadbandAPS) {
-		double headingDeltaDegrees = Math.abs(MathUtil.angleModulus(targetHeading.minus(headingSupplier.get()).getRadians()) * 180 / Math.PI);
+		double headingDeltaDegrees = Math.abs(targetHeading.minus(headingSupplier.get()).moduloOneRotation().getDegrees());
 		boolean isAtHeading = headingDeltaDegrees < tolerance.getDegrees();
 
 		double angularVelocityRadiansPerSecond = getRobotRelativeVelocity().omegaRadiansPerSecond;
@@ -330,9 +330,7 @@ public class Swerve extends GBSubsystem {
 		// Use phoenix tuner x to extract the position, velocity, motorVoltage, state signals into wpilog.
 		// Then enter the wpilog into wpilib sysid app and make sure you enter all info in the correct places.
 		// (see wpilib sysid in google)
-
 		joystick.START.onTrue(new InstantCommand(SignalLogger::start));
-
 		joystick.Y.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.kForward));
 		joystick.A.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.kReverse));
 		joystick.X.whileTrue(getCommandsBuilder().driveCalibration(false, SysIdRoutine.Direction.kForward));

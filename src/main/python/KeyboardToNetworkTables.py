@@ -9,7 +9,6 @@ from typing import Callable, Dict, List, Optional, Set
 
 LOG_FILE_PATH = Path(__file__).resolve().parents[3] / "computerlogfiles" / "KeyboardToNetworkTables.txt"
 
-
 def redirect_output_to_log_file_if_not_in_terminal() -> None:
     if sys.stdout is not None and sys.stdout.isatty():
         return
@@ -129,6 +128,14 @@ def get_key_name(key: Key) -> Optional[str]:
         virtual_key = getattr(getattr(key, "value", None), "vk", None)
     return VIRTUAL_KEY_TO_KEY_NAME.get(virtual_key)
 
+def keep_heartbeat_until_client_disconnect(client: NetworkTableClient, heartbeat_publisher: Publisher,
+                                           network_table_instance) -> None:
+    heartbeat = False
+    while client.is_connected():
+        heartbeat = not heartbeat
+        heartbeat_publisher.setBoolean(heartbeat)
+        network_table_instance.flush()
+        time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
 
 def create_boolean_publisher(client: NetworkTableClient, topic_name: str) -> Publisher:
     return client.get_topic(topic_name).genericPublish(NETWORK_TABLE_BOOLEAN_TYPE, BOOLEAN_PUBLISHER_OPTIONS)

@@ -42,7 +42,7 @@ public class Elevator extends GBSubsystem {
     }
 
     public double getElevatorPositionMeters() {
-        return convertRotationsToMeters(signals.positionSignal().getLatestValue());
+        return convertRotationsToMeters(signals.position().getLatestValue());
     }
 
     @Override
@@ -54,7 +54,7 @@ public class Elevator extends GBSubsystem {
     private void updateInputs() {
         motor.updateInputs();
         inputs.data = new ElevatorInputs.ElevatorData(
-                signals.positionSignal().getAndUpdateValue().getRadians(),
+                signals.position().getAndUpdateValue().getRadians(),
                 signals.voltageSignal().getAndUpdateValue(),
                 getElevatorPositionMeters(),
                 targetPositionMeters

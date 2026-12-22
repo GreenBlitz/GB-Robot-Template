@@ -1,3 +1,4 @@
+
 import importlib.util
 import os
 import subprocess
@@ -8,6 +9,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set
 
 LOG_FILE_PATH = Path(__file__).resolve().parents[3] / "computerlogfiles" / "KeyboardToNetworkTables.txt"
+
 
 def redirect_output_to_log_file_if_not_in_terminal() -> None:
     if sys.stdout is not None and sys.stdout.isatty():
@@ -58,23 +60,26 @@ def install_pynput_if_missing() -> None:
     )
 
 
-
 if __name__ == "__main__":
     relaunch_with_python_that_has_ntcore_if_needed()
     redirect_output_to_log_file_if_not_in_terminal()
     install_pynput_if_missing()
+
 
 from ntcore import PubSubOptions
 from pynput import keyboard
 
 from NetworkTableManager import NetworkTableClient
 
+
 Key = object
 Publisher = object
 
 CLIENT_NAME = "KeyboardToNetworkTables"
 KEYS_TOPIC_PREFIX = "/Keyboard/Keys/"
-HEARTBEAT_TOPIC_NAME = "/Keyboard/heartbeat"
+HEARTBEAT_TOPIC_NAME = "/Keyboard/keyboardHeartbeat"
+ENABLED_TOPIC_NAME = "/Keyboard/enabled"
+
 NETWORK_TABLE_BOOLEAN_TYPE = "boolean"
 BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(sendAll=True, periodic=0.02)
 
@@ -115,30 +120,43 @@ def build_virtual_key_to_key_name() -> Dict[int, str]:
         0x6F: "numpadDivide", 0x6A: "numpadMultiply", 0x6D: "numpadSubtract",
         0x6B: "numpadAdd", 0x6E: "numpadDecimal",
     })
+
     return names
 
 
 VIRTUAL_KEY_TO_KEY_NAME = build_virtual_key_to_key_name()
-
 ALL_KEY_NAMES: List[str] = sorted(set(VIRTUAL_KEY_TO_KEY_NAME.values()))
+
 
 def get_key_name(key: Key) -> Optional[str]:
     virtual_key = getattr(key, "vk", None)
+
     if virtual_key is None:
         virtual_key = getattr(getattr(key, "value", None), "vk", None)
+
     return VIRTUAL_KEY_TO_KEY_NAME.get(virtual_key)
 
 
 def create_boolean_publisher(client: NetworkTableClient, topic_name: str) -> Publisher:
-    return client.get_topic(topic_name).genericPublish(NETWORK_TABLE_BOOLEAN_TYPE, BOOLEAN_PUBLISHER_OPTIONS)
+    return client.get_topic(topic_name).genericPublish(
+        NETWORK_TABLE_BOOLEAN_TYPE,
+        BOOLEAN_PUBLISHER_OPTIONS
+    )
 
 
 def create_key_publishers(client: NetworkTableClient) -> Dict[str, Publisher]:
-    return {key_name: create_boolean_publisher(client, KEYS_TOPIC_PREFIX + key_name) for key_name in ALL_KEY_NAMES}
+    return {
+        key_name: create_boolean_publisher(client, KEYS_TOPIC_PREFIX + key_name)
+        for key_name in ALL_KEY_NAMES
+    }
 
 
-def release_all_keys(key_publishers: Dict[str, Publisher], pressed_key_names: Set[str]) -> None:
+def release_all_keys(
+        key_publishers: Dict[str, Publisher],
+        pressed_key_names: Set[str]
+) -> None:
     pressed_key_names.clear()
+
     for key_publisher in key_publishers.values():
         key_publisher.setBoolean(False)
 
@@ -154,9 +172,11 @@ def get_key_state_updater(
         flush_network_tables: Callable,
         is_pressed: bool
 ) -> Callable:
+
     def update_key_state(key: Key) -> None:
         try:
             key_name = get_key_name(key)
+
             if key_name is None:
                 return
 
@@ -165,13 +185,16 @@ def get_key_state_updater(
                 key_publishers[key_name].setBoolean(True)
                 flush_network_tables()
                 print_key_change(key_name, True)
+
             elif not is_pressed and key_name in pressed_key_names:
                 pressed_key_names.discard(key_name)
                 key_publishers[key_name].setBoolean(False)
                 flush_network_tables()
                 print_key_change(key_name, False)
+
         except Exception:
             traceback.print_exc()
+
     return update_key_state
 
 
@@ -180,37 +203,111 @@ def create_keyboard_listener(
         pressed_key_names: Set[str],
         flush_network_tables: Callable
 ) -> keyboard.Listener:
+
     return keyboard.Listener(
-        on_press=get_key_state_updater(key_publishers, pressed_key_names, flush_network_tables, True),
-        on_release=get_key_state_updater(key_publishers, pressed_key_names, flush_network_tables, False),
+        on_press=get_key_state_updater(
+            key_publishers,
+            pressed_key_names,
+            flush_network_tables,
+            True
+        ),
+        on_release=get_key_state_updater(
+            key_publishers,
+            pressed_key_names,
+            flush_network_tables,
+            False
+        ),
     )
 
 
-def keep_heartbeat_until_client_disconnect(client: NetworkTableClient, heartbeat_publisher: Publisher) -> None:
-    heartbeat = False
-    while client.is_connected():
-        heartbeat = not heartbeat
-        heartbeat_publisher.setBoolean(heartbeat)
-        time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
-
-
-def track_keyboard_until_client_disconnect(client: NetworkTableClient, network_table_instance) -> None:
-    key_publishers = create_key_publishers(client)
-    heartbeat_publisher = create_boolean_publisher(client, HEARTBEAT_TOPIC_NAME)
-    pressed_key_names: Set[str] = set()
+def stop_keyboard_listener(
+        keyboard_listener: keyboard.Listener,
+        key_publishers: Dict[str, Publisher],
+        pressed_key_names: Set[str],
+        heartbeat_publisher: Publisher,
+        network_table_instance
+) -> None:
+    keyboard_listener.stop()
+    keyboard_listener.join()
 
     release_all_keys(key_publishers, pressed_key_names)
+    heartbeat_publisher.setBoolean(False)
     network_table_instance.flush()
-    print(f"Published {len(key_publishers)} key topics as booleans under {KEYS_TOPIC_PREFIX}")
-    keyboard_listener = create_keyboard_listener(key_publishers, pressed_key_names, network_table_instance.flush)
-    keyboard_listener.start()
-    print("Listening to the keyboard. Press Ctrl+C to stop.")
+
+
+def track_keyboard_until_client_disconnect(
+        client: NetworkTableClient,
+        network_table_instance
+) -> None:
+
+    key_publishers = create_key_publishers(client)
+    heartbeat_publisher = create_boolean_publisher(client, HEARTBEAT_TOPIC_NAME)
+
+    enabled_subscriber = (
+        network_table_instance
+        .getBooleanTopic(ENABLED_TOPIC_NAME)
+        .subscribe(False)
+    )
+
+    pressed_key_names: Set[str] = set()
+    keyboard_listener = None
+    heartbeat = False
+
+    release_all_keys(key_publishers, pressed_key_names)
+    heartbeat_publisher.setBoolean(False)
+    network_table_instance.flush()
+
+    print(f"Published {len(key_publishers)} key topics under {KEYS_TOPIC_PREFIX}")
+    print("Waiting for keyboard to be enabled...")
+
     try:
-        keep_heartbeat_until_client_disconnect(client, heartbeat_publisher)
+        while client.is_connected():
+            enabled = enabled_subscriber.get()
+
+            if enabled:
+                if keyboard_listener is None:
+                    keyboard_listener = create_keyboard_listener(
+                        key_publishers,
+                        pressed_key_names,
+                        network_table_instance.flush
+                    )
+
+                    keyboard_listener.start()
+                    print("Keyboard enabled. Listening for key presses.")
+
+                heartbeat = not heartbeat
+                heartbeat_publisher.setBoolean(heartbeat)
+                network_table_instance.flush()
+
+            else:
+                if keyboard_listener is not None:
+                    stop_keyboard_listener(
+                        keyboard_listener,
+                        key_publishers,
+                        pressed_key_names,
+                        heartbeat_publisher,
+                        network_table_instance
+                    )
+
+                    keyboard_listener = None
+                    heartbeat = False
+                    print("Keyboard disabled.")
+
+            time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
+
     finally:
-        keyboard_listener.stop()
-        release_all_keys(key_publishers, pressed_key_names)
-        network_table_instance.flush()
+        if keyboard_listener is not None:
+            stop_keyboard_listener(
+                keyboard_listener,
+                key_publishers,
+                pressed_key_names,
+                heartbeat_publisher,
+                network_table_instance
+            )
+        else:
+            release_all_keys(key_publishers, pressed_key_names)
+            heartbeat_publisher.setBoolean(False)
+            network_table_instance.flush()
 
 
 def run_keyboard_tracking_client(ip: str) -> None:
@@ -219,6 +316,7 @@ def run_keyboard_tracking_client(ip: str) -> None:
 
     print(f"Connecting to {ip}...")
     client = NetworkTableClient(ip, CLIENT_NAME)
+
     try:
         network_table_instance = client.connect()
     except TimeoutError:

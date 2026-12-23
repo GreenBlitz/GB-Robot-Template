@@ -1,11 +1,9 @@
 package frc.robot.subsystems.elevator;
-
 import edu.wpi.first.math.MathUtil;
 import frc.robot.hardware.interfaces.*;
 import frc.robot.subsystems.GBSubsystem;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
-import org.littletonrobotics.junction.Logger;
 
 public class Elevator extends GBSubsystem {
 

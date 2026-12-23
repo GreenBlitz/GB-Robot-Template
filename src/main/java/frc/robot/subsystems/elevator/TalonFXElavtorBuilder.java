@@ -3,10 +3,8 @@ package frc.robot.subsystems.elevator;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.configs.VoltageConfigs;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
-import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -18,7 +16,6 @@ import frc.robot.Robot;
 import frc.robot.RobotConstants;
 import frc.robot.RobotType;
 import frc.robot.hardware.interfaces.IDynamicMotionMagicRequest;
-import frc.robot.hardware.interfaces.IRequest;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
@@ -27,10 +24,7 @@ import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
 import frc.robot.hardware.simulations.wpilib.ElevatorSimulation;
 import frc.utils.AngleUnit;
-import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
-
-import static frc.robot.subsystems.elevator.ElevatorConstants.DRUM_DIAMETER_METERS;
 import static frc.robot.subsystems.elevator.ElevatorConstants.MINIMUM_HEIGHT_METERS;
 
 
@@ -84,8 +78,8 @@ public class TalonFXElavtorBuilder {
         return this;
     }
 
-    public TalonFXElavtorBuilder FeedbackConfigs(FeedbackConfigs configs){
-        FeedbackConfigs(configs);
+    public TalonFXElavtorBuilder FeedBackConfigs(FeedbackConfigs feedbackConfigs){
+        this.feedbackConfigs = feedbackConfigs;
         return this;
     }
 
@@ -160,7 +154,7 @@ public class TalonFXElavtorBuilder {
             double gearing
     )
     {
-        if (simulationConstants == null){
+        if (simulationConstants == null||followerConfigs == null){
             return null;
         }
         return new ElevatorSimulation(
@@ -185,6 +179,11 @@ public class TalonFXElavtorBuilder {
     }
     private Phoenix6Request<Double> buildCurrentRequest() {
         return Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
+    }
+
+    private void applyConfig(TalonFXMotor motor){
+        motor.getDevice().getConfigurator().apply(config);
+        motor.getDevice().getConfigurator().apply(feedbackConfigs);
     }
 
 

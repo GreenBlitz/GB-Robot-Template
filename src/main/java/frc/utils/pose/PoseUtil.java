@@ -13,7 +13,7 @@ public class PoseUtil {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
 	}
 
-	public static boolean isTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {
+	public static boolean isRobotTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {
 		return Math.abs(imuRoll.getRadians()) >= minimumTiltIMURoll.getRadians()
 			|| Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
 	}
@@ -69,10 +69,10 @@ public class PoseUtil {
 		SwerveModuleState moduleRotationalState,
 		double maximumNegligibleVectorNorm
 	) {
-		Translation2d velocityDifference = new Translation2d(moduleState.speedMetersPerSecond, moduleState.angle)
+		Translation2d moduleTranslationalVelocity = new Translation2d(moduleState.speedMetersPerSecond, moduleState.angle)
 			.minus(new Translation2d(moduleRotationalState.speedMetersPerSecond, moduleRotationalState.angle));
-		return velocityDifference.getNorm() > maximumNegligibleVectorNorm
-			? new SwerveModuleState(velocityDifference.getNorm(), velocityDifference.getAngle())
+		return moduleTranslationalVelocity.getNorm() > maximumNegligibleVectorNorm
+			? new SwerveModuleState(moduleTranslationalVelocity.getNorm(), moduleTranslationalVelocity.getAngle())
 			: new SwerveModuleState();
 	}
 

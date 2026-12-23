@@ -2,6 +2,7 @@ package frc.utils.angle2d;
 
 import static edu.wpi.first.units.Units.Radians;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.interpolation.Interpolatable;
 import edu.wpi.first.math.MathSharedStore;
@@ -110,7 +111,7 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 	}
 
 	public Angle2d moduloOneRotation() {
-		return fromRadians(valueRads % (Math.PI * 2));
+		return fromRadians(MathUtil.angleModulus(valueRads));
 	}
 
 	@Override

@@ -287,8 +287,8 @@ public class Module {
 	}
 
 	public boolean isSteerAtTargetPosition(Angle2d steerPositionTolerance, Angle2d steerVelocityPerSecondDeadband) {
-		boolean isStopping = steerSignals.velocity().getLatestValue().getRadians() <= steerVelocityPerSecondDeadband.getRadians();
-		if (!isStopping) {
+		boolean isStopped = Math.abs(steerSignals.velocity().getLatestValue().getRadians()) <= steerVelocityPerSecondDeadband.getRadians();
+		if (!isStopped) {
 			return false;
 		}
 		boolean isAtSteerPosition = ToleranceMath

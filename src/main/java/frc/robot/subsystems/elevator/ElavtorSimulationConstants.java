@@ -11,9 +11,7 @@ public record ElavtorSimulationConstants(
 	double maxHeightMeters,
 	boolean simulateGravity,
 	double startingHeightMeters,
-	double momentOfInertiaKgMeterSquared,
-	double... measurementStdDevs
-
+	double momentOfInertiaKgMeterSquared
 ) {
 
 }

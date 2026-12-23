@@ -13,7 +13,6 @@ public class Elevator extends GBSubsystem {
 	private final IDynamicMotionMagicRequest positionRequest;
 	private final IRequest<Double> voltageRequest;
 	private final ElevatorCommandsBuilder commandsBuilder;
-	private double targetPositionMeters;
 
 	public Elevator(
 		String logPath,
@@ -28,12 +27,9 @@ public class Elevator extends GBSubsystem {
 		this.positionRequest = positionRequest;
 		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new ElevatorCommandsBuilder(this);
-		resetMotors(ElevatorConstants.MINIMUM_HEIGHT_METERS);
 		periodic();
-		subsystemPeriodic();
 		setDefaultCommand(getCommandsBuilder().stayInPlace());
 	}
-
 
 	public ElevatorCommandsBuilder getCommandsBuilder() {
 		return commandsBuilder;
@@ -87,7 +83,6 @@ public class Elevator extends GBSubsystem {
 		double maxVelocityMetersPerSecond,
 		double maxAccelerationMetersPerSecondSquared
 	) {
-		this.targetPositionMeters = targetPositionMeters;
 		Angle2d targetPosition = convertMetersToRotations(targetPositionMeters);
 		Angle2d maxVelocityRotation2dPerSecond = convertMetersToRotations(maxVelocityMetersPerSecond);
 		Angle2d maxAccelerationRotation2dPerSecond = convertMetersToRotations(maxAccelerationMetersPerSecondSquared);

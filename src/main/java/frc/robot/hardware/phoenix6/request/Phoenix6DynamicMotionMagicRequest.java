@@ -15,14 +15,14 @@ public class Phoenix6DynamicMotionMagicRequest extends Phoenix6MotionMagicReques
 	private Angle2d maxAcceleration;
 
 	public Phoenix6DynamicMotionMagicRequest(
-            Angle2d defaultSetPoint,
-            ControlRequest controlRequest,
-            Consumer<Angle2d> setSetPoint,
-            Consumer<Double> setFeedForward,
-            Consumer<Angle2d> setMaxVelocity,
-            Consumer<Angle2d> setMaxAcceleration,
-            double defaultArbitraryFeedForward
-    ) {
+		Angle2d defaultSetPoint,
+		ControlRequest controlRequest,
+		Consumer<Angle2d> setSetPoint,
+		Consumer<Double> setFeedForward,
+		Consumer<Angle2d> setMaxVelocity,
+		Consumer<Angle2d> setMaxAcceleration,
+		double defaultArbitraryFeedForward
+	) {
 		super(defaultSetPoint, controlRequest, setSetPoint, setFeedForward, defaultArbitraryFeedForward);
 		this.setMaxVelocity = setMaxVelocity;
 		this.setMaxAcceleration = setMaxAcceleration;

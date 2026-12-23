@@ -5,7 +5,6 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
-import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -151,15 +150,15 @@ public class TalonFXElavtorBuilder {
 	}
 
 	private TalonFXMotor motorBuilder(Phoenix6DeviceID id, String logPath) {
-		 TalonFXMotor motor = new TalonFXMotor(
+		TalonFXMotor motor = new TalonFXMotor(
 			logPath,
 			id,
 			followerConfig,
 			sysConfig,
 			buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
 		);
-		 applyConfig(motor);
-		 return motor;
+		applyConfig(motor);
+		return motor;
 	}
 
 	public ElevatorSimulation buildSimulation(
@@ -211,7 +210,7 @@ public class TalonFXElavtorBuilder {
 	}
 
 	private Phoenix6Request<Double> buildCurrentRequest() {
-		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(11),enableFOC);
+		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
 	}
 
 	private void applyConfig(TalonFXMotor motor) {

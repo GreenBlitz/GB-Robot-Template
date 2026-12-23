@@ -116,11 +116,11 @@ public enum KeyID {
 	NUMPAD_ADD(713),
 	NUMPAD_DECIMAL(714);
 
-	private static final Map<Integer, KeyID> BY_ID = new HashMap<>();
+	private static final Map<Integer, KeyID> ID_MAP = new HashMap<>();
 
 	static {
 		for (KeyID key : values()) {
-			BY_ID.put(key.id, key);
+			ID_MAP.put(key.id, key);
 		}
 	}
 
@@ -135,7 +135,7 @@ public enum KeyID {
 	}
 
 	public static KeyID fromId(int id) {
-		return BY_ID.get(id);
+		return ID_MAP.get(id);
 	}
 
 }

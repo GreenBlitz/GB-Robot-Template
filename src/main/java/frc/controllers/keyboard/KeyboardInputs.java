@@ -11,13 +11,13 @@ import java.util.Map;
  * Reads the raw state of every key from NetworkTables ("<keyboard path>/Keys/<topic name>"). Every key is a LoggedNetworkBoolean, so it's
  * recorded in the AdvantageKit log and replays correctly.
  */
-public class KeyboardKeys {
+public class KeyboardInputs {
 
 	private static final String KEYS_PATH_NAME = "Keys";
 
 	private final Map<KeyID, LoggedNetworkBoolean> keyInputs;
 
-	public KeyboardKeys(String keyboardPath) {
+	public KeyboardInputs(String keyboardPath) {
 		String keysPath = keyboardPath + "/" + KEYS_PATH_NAME;
 
 		this.keyInputs = new EnumMap<>(KeyID.class);

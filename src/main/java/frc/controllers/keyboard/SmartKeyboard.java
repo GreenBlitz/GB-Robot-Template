@@ -34,7 +34,7 @@ public final class SmartKeyboard {
 		NUMPAD_SUBTRACT, NUMPAD_ADD, NUMPAD_DECIMAL;
 
 	private final KeyboardHeartbeat heartbeat;
-	private final KeyboardKeys keys;
+	private final KeyboardInputs keys;
 	private final Map<KeyID, Trigger> keyTriggers;
 
 	public SmartKeyboard() {
@@ -45,7 +45,7 @@ public final class SmartKeyboard {
 		String keyboardPath = "/" + tableName;
 
 		this.heartbeat = new KeyboardHeartbeat(keyboardPath);
-		this.keys = new KeyboardKeys(keyboardPath);
+		this.keys = new KeyboardInputs(keyboardPath);
 		this.keyTriggers = new EnumMap<>(KeyID.class);
 
 		this.A = getKey(KeyID.A);

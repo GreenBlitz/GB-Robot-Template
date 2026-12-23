@@ -6,6 +6,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -75,7 +76,7 @@ public class TalonFXElavtorBuilder {
 		return this;
 	}
 
-	public TalonFXElavtorBuilder setSysidConfig(SysIdRoutine.Config sysidConfig) {
+	public TalonFXElavtorBuilder setSysIdConfig(SysIdRoutine.Config sysidConfig) {
 		sysConfig = sysidConfig;
 		return this;
 	}
@@ -136,27 +137,29 @@ public class TalonFXElavtorBuilder {
 		return new ElevatorMotorSignals(
 			Phoenix6SignalBuilder.buildLatencySignalWithoutRegisteringSlope(
 				motor.getDevice().getPosition(),
-				motor.getDevice().getPosition(),
+				motor.getDevice().getVelocity(),
 				signalsFrequency,
 				AngleUnit.ROTATIONS,
 				motor.getBusChain()
 			),
 			velocity,
-			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain()),
-			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorStallCurrent(), signalsFrequency, motor.getBusChain())
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain())
 
 
 		);
 	}
 
 	private TalonFXMotor motorBuilder(Phoenix6DeviceID id, String logPath) {
-		return new TalonFXMotor(
+		 TalonFXMotor motor = new TalonFXMotor(
 			logPath,
 			id,
 			followerConfig,
 			sysConfig,
 			buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
 		);
+		 applyConfig(motor);
+		 return motor;
 	}
 
 	public ElevatorSimulation buildSimulation(
@@ -208,7 +211,7 @@ public class TalonFXElavtorBuilder {
 	}
 
 	private Phoenix6Request<Double> buildCurrentRequest() {
-		return Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
+		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(11),enableFOC);
 	}
 
 	private void applyConfig(TalonFXMotor motor) {

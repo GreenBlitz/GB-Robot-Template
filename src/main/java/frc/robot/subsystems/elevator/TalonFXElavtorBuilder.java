@@ -30,6 +30,9 @@ import frc.utils.AngleUnit;
 import frc.utils.Conversions;
 import frc.utils.angle2d.Angle2d;
 
+import static frc.robot.subsystems.elevator.ElevatorConstants.DRUM_DIAMETER_METERS;
+import static frc.robot.subsystems.elevator.ElevatorConstants.MINIMUM_HEIGHT_METERS;
+
 
 public class TalonFXElavtorBuilder {
     public double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
@@ -176,19 +179,13 @@ public class TalonFXElavtorBuilder {
                 arbitraryFeedForward,
                 enableFOC
         );
-        IDynamicMotionMagicRequest motionMagicRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(new DynamicMotionMagicVoltage(0.0,0.0,0.0),arbitraryFeedForward,enableFOC);
+        IDynamicMotionMagicRequest motionMagicRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(new DynamicMotionMagicVoltage(MINIMUM_HEIGHT_METERS,ElevatorConstants.CRUISE_VELOCITY_METERS_PER_SECOND,ElevatorConstants.CRUISE_VELOCITY_METERS_PER_SECOND),arbitraryFeedForward,enableFOC);
 
         return new Elevator(logPath,motor,signals,motionMagicRequest,buildCurrentRequest());
     }
     private Phoenix6Request<Double> buildCurrentRequest() {
         return Phoenix6RequestBuilder.buildTorqueCurrentFOCRequest(new TorqueCurrentFOC(0));
     }
-
-
-
-
-
-
 
 
 }

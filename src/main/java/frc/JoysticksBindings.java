@@ -46,6 +46,10 @@ public class JoysticksBindings {
 	private static void mainJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = MAIN_JOYSTICK;
 		// bindings...
+		usedJoystick.X.onTrue(robot.getElevator().getCommandsBuilder().setVoltage(11));
+		usedJoystick.A.onTrue(robot.getElevator().getCommandsBuilder().setTargetPositionMeters(0.7));
+		usedJoystick.B.onTrue(robot.getElevator().getCommandsBuilder().setTargetPositionMeters(-0.5));
+		usedJoystick.B.onTrue(robot.getElevator().getCommandsBuilder().setPower(0.9));
 	}
 
 	private static void secondJoystickButtons(Robot robot) {
@@ -72,5 +76,6 @@ public class JoysticksBindings {
 		SmartJoystick usedJoystick = SIXTH_JOYSTICK;
 		// bindings...
 	}
+
 
 }

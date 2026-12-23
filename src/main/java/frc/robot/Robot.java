@@ -4,7 +4,9 @@
 
 package frc.robot;
 
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -15,6 +17,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.RobotManager;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
+import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
 import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
 import frc.robot.imu.IMUWrapper;
@@ -23,6 +26,7 @@ import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
 import frc.robot.subsystems.arm.TalonFXArmBuilder;
+import frc.robot.subsystems.elevator.ElavtorSimulationConstants;
 import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.elevator.TalonFXElavtorBuilder;
 import frc.robot.subsystems.swerve.Swerve;
@@ -53,11 +57,33 @@ public class Robot {
 	private final IMUWrapper imu;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
-	TalonFXElavtorBuilder builder = new TalonFXElavtorBuilder(new TalonFXConfiguration());
-	public Elevator elevator = builder.buildElevator("testArm",new Phoenix6DeviceID(12));
+	public TalonFXElavtorBuilder builder = new TalonFXElavtorBuilder(new TalonFXConfiguration());
+	public Elevator elevator;
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
-
+		TalonFXFollowerConfig config = new TalonFXFollowerConfig();
+		config.followerIDs = new TalonFXFollowerConfig.TalonFXFollowerID[] {
+				new TalonFXFollowerConfig.TalonFXFollowerID("testElevatorFollower", new Phoenix6DeviceID(13), MotorAlignmentValue.Aligned)
+		};
+		config.motorConfig = new TalonFXConfiguration();
+		builder.setFollowerConfig(config);
+		builder.setSimulationConstansts(new ElavtorSimulationConstants(
+				DCMotor.getKrakenX60(1),
+				10.0,
+				5.0,
+				0.0254,
+				0.0,
+				1.5,
+				true,
+				0.0,
+				0.01,
+				0.001, 0.001
+		));
+		Slot0Configs configs = new Slot0Configs();
+		configs.withKP(10);
+		configs.withKI(2);
+		builder.Slot0Config(configs,configs);
+		elevator = builder.buildElevator("testElavetor",new Phoenix6DeviceID(12));
 		this.imu = IMUFactory.createIMUWrapper("IMU/");
 		this.swerve = new Swerve(
 			SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
@@ -117,6 +143,7 @@ public class Robot {
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
 		elevator.periodic();
+		elevator.updateInputs();
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
@@ -150,6 +177,9 @@ public class Robot {
 		brakeStateChooser.addOption("Coast", BrakeMode.COAST);
 		SmartDashboard.putData("BrakeState", brakeStateChooser);
 		brakeStateChooser.onChange(BrakeStateManager::setBrakeMode);
+	}
+	public Elevator getElevator(){
+		return elevator;
 	}
 
 }

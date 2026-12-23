@@ -33,6 +33,7 @@ public class Elevator extends GBSubsystem {
         this.commandsBuilder = new ElevatorCommandsBuilder(this);
         resetMotors(ElevatorConstants.MINIMUM_HEIGHT_METERS);
         periodic();
+        subsystemPeriodic();
         setDefaultCommand(getCommandsBuilder().stayInPlace());
     }
 
@@ -51,7 +52,7 @@ public class Elevator extends GBSubsystem {
         updateInputs();
     }
 
-    private void updateInputs() {
+    public void updateInputs() {
         motor.updateInputs();
         inputs.data = new ElevatorInputs.ElevatorData(
                 signals.position().getAndUpdateValue().getRadians(),

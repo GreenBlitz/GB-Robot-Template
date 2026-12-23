@@ -14,7 +14,6 @@ public class Elevator extends GBSubsystem {
     private final IDynamicMotionMagicRequest positionRequest;
     private final IRequest<Double> voltageRequest;
     private final ElevatorCommandsBuilder commandsBuilder;
-    private final ElevatorInputsAutoLogged inputs;
     private double targetPositionMeters;
 
     public Elevator(
@@ -27,7 +26,6 @@ public class Elevator extends GBSubsystem {
         super(logPath);
         this.motor = motor;
         this.signals = signals;
-        this.inputs = new ElevatorInputsAutoLogged();
         this.positionRequest = positionRequest;
         this.voltageRequest = voltageRequest;
         this.commandsBuilder = new ElevatorCommandsBuilder(this);
@@ -53,14 +51,7 @@ public class Elevator extends GBSubsystem {
     }
 
     public void updateInputs() {
-        motor.updateInputs();
-        inputs.data = new ElevatorInputs.ElevatorData(
-                signals.position().getAndUpdateValue().getRadians(),
-                signals.voltageSignal().getAndUpdateValue(),
-                getElevatorPositionMeters(),
-                targetPositionMeters
-        );
-        Logger.processInputs(getLogPath(), inputs);
+        motor.updateInputs(signals.position(),signals.current(),signals.velocity(),signals.voltageSignal());
     }
 
     public void resetMotors(double positionMeters) {

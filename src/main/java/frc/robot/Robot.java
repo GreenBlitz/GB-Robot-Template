@@ -57,33 +57,9 @@ public class Robot {
 	private final IMUWrapper imu;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
-	public TalonFXElavtorBuilder builder = new TalonFXElavtorBuilder(new TalonFXConfiguration());
-	public Elevator elevator;
+
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
-		TalonFXFollowerConfig config = new TalonFXFollowerConfig();
-		config.followerIDs = new TalonFXFollowerConfig.TalonFXFollowerID[] {
-				new TalonFXFollowerConfig.TalonFXFollowerID("testElevatorFollower", new Phoenix6DeviceID(13), MotorAlignmentValue.Aligned)
-		};
-		config.motorConfig = new TalonFXConfiguration();
-		builder.setFollowerConfig(config);
-		builder.setSimulationConstansts(new ElavtorSimulationConstants(
-				DCMotor.getKrakenX60(1),
-				10.0,
-				5.0,
-				0.0254,
-				0.0,
-				1.5,
-				true,
-				0.0,
-				0.01,
-				0.001, 0.001
-		));
-		Slot0Configs configs = new Slot0Configs();
-		configs.withKP(10);
-		configs.withKI(2);
-		builder.Slot0Config(configs,configs);
-		elevator = builder.buildElevator("testElavetor",new Phoenix6DeviceID(12));
 		this.imu = IMUFactory.createIMUWrapper("IMU/");
 		this.swerve = new Swerve(
 			SwerveConstantsFactory.create(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve"),
@@ -142,8 +118,6 @@ public class Robot {
 		imu.updateIMU();
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
-		elevator.periodic();
-		elevator.updateInputs();
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
@@ -178,8 +152,4 @@ public class Robot {
 		SmartDashboard.putData("BrakeState", brakeStateChooser);
 		brakeStateChooser.onChange(BrakeStateManager::setBrakeMode);
 	}
-	public Elevator getElevator(){
-		return elevator;
-	}
-
 }

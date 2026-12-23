@@ -14,7 +14,7 @@ public class Phoenix6DynamicMotionMagicRequest extends Phoenix6MotionMagicReques
 	private final Consumer<Angle2d> setMaxAcceleration;
 	private Angle2d maxAcceleration;
 
-	public Phoenix6DynamicMotionMagicRequest(
+	 Phoenix6DynamicMotionMagicRequest(
 		Angle2d defaultSetPoint,
 		ControlRequest controlRequest,
 		Consumer<Angle2d> setSetPoint,

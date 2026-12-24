@@ -22,16 +22,4 @@ public class DynamicMotionMagicEleavatorCommandsBuilder extends ElevatorCommands
     public Command setTargetPosition(Supplier<Angle2d> position) {
         return Elevator.asSubsystemCommand(new RunCommand(() -> Elevator.setTargetPosition(position.get())), "Set target position by supplier");
     }
-
-    public Command setTargetPosition(Angle2d position, Angle2d maxVelocityAPS, Angle2d maxAccelerationAPSSquared) {
-        return Elevator.asSubsystemCommand(
-                new InitExecuteCommand(() -> {}, () -> Elevator.setTargetPosition(position)),
-                "Set target position with "
-                        + maxAccelerationAPSSquared
-                        + " acceleration per Second Squared and with "
-                        + maxVelocityAPS
-                        + " velocity per second to:"
-                        + position
-        );
-    }
 }

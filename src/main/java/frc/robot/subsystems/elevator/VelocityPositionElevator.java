@@ -28,8 +28,4 @@ public class VelocityPositionElevator extends Elevator{
         setTargetPositionVelocity(targetPosition, MathConstants.ZERO_DEGREES);
     }
 
-    public void log() {
-        Logger.recordOutput(getLogPath() + "/TargetVelocity", velocityPositionRequest.getVelocityAPS());
-    }
-
 }

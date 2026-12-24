@@ -24,14 +24,8 @@ public class DynamicMotionMagicElevator extends  Elevator{
         super(logPath, motor, signals, positionRequest, voltageRequest,kg);
         this.dynamicMotionMagicRequest = motionMagicRequest;
     }
-
-    public void setTargetPosition(Angle2d target, Angle2d acceleration, Angle2d velocity) {
-        dynamicMotionMagicRequest.withSetPoint(target);
-        dynamicMotionMagicRequest.withMaxAccelerationAPSSquared(acceleration);
-        dynamicMotionMagicRequest.withMaxVelocityAPS(velocity);
-        motor.applyRequest(dynamicMotionMagicRequest);
-
+    @Override
+    public void setTargetPosition(Angle2d target) {
+        motor.applyRequest(dynamicMotionMagicRequest.withSetPoint(target));
     }
-
-
 }

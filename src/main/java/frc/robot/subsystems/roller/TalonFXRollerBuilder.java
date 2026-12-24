@@ -95,10 +95,8 @@ public class TalonFXRollerBuilder {
 		return this;
 	}
 
-	public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearRatio) {
-		if (simulationConstants != null) {
-			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio);
-		}
+	public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearRatio, double momentOfInertiaKgMeterSquared) {
+		rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertiaKgMeterSquared, gearRatio);
 		return this;
 	}
 

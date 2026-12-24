@@ -116,10 +116,8 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearRatio) {
-		if (simulationConstants != null) {
-			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio);
-		}
+	public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearRatio, double momentOfInertiaKgMeterSquared) {
+		armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, momentOfInertiaKgMeterSquared, gearRatio);
 		return this;
 	}
 

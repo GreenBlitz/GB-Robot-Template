@@ -18,7 +18,9 @@ import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
 import org.wpilib.command2.sysid.SysIdRoutine;
 import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.numbers.N1;
 import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.util.Pair;
@@ -29,6 +31,8 @@ public class SparkMaxRollerBuilder {
 	private double gearRatio;
 	private int currentLimit;
 	private RollerSimulationConstants simulationConstants;
+	private LinearSystem<N1, N1, N1> rollerModel = null;
+	private DCMotor gearbox = DCMotor.getNEO(1);
 	private SysIdRoutine.Config sysIdRoutineConfig = new SysIdRoutine.Config();
 
 	public SparkMaxRollerBuilder withInverted(boolean inverted) {
@@ -48,6 +52,16 @@ public class SparkMaxRollerBuilder {
 
 	public SparkMaxRollerBuilder withSimulationConstants(RollerSimulationConstants simulationConstants) {
 		this.simulationConstants = simulationConstants;
+		return this;
+	}
+
+	public SparkMaxRollerBuilder withSimulationFromPhysicalConstants(double gearRatio, double momentOfInertiaKgMeterSquared) {
+		rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertiaKgMeterSquared, gearRatio);
+		return this;
+	}
+
+	public SparkMaxRollerBuilder withSimulationFromSysIdConstants(double kV, double kA) {
+		rollerModel = Models.flywheelFromSysId(kV, kA);
 		return this;
 	}
 
@@ -80,7 +94,12 @@ public class SparkMaxRollerBuilder {
 	}
 
 	private Roller createRoller(String logPath, SparkMaxWrapper sparkMaxWrapper) {
-		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(logPath, sparkMaxWrapper, buildSimulation(), sysIdRoutineConfig);
+		BrushlessSparkMAXMotor motor = new BrushlessSparkMAXMotor(
+			logPath,
+			sparkMaxWrapper,
+			buildSimulation(simulationConstants, gearRatio),
+			sysIdRoutineConfig
+		);
 		motor.applyConfiguration(buildConfiguration());
 
 		SuppliedDoubleSignal voltageSignal = new SuppliedDoubleSignal("voltage", sparkMaxWrapper::getVoltage);
@@ -126,11 +145,15 @@ public class SparkMaxRollerBuilder {
 		);
 	}
 
-	private FlywheelSimulation buildSimulation() {
-		DCMotor motor = DCMotor.getNEO(1);
-		return new FlywheelSimulation(
-			new FlywheelSim(Models.flywheelFromPhysicalConstants(motor, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio), motor)
-		);
+	private FlywheelSimulation buildSimulation(RollerSimulationConstants simulationConstants, double gearRatio) {
+		if (simulationConstants == null) {
+			return null;
+		}
+		double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
+		if (rollerModel == null) {
+			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearRatio);
+		}
+		return new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
 	}
 
 	private SparkMaxConfiguration buildConfiguration() {

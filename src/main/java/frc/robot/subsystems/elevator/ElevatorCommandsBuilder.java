@@ -2,6 +2,8 @@ package frc.robot.subsystems.elevator;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.RunCommand;
+import frc.utils.Conversions;
+import frc.utils.angle2d.Angle2d;
 import frc.utils.utilcommands.InitExecuteCommand;
 
 import java.util.function.DoubleSupplier;
@@ -47,7 +49,7 @@ public class ElevatorCommandsBuilder {
 			.asSubsystemCommand(
 				new InitExecuteCommand(
 					() -> elevator
-						.setTargetPositionMeters(targetPositionMeters, maxVelocityMetersPerSecond, maxAccelerationMetersPerSecondSquared),
+						.setTargetPositionMeters(targetPositionMeters),
 					() -> {},
 					elevator
 				),

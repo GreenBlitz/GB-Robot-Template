@@ -8,9 +8,10 @@ import frc.utils.angle2d.Angle2d;
 
 public class Elevator extends GBSubsystem {
 
-	private final ControllableMotor motor;
+	public final ControllableMotor motor;
+	private double kg;
 	private final ElevatorMotorSignals signals;
-	private final IDynamicMotionMagicRequest positionRequest;
+	private final IFeedForwardRequest positionRequest;
 	private final IRequest<Double> voltageRequest;
 	private final ElevatorCommandsBuilder commandsBuilder;
 
@@ -18,8 +19,9 @@ public class Elevator extends GBSubsystem {
 		String logPath,
 		ControllableMotor motor,
 		ElevatorMotorSignals signals,
-		IDynamicMotionMagicRequest positionRequest,
-		IRequest<Double> voltageRequest
+		IFeedForwardRequest positionRequest,
+		IRequest<Double> voltageRequest,
+		double kg
 	) {
 		super(logPath);
 		this.motor = motor;
@@ -27,6 +29,7 @@ public class Elevator extends GBSubsystem {
 		this.positionRequest = positionRequest;
 		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new ElevatorCommandsBuilder(this);
+		this.kg = kg;
 		periodic();
 		setDefaultCommand(getCommandsBuilder().stayInPlace());
 	}
@@ -70,27 +73,16 @@ public class Elevator extends GBSubsystem {
 		motor.applyRequest(voltageRequest.withSetPoint(voltage));
 	}
 
-	protected void setTargetPositionMeters(double targetPositionMeters) {
-		setTargetPositionMeters(
-			targetPositionMeters,
-			ElevatorConstants.CRUISE_VELOCITY_METERS_PER_SECOND,
-			ElevatorConstants.ACCELERATION_METERS_PER_SECOND_SQUARED
+	protected void setTargetPosition(Angle2d targetPosition) {
+		motor.applyRequest(
+				positionRequest.withSetPoint(targetPosition)
 		);
 	}
 
 	protected void setTargetPositionMeters(
-		double targetPositionMeters,
-		double maxVelocityMetersPerSecond,
-		double maxAccelerationMetersPerSecondSquared
+		double targetPositionMeters
 	) {
-		Angle2d targetPosition = convertMetersToRotations(targetPositionMeters);
-		Angle2d maxVelocityRotation2dPerSecond = convertMetersToRotations(maxVelocityMetersPerSecond);
-		Angle2d maxAccelerationRotation2dPerSecond = convertMetersToRotations(maxAccelerationMetersPerSecondSquared);
-		motor.applyRequest(
-			positionRequest.withSetPoint(targetPosition)
-				.withMaxVelocityAPS(maxVelocityRotation2dPerSecond)
-				.withMaxAccelerationAPSSquared(maxAccelerationRotation2dPerSecond)
-		);
+		setTargetPosition(convertMetersToRotations(targetPositionMeters));
 	}
 
 	protected void stayInPlace() {

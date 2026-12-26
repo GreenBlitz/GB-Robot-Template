@@ -1,7 +1,12 @@
 package frc;
 
-import frc.joysticks.JoystickPort;
-import frc.joysticks.SmartJoystick;
+import edu.wpi.first.networktables.BooleanPublisher;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import frc.controllers.joysticks.JoystickPort;
+import frc.controllers.joysticks.SmartJoystick;
+import frc.controllers.keyboard.SmartKeyboard;
 import frc.robot.Robot;
 import frc.robot.subsystems.swerve.ChassisPowers;
 
@@ -14,9 +19,17 @@ public class JoysticksBindings {
 	private static final SmartJoystick FIFTH_JOYSTICK = new SmartJoystick(JoystickPort.FIFTH);
 	private static final SmartJoystick SIXTH_JOYSTICK = new SmartJoystick(JoystickPort.SIXTH);
 
+	private static final SmartKeyboard KEYBOARD = new SmartKeyboard();
+
+	private static final SendableChooser<Boolean> KEYBOARD_DRIVING_CHOOSER = new SendableChooser<>();
+	private static final BooleanPublisher KEYBOARD_ENABLED_PUBLISHER = NetworkTableInstance.getDefault()
+		.getBooleanTopic("/Keyboard/enabled")
+		.publish();
+
 	private static final ChassisPowers chassisDriverInputs = new ChassisPowers();
 
 	public static void configureBindings(Robot robot) {
+		configureKeyboardDrivingChooser();
 		robot.getSwerve().setDriversPowerInputs(chassisDriverInputs);
 
 		mainJoystickButtons(robot);
@@ -25,9 +38,12 @@ public class JoysticksBindings {
 		fourthJoystickButtons(robot);
 		fifthJoystickButtons(robot);
 		sixthJoystickButtons(robot);
+		mainKeyboardButtons(robot);
 	}
 
 	public static void updateChassisDriverInputs() {
+		KEYBOARD_ENABLED_PUBLISHER.set(Boolean.TRUE.equals(KEYBOARD_DRIVING_CHOOSER.getSelected()));
+
 		if (MAIN_JOYSTICK.isUsable()) {
 			chassisDriverInputs.xPower = MAIN_JOYSTICK.LEFT_Y.getValue();
 			chassisDriverInputs.yPower = MAIN_JOYSTICK.LEFT_X.getValue();
@@ -36,11 +52,20 @@ public class JoysticksBindings {
 			chassisDriverInputs.xPower = THIRD_JOYSTICK.LEFT_Y.getValue();
 			chassisDriverInputs.yPower = THIRD_JOYSTICK.LEFT_X.getValue();
 			chassisDriverInputs.rotationalPower = THIRD_JOYSTICK.RIGHT_X.getValue();
+		} else if (KEYBOARD.isConnected() && Boolean.TRUE.equals(KEYBOARD_DRIVING_CHOOSER.getSelected())) {
+			chassisDriverInputs.xPower = KEYBOARD.getAxisValue(KEYBOARD.S, KEYBOARD.W);
+			chassisDriverInputs.yPower = KEYBOARD.getAxisValue(KEYBOARD.A, KEYBOARD.D);
+			chassisDriverInputs.rotationalPower = KEYBOARD.getAxisValue(KEYBOARD.Q, KEYBOARD.E);
 		} else {
 			chassisDriverInputs.xPower = 0;
 			chassisDriverInputs.yPower = 0;
 			chassisDriverInputs.rotationalPower = 0;
 		}
+	}
+
+	private static void mainKeyboardButtons(Robot robot) {
+		SmartKeyboard usedKeyboard = KEYBOARD;
+		usedKeyboard.B.whileTrue(robot.getSwerve().getCommandsBuilder().pointWheelsInX());
 	}
 
 	private static void mainJoystickButtons(Robot robot) {
@@ -71,6 +96,14 @@ public class JoysticksBindings {
 	private static void sixthJoystickButtons(Robot robot) {
 		SmartJoystick usedJoystick = SIXTH_JOYSTICK;
 		// bindings...
+	}
+
+
+	private static void configureKeyboardDrivingChooser() {
+		KEYBOARD_DRIVING_CHOOSER.setDefaultOption("Disabled", false);
+		KEYBOARD_DRIVING_CHOOSER.addOption("Enabled", true);
+		SmartDashboard.putData("KeyboardDriving", KEYBOARD_DRIVING_CHOOSER);
+		KEYBOARD_ENABLED_PUBLISHER.set(false);
 	}
 
 }

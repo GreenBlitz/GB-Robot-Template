@@ -2,7 +2,7 @@ package frc.robot.subsystems.arm;
 
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
-import frc.joysticks.SmartJoystick;
+import frc.controllers.joysticks.SmartJoystick;
 import frc.robot.Robot;
 import frc.robot.hardware.interfaces.*;
 import frc.robot.hardware.phoenix6.request.Phoenix6Request;

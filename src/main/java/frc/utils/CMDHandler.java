@@ -74,7 +74,9 @@ public class CMDHandler {
 	 * @param arguments  The arguments given to the python file.
 	 */
 	public static void runPythonClass(Path pythonPath, String... arguments) {
-		String command = "py " + pythonPath + ".py " + getSeparatedArguments(arguments);
+		String pythonCommand = isWindows() ? "py" : "python3";
+		String command = pythonCommand + " " + pythonPath + ".py " + getSeparatedArguments(arguments);
+
 		runCMDCommand(DirectoryPaths.PYTHON_DIRECTORY_PATH, command);
 	}
 

@@ -8,11 +8,6 @@ import traceback
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set
 
-from ntcore import PubSubOptions
-from pynput import keyboard
-
-from NetworkTableManager import NetworkTableClient
-
 
 LOG_FILE_PATH = (
     Path(__file__).resolve().parents[3]
@@ -30,14 +25,6 @@ ENABLED_TOPIC_NAME = "/Keyboard/enabled"
 NETWORK_TABLE_BOOLEAN_TYPE = "boolean"
 KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS = 0.05
 PRINT_KEY_CHANGES = True
-
-BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(
-    sendAll=True,
-    periodic=0.02
-)
-
-Key = object
-Publisher = object
 
 
 def redirect_output_to_log_file_if_not_in_terminal() -> None:
@@ -136,6 +123,21 @@ if __name__ == "__main__":
     install_dependencies_if_missing()
 
 
+from ntcore import PubSubOptions
+from pynput import keyboard
+
+from NetworkTableManager import NetworkTableClient
+
+
+BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(
+    sendAll=True,
+    periodic=0.02
+)
+
+Key = object
+Publisher = object
+
+
 ALL_KEY_NAMES = [
     *list("abcdefghijklmnopqrstuvwxyz"),
     "zero", "one", "two", "three", "four",
@@ -210,7 +212,6 @@ def build_special_key_mapping() -> Dict:
 
 SPECIAL_KEY_MAPPING = build_special_key_mapping()
 
-# Linux/X11 keypad keysyms.
 NUMPAD_VK_MAPPING = {
     0xFFB0: "numpad0",
     0xFFB1: "numpad1",
@@ -229,7 +230,6 @@ NUMPAD_VK_MAPPING = {
     0xFFAF: "numpadDivide",
 }
 
-# Keep numpad keys distinct from the regular number-row keys on Linux/X11.
 if sys.platform.startswith("linux"):
     try:
         from pynput.keyboard import _xorg
@@ -394,7 +394,8 @@ def stop_keyboard_listener(
     finally:
         release_all_keys(key_publishers, pressed_key_names)
         heartbeat_publisher.setBoolean(False)
-        network_table_instance.flush()
+        if network_table_instance.isConnected():
+            network_table_instance.flush()
 
 
 def track_keyboard_until_client_disconnect(
@@ -418,7 +419,7 @@ def track_keyboard_until_client_disconnect(
     keyboard_listener = None
     heartbeat = False
     listener_failed = False
-    was_connected = True
+    was_connected = client.is_connected()
 
     release_all_keys(key_publishers, pressed_key_names)
     heartbeat_publisher.setBoolean(False)
@@ -447,11 +448,7 @@ def track_keyboard_until_client_disconnect(
 
                         keyboard_listener = None
                     else:
-                        release_all_keys(
-                            key_publishers,
-                            pressed_key_names
-                        )
-                        heartbeat_publisher.setBoolean(False)
+                        pressed_key_names.clear()
 
                     heartbeat = False
                     was_connected = False
@@ -466,6 +463,7 @@ def track_keyboard_until_client_disconnect(
                 network_table_instance.flush()
                 heartbeat = False
                 was_connected = True
+                listener_failed = False
 
             enabled = enabled_subscriber.get()
 
@@ -541,7 +539,8 @@ def track_keyboard_until_client_disconnect(
         else:
             release_all_keys(key_publishers, pressed_key_names)
             heartbeat_publisher.setBoolean(False)
-            network_table_instance.flush()
+            if network_table_instance.isConnected():
+                network_table_instance.flush()
 
 
 def run_keyboard_tracking_client(ip: str) -> None:

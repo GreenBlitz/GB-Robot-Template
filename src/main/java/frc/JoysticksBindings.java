@@ -65,7 +65,6 @@ public class JoysticksBindings {
 
 	private static void mainKeyboardButtons(Robot robot) {
 		SmartKeyboard usedKeyboard = KEYBOARD;
-		usedKeyboard.B.whileTrue(robot.getSwerve().getCommandsBuilder().pointWheelsInX());
 	}
 
 	private static void mainJoystickButtons(Robot robot) {

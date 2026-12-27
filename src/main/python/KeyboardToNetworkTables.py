@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set
 
+
 LOG_FILE_PATH = (
     Path(__file__).resolve().parents[3]
     / "computerlogfiles"
@@ -32,7 +33,7 @@ def redirect_output_to_log_file_if_not_in_terminal() -> None:
     if sys.stdout is not None and sys.stdout.isatty():
         return
 
-    LOG_FILE_PATH.parent.mkdir(exist_ok=True)
+    LOG_FILE_PATH.parent.mkdir(parents=True, exist_ok=True)
     log_file = open(LOG_FILE_PATH, "w", buffering=1, encoding="utf-8")
     sys.stdout = log_file
     sys.stderr = log_file
@@ -215,7 +216,6 @@ def build_special_key_mapping() -> Dict:
 
 SPECIAL_KEY_MAPPING = build_special_key_mapping()
 
-
 CHARACTER_MAPPING = {}
 
 for letter in "abcdefghijklmnopqrstuvwxyz":
@@ -269,8 +269,8 @@ def get_key_name(key: Key) -> Optional[str]:
 
 
 def create_boolean_publisher(
-        client: NetworkTableClient,
-        topic_name: str
+    client: NetworkTableClient,
+    topic_name: str
 ) -> Publisher:
     return client.get_topic(topic_name).genericPublish(
         NETWORK_TABLE_BOOLEAN_TYPE,
@@ -279,7 +279,7 @@ def create_boolean_publisher(
 
 
 def create_key_publishers(
-        client: NetworkTableClient
+    client: NetworkTableClient
 ) -> Dict[str, Publisher]:
     return {
         key_name: create_boolean_publisher(
@@ -291,8 +291,8 @@ def create_key_publishers(
 
 
 def release_all_keys(
-        key_publishers: Dict[str, Publisher],
-        pressed_key_names: Set[str]
+    key_publishers: Dict[str, Publisher],
+    pressed_key_names: Set[str]
 ) -> None:
     pressed_key_names.clear()
 
@@ -309,10 +309,10 @@ def print_key_change(key_name: str, is_pressed: bool) -> None:
 
 
 def get_key_state_updater(
-        key_publishers: Dict[str, Publisher],
-        pressed_key_names: Set[str],
-        flush_network_tables: Callable,
-        is_pressed: bool
+    key_publishers: Dict[str, Publisher],
+    pressed_key_names: Set[str],
+    flush_network_tables: Callable,
+    is_pressed: bool
 ) -> Callable:
 
     def update_key_state(key: Key) -> None:
@@ -341,9 +341,9 @@ def get_key_state_updater(
 
 
 def create_keyboard_listener(
-        key_publishers: Dict[str, Publisher],
-        pressed_key_names: Set[str],
-        flush_network_tables: Callable
+    key_publishers: Dict[str, Publisher],
+    pressed_key_names: Set[str],
+    flush_network_tables: Callable
 ) -> keyboard.Listener:
 
     return keyboard.Listener(
@@ -363,25 +363,25 @@ def create_keyboard_listener(
 
 
 def stop_keyboard_listener(
-        keyboard_listener: keyboard.Listener,
-        key_publishers: Dict[str, Publisher],
-        pressed_key_names: Set[str],
-        heartbeat_publisher: Publisher,
-        network_table_instance
+    keyboard_listener: keyboard.Listener,
+    key_publishers: Dict[str, Publisher],
+    pressed_key_names: Set[str],
+    heartbeat_publisher: Publisher,
+    network_table_instance
 ) -> None:
 
-    keyboard_listener.stop()
-    keyboard_listener.join()
-
-    release_all_keys(key_publishers, pressed_key_names)
-
-    heartbeat_publisher.setBoolean(False)
-    network_table_instance.flush()
+    try:
+        keyboard_listener.stop()
+        keyboard_listener.join()
+    finally:
+        release_all_keys(key_publishers, pressed_key_names)
+        heartbeat_publisher.setBoolean(False)
+        network_table_instance.flush()
 
 
 def track_keyboard_until_client_disconnect(
-        client: NetworkTableClient,
-        network_table_instance
+    client: NetworkTableClient,
+    network_table_instance
 ) -> None:
 
     key_publishers = create_key_publishers(client)
@@ -401,6 +401,10 @@ def track_keyboard_until_client_disconnect(
     keyboard_listener = None
     heartbeat = False
 
+    # Once the listener crashes, do not automatically restart it
+    # while keyboard input remains enabled.
+    listener_failed = False
+
     release_all_keys(key_publishers, pressed_key_names)
     heartbeat_publisher.setBoolean(False)
     network_table_instance.flush()
@@ -412,22 +416,54 @@ def track_keyboard_until_client_disconnect(
         while client.is_connected():
             enabled = enabled_subscriber.get()
 
-            if enabled:
-                if keyboard_listener is None:
-                    keyboard_listener = create_keyboard_listener(
+            if not enabled:
+                if keyboard_listener is not None:
+                    stop_keyboard_listener(
+                        keyboard_listener,
                         key_publishers,
                         pressed_key_names,
-                        network_table_instance.flush
+                        heartbeat_publisher,
+                        network_table_instance
                     )
 
-                    keyboard_listener.start()
-                    print("Keyboard enabled.")
+                    keyboard_listener = None
+                    heartbeat = False
+                    print("Keyboard disabled.")
+
+                # Disabling and re-enabling is required to clear
+                # a listener failure and permit a fresh start.
+                listener_failed = False
+
+            elif listener_failed:
+                # Keep the heartbeat stopped after a listener failure.
+                heartbeat = False
+                heartbeat_publisher.setBoolean(False)
+                network_table_instance.flush()
+
+            elif keyboard_listener is None:
+                keyboard_listener = create_keyboard_listener(
+                    key_publishers,
+                    pressed_key_names,
+                    network_table_instance.flush
+                )
+
+                keyboard_listener.start()
+
+                print("Keyboard enabled.")
 
                 heartbeat = not heartbeat
                 heartbeat_publisher.setBoolean(heartbeat)
                 network_table_instance.flush()
 
-            elif keyboard_listener is not None:
+            elif not keyboard_listener.is_alive():
+                # The listener thread died unexpectedly.
+                print(
+                    "ERROR: Keyboard listener stopped unexpectedly. "
+                    "Keyboard input is being disabled."
+                )
+
+                listener_failed = True
+
                 stop_keyboard_listener(
                     keyboard_listener,
                     key_publishers,
@@ -438,11 +474,24 @@ def track_keyboard_until_client_disconnect(
 
                 keyboard_listener = None
                 heartbeat = False
-                print("Keyboard disabled.")
+
+                print(
+                    "Keyboard listener failure detected. "
+                    "Disable and re-enable keyboard input to retry."
+                )
+
+            else:
+                # Only publish a changing heartbeat while the
+                # keyboard listener is confirmed alive.
+                heartbeat = not heartbeat
+                heartbeat_publisher.setBoolean(heartbeat)
+                network_table_instance.flush()
 
             time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
 
     finally:
+        print("Stopping keyboard tracking...")
+
         if keyboard_listener is not None:
             stop_keyboard_listener(
                 keyboard_listener,

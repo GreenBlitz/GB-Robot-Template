@@ -51,7 +51,7 @@ public class Angle3d {
 		return yaw;
 	}
 
-	public Angle2d toRotation2d(){
+	public Angle2d toRotation2d() {
 		return yaw;
 	}
 

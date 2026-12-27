@@ -54,7 +54,7 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 		return Angle2d.fromRadians(rotation2d.getRadians());
 	}
 
-	public static Angle2d fromRotation3d(Rotation3d rotation3d){
+	public static Angle2d fromRotation3d(Rotation3d rotation3d) {
 		return fromRotation2d(rotation3d.toRotation2d());
 	}
 

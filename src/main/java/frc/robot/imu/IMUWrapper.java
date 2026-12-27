@@ -54,6 +54,7 @@ public class IMUWrapper implements OrientationSupplier {
 		imu.setOrientation(orientation);
 	}
 
+	@Override
 	public void update() {
 		imu.updateInputs(
 			imuSignals.pitchSignal(),

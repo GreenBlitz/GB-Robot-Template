@@ -1,3 +1,4 @@
+
 import importlib.util
 import os
 import subprocess
@@ -215,6 +216,52 @@ def build_special_key_mapping() -> Dict:
 
 SPECIAL_KEY_MAPPING = build_special_key_mapping()
 
+
+# Linux/X11 keypad keysyms.
+# These are distinct from the regular number-row keys.
+NUMPAD_VK_MAPPING = {
+    0xFFB0: "numpad0",
+    0xFFB1: "numpad1",
+    0xFFB2: "numpad2",
+    0xFFB3: "numpad3",
+    0xFFB4: "numpad4",
+    0xFFB5: "numpad5",
+    0xFFB6: "numpad6",
+    0xFFB7: "numpad7",
+    0xFFB8: "numpad8",
+    0xFFB9: "numpad9",
+    0xFFAA: "numpadMultiply",
+    0xFFAB: "numpadAdd",
+    0xFFAD: "numpadSubtract",
+    0xFFAE: "numpadDecimal",
+    0xFFAF: "numpadDivide",
+}
+
+
+# On Linux/Xorg, pynput may translate keypad keys into ordinary
+# characters. Add the keypad keysyms to its keypad-key lookup so
+# they can remain distinguishable from the number-row keys.
+if sys.platform.startswith("linux"):
+    try:
+        from pynput.keyboard import _xorg
+
+        keypad_keys = getattr(
+            _xorg.Listener,
+            "_KEYPAD_KEYS",
+            None
+        )
+
+        if keypad_keys is not None:
+            for keysym in NUMPAD_VK_MAPPING:
+                keypad_keys[keysym] = _xorg.KeyCode.from_vk(keysym)
+
+    except (ImportError, AttributeError):
+        print(
+            "WARNING: Could not configure pynput's Linux "
+            "keypad mapping. Numpad detection may not work."
+        )
+
+
 CHARACTER_MAPPING = {}
 
 for letter in "abcdefghijklmnopqrstuvwxyz":
@@ -228,6 +275,7 @@ for digit, name in zip(
     ]
 ):
     CHARACTER_MAPPING[digit] = name
+
 
 CHARACTER_MAPPING.update({
     "`": "grave",
@@ -256,6 +304,12 @@ CHARACTER_MAPPING.update({
 
 
 def get_key_name(key: Key) -> Optional[str]:
+    # Check Linux/X11 keypad keysyms first.
+    virtual_key = getattr(key, "vk", None)
+
+    if virtual_key in NUMPAD_VK_MAPPING:
+        return NUMPAD_VK_MAPPING[virtual_key]
+
     if key in SPECIAL_KEY_MAPPING:
         return SPECIAL_KEY_MAPPING[key]
 

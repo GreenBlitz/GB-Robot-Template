@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.Radians;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.interpolation.Interpolatable;
 import edu.wpi.first.math.MathSharedStore;
 import edu.wpi.first.math.util.Units;
@@ -51,6 +52,10 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 
 	public static Angle2d fromRotation2d(Rotation2d rotation2d) {
 		return Angle2d.fromRadians(rotation2d.getRadians());
+	}
+
+	public static Angle2d fromRotation3d(Rotation3d rotation3d) {
+		return fromRotation2d(rotation3d.toRotation2d());
 	}
 
 	public Angle2d plus(Angle2d other) {

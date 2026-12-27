@@ -6,6 +6,16 @@ public class DriverStationUtil {
 
 	public static final DriverStation.Alliance DEFAULT_ALLIANCE = DriverStation.Alliance.Red;
 
+	private static boolean matchStarted = false;
+
+	public static void setMatchStarted() {
+		matchStarted = true;
+	}
+
+	public static boolean hasMatchStarted() {
+		return matchStarted;
+	}
+
 	public static DriverStation.Alliance getAlliance() {
 		return DriverStation.getAlliance().orElse(DEFAULT_ALLIANCE);
 	}

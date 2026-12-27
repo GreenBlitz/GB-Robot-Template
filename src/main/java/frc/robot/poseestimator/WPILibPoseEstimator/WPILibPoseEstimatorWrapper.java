@@ -182,14 +182,6 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		Logger.recordOutput(logPath + "/lastOdometryUpdate", lastOdometryData.getTimestampSeconds());
 		Logger.recordOutput(logPath + "/isYawOffsetCalibrated", isYawOffsetCalibrated);
 
-		lastOdometryData.getIMU3DAccelerationG()
-			.ifPresent(
-				(imu3DAcceleration) -> Logger.recordOutput(
-					logPath + "/isAccelerationDetectingCollision",
-					PoseUtil.isColliding(imu3DAcceleration.toTranslation2d(), WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G)
-				)
-			);
-
 		Logger.recordOutput(
 			logPath + "/isTilted",
 			PoseUtil.isTilted(

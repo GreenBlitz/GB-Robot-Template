@@ -1,4 +1,3 @@
-
 import importlib.util
 import os
 import subprocess
@@ -401,8 +400,6 @@ def track_keyboard_until_client_disconnect(
     keyboard_listener = None
     heartbeat = False
 
-    # Once the listener crashes, do not automatically restart it
-    # while keyboard input remains enabled.
     listener_failed = False
 
     release_all_keys(key_publishers, pressed_key_names)
@@ -430,12 +427,9 @@ def track_keyboard_until_client_disconnect(
                     heartbeat = False
                     print("Keyboard disabled.")
 
-                # Disabling and re-enabling is required to clear
-                # a listener failure and permit a fresh start.
                 listener_failed = False
 
             elif listener_failed:
-                # Keep the heartbeat stopped after a listener failure.
                 heartbeat = False
                 heartbeat_publisher.setBoolean(False)
                 network_table_instance.flush()
@@ -451,12 +445,7 @@ def track_keyboard_until_client_disconnect(
 
                 print("Keyboard enabled.")
 
-                heartbeat = not heartbeat
-                heartbeat_publisher.setBoolean(heartbeat)
-                network_table_instance.flush()
-
             elif not keyboard_listener.is_alive():
-                # The listener thread died unexpectedly.
                 print(
                     "ERROR: Keyboard listener stopped unexpectedly. "
                     "Keyboard input is being disabled."
@@ -481,8 +470,6 @@ def track_keyboard_until_client_disconnect(
                 )
 
             else:
-                # Only publish a changing heartbeat while the
-                # keyboard listener is confirmed alive.
                 heartbeat = not heartbeat
                 heartbeat_publisher.setBoolean(heartbeat)
                 network_table_instance.flush()

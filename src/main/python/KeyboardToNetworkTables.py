@@ -1,20 +1,28 @@
+
 import importlib.util
 import os
 import subprocess
 import sys
 import time
 import traceback
+import venv
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+VENV_PATH = PROJECT_ROOT / ".venv"
+
+if os.name == "nt":
+    VENV_PYTHON = VENV_PATH / "Scripts" / "python.exe"
+else:
+    VENV_PYTHON = VENV_PATH / "bin" / "python"
+
 LOG_FILE_PATH = (
-    Path(__file__).resolve().parents[3]
+    PROJECT_ROOT
     / "computerlogfiles"
     / "KeyboardToNetworkTables.txt"
 )
-
-RELAUNCHED_ENVIRONMENT_VARIABLE = "KEYBOARD_SCRIPT_RELAUNCHED"
 
 CLIENT_NAME = "KeyboardToNetworkTables"
 KEYS_TOPIC_PREFIX = "/Keyboard/Keys/"
@@ -36,71 +44,32 @@ def redirect_output_to_log_file_if_not_in_terminal() -> None:
     sys.stderr = log_file
 
 
-def can_import(python_command: List[str], module_name: str) -> bool:
-    try:
+def setup_python_environment() -> None:
+    if sys.prefix == sys.base_prefix:
+        if not VENV_PYTHON.exists():
+            print("Creating Python virtual environment...")
+            venv.create(VENV_PATH, with_pip=True)
+
+        print("Starting keyboard script with virtual environment...")
+
         result = subprocess.run(
-            python_command + ["-c", f"import {module_name}"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            [str(VENV_PYTHON), str(Path(__file__).resolve())] + sys.argv[1:]
         )
-        return result.returncode == 0
-    except OSError:
-        return False
+        sys.exit(result.returncode)
 
-
-def relaunch_with_python_that_has_ntcore_if_needed() -> None:
-    if (
-        importlib.util.find_spec("ntcore") is not None
-        or os.environ.get(RELAUNCHED_ENVIRONMENT_VARIABLE)
-    ):
-        return
-
-    python_commands = [
-        [sys.executable],
-        ["python3"],
-    ]
-
-    checked_commands = set()
-
-    for python_command in python_commands:
-        command_key = tuple(python_command)
-
-        if command_key in checked_commands:
-            continue
-
-        checked_commands.add(command_key)
-
-        if can_import(python_command, "ntcore"):
-            environment = dict(
-                os.environ,
-                **{RELAUNCHED_ENVIRONMENT_VARIABLE: "1"}
-            )
-
-            script_command = (
-                python_command
-                + [str(Path(__file__).resolve())]
-                + sys.argv[1:]
-            )
-
-            sys.exit(
-                subprocess.run(
-                    script_command,
-                    env=environment
-                ).returncode
-            )
-
-
-def install_dependencies_if_missing() -> None:
     dependencies = {
-        "ntcore": "robotpy-ntcore",
+        "ntcore": "pyntcore",
         "pynput": "pynput",
     }
 
-    for module_name, package_name in dependencies.items():
-        if importlib.util.find_spec(module_name) is not None:
-            continue
+    missing_packages = [
+        package_name
+        for module_name, package_name in dependencies.items()
+        if importlib.util.find_spec(module_name) is None
+    ]
 
-        print(f"{package_name} is missing. Installing...")
+    if missing_packages:
+        print(f"Installing missing dependencies: {missing_packages}")
 
         subprocess.run(
             [
@@ -108,18 +77,16 @@ def install_dependencies_if_missing() -> None:
                 "-m",
                 "pip",
                 "install",
-                package_name,
+                *missing_packages,
             ],
             check=True,
         )
 
-        print(f"Successfully installed {package_name}.")
+    print("Python dependencies are ready.")
 
 
-if __name__ == "__main__":
-    redirect_output_to_log_file_if_not_in_terminal()
-    relaunch_with_python_that_has_ntcore_if_needed()
-    install_dependencies_if_missing()
+redirect_output_to_log_file_if_not_in_terminal()
+setup_python_environment()
 
 
 from ntcore import PubSubOptions
@@ -393,6 +360,7 @@ def stop_keyboard_listener(
     finally:
         release_all_keys(key_publishers, pressed_key_names)
         heartbeat_publisher.setBoolean(False)
+
         if network_table_instance.isConnected():
             network_table_instance.flush()
 
@@ -418,6 +386,7 @@ def track_keyboard_until_client_disconnect(
     keyboard_listener = None
     heartbeat = False
     was_connected = client.is_connected()
+    listener_failed = False
 
     release_all_keys(key_publishers, pressed_key_names)
     heartbeat_publisher.setBoolean(False)
@@ -461,7 +430,6 @@ def track_keyboard_until_client_disconnect(
                 network_table_instance.flush()
                 heartbeat = False
                 was_connected = True
-                listener_failed = False
 
             enabled = enabled_subscriber.get()
 
@@ -537,6 +505,7 @@ def track_keyboard_until_client_disconnect(
         else:
             release_all_keys(key_publishers, pressed_key_names)
             heartbeat_publisher.setBoolean(False)
+
             if network_table_instance.isConnected():
                 network_table_instance.flush()
 

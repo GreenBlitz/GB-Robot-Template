@@ -34,7 +34,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	private OrientationSupplier orientationSupplier;
 	private RobotPoseObservation lastVisionObservation;
 	private OdometryData lastOdometryData;
-	private boolean isOrientationSupplierOffsetCalibrated;
+	private boolean isYawOffsetCalibrated;
 
 	public WPILibPoseEstimatorWrapper(
 		String logPath,
@@ -67,7 +67,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			Optional.of(initialIMUXYAccelerationG)
 		);
 		this.orientationSupplier = orientationSupplier;
-		this.isOrientationSupplierOffsetCalibrated = false;
+		this.isYawOffsetCalibrated = false;
 		this.poseToOrientationSupplierYawDifferenceBuffer = new RingBuffer<>(
 			WPILibPoseEstimatorConstants.POSE_TO_ORIENTATION_SUPPLIER_YAW_DIFFERENCE_BUFFER_SIZE
 		);
@@ -166,8 +166,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	}
 
 	@Override
-	public boolean isOrientationSupplierOffsetCalibrated() {
-		return isOrientationSupplierOffsetCalibrated;
+	public boolean isYawOffsetCalibrated() {
+		return isYawOffsetCalibrated;
 	}
 
 	@Override
@@ -180,7 +180,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			Logger.recordOutput(logPath + "/lastVisionObservation/lastObservation", lastVisionObservation);
 		}
 		Logger.recordOutput(logPath + "/lastOdometryUpdate", lastOdometryData.getTimestampSeconds());
-		Logger.recordOutput(logPath + "/isOrientationSupplierOffsetCalibrated", isOrientationSupplierOffsetCalibrated);
+		Logger.recordOutput(logPath + "/isYawOffsetCalibrated", isYawOffsetCalibrated);
 
 		lastOdometryData.getIMU3DAccelerationG()
 			.ifPresent(
@@ -225,7 +225,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		).ifPresent(yawDifference -> {
 			poseToOrientationSupplierYawDifferenceBuffer.insert(yawDifference);
 
-			if (!isOrientationSupplierOffsetCalibrated) {
+			if (!isYawOffsetCalibrated) {
 				updateIsYawOffsetCalibrated();
 			}
 		});
@@ -234,7 +234,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	private void updateIsYawOffsetCalibrated() {
 		double poseToOrientationSupplierYawDifferenceStdDev = StatisticsMath
 			.calculateStandardDeviations(poseToOrientationSupplierYawDifferenceBuffer, Angle2d::getRadians);
-		isOrientationSupplierOffsetCalibrated = poseToOrientationSupplierYawDifferenceStdDev
+		isYawOffsetCalibrated = poseToOrientationSupplierYawDifferenceStdDev
 			< WPILibPoseEstimatorConstants.MAX_POSE_TO_ORIENTATION_SUPPLIER_YAW_DIFFERENCE_STD_DEV
 			&& poseToOrientationSupplierYawDifferenceBuffer.isFull();
 		Logger.recordOutput(logPath + "/poseToOrientationSupplierYawDifferenceStdDev", poseToOrientationSupplierYawDifferenceStdDev);
@@ -242,7 +242,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 
 	public void resetIsYawOffsetCalibrated() {
 		poseToOrientationSupplierYawDifferenceBuffer.clear();
-		isOrientationSupplierOffsetCalibrated = false;
+		isYawOffsetCalibrated = false;
 	}
 
 	private void addVisionMeasurement(RobotPoseObservation visionObservation) {

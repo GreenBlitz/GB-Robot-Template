@@ -84,7 +84,7 @@ public class Robot {
 						limelight,
 						timestamp -> poseEstimator.getEstimatedPoseAtTimestamp(timestamp)
 							.map(pose -> Angle2d.fromRotation2d(pose.getRotation())),
-						poseEstimator::isOrientationSupplierOffsetCalibrated,
+						poseEstimator::isYawOffsetCalibrated,
 						LimelightFilters.DEFAULT_IN_FIELD_TOLERANCE_METERS,
 						LimelightFilters.DEFAULT_YAW_AT_ANGLE_TOLERANCE
 					)

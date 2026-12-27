@@ -417,7 +417,6 @@ def track_keyboard_until_client_disconnect(
     pressed_key_names: Set[str] = set()
     keyboard_listener = None
     heartbeat = False
-    listener_failed = False
     was_connected = client.is_connected()
 
     release_all_keys(key_publishers, pressed_key_names)

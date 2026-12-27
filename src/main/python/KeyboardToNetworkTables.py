@@ -8,6 +8,11 @@ import traceback
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set
 
+from ntcore import PubSubOptions
+from pynput import keyboard
+
+from NetworkTableManager import NetworkTableClient
+
 
 LOG_FILE_PATH = (
     Path(__file__).resolve().parents[3]
@@ -26,7 +31,13 @@ NETWORK_TABLE_BOOLEAN_TYPE = "boolean"
 KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS = 0.05
 PRINT_KEY_CHANGES = True
 
-BOOLEAN_PUBLISHER_OPTIONS = None
+BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(
+    sendAll=True,
+    periodic=0.02
+)
+
+Key = object
+Publisher = object
 
 
 def redirect_output_to_log_file_if_not_in_terminal() -> None:
@@ -125,21 +136,6 @@ if __name__ == "__main__":
     install_dependencies_if_missing()
 
 
-from ntcore import PubSubOptions
-from pynput import keyboard
-
-from NetworkTableManager import NetworkTableClient
-
-
-Key = object
-Publisher = object
-
-BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(
-    sendAll=True,
-    periodic=0.02
-)
-
-
 ALL_KEY_NAMES = [
     *list("abcdefghijklmnopqrstuvwxyz"),
     "zero", "one", "two", "three", "four",
@@ -201,13 +197,11 @@ def build_special_key_mapping() -> Dict:
 
     for pynput_name, key_name in special_keys.items():
         pynput_key = getattr(keyboard.Key, pynput_name, None)
-
         if pynput_key is not None:
             mapping[pynput_key] = key_name
 
     for i in range(1, 13):
         pynput_key = getattr(keyboard.Key, f"f{i}", None)
-
         if pynput_key is not None:
             mapping[pynput_key] = f"f{i}"
 
@@ -216,9 +210,7 @@ def build_special_key_mapping() -> Dict:
 
 SPECIAL_KEY_MAPPING = build_special_key_mapping()
 
-
 # Linux/X11 keypad keysyms.
-# These are distinct from the regular number-row keys.
 NUMPAD_VK_MAPPING = {
     0xFFB0: "numpad0",
     0xFFB1: "numpad1",
@@ -237,74 +229,49 @@ NUMPAD_VK_MAPPING = {
     0xFFAF: "numpadDivide",
 }
 
-
-# On Linux/Xorg, pynput may translate keypad keys into ordinary
-# characters. Add the keypad keysyms to its keypad-key lookup so
-# they can remain distinguishable from the number-row keys.
+# Keep numpad keys distinct from the regular number-row keys on Linux/X11.
 if sys.platform.startswith("linux"):
     try:
         from pynput.keyboard import _xorg
 
-        keypad_keys = getattr(
-            _xorg.Listener,
-            "_KEYPAD_KEYS",
-            None
-        )
+        keypad_keys = getattr(_xorg.Listener, "_KEYPAD_KEYS", None)
 
         if keypad_keys is not None:
             for keysym in NUMPAD_VK_MAPPING:
                 keypad_keys[keysym] = _xorg.KeyCode.from_vk(keysym)
 
     except (ImportError, AttributeError):
-        print(
-            "WARNING: Could not configure pynput's Linux "
-            "keypad mapping. Numpad detection may not work."
-        )
+        print("WARNING: Linux numpad mapping could not be configured.")
 
 
-CHARACTER_MAPPING = {}
+CHARACTER_MAPPING = {
+    letter: letter for letter in "abcdefghijklmnopqrstuvwxyz"
+}
 
-for letter in "abcdefghijklmnopqrstuvwxyz":
-    CHARACTER_MAPPING[letter] = letter
-
-for digit, name in zip(
+CHARACTER_MAPPING.update(dict(zip(
     "0123456789",
     [
         "zero", "one", "two", "three", "four",
         "five", "six", "seven", "eight", "nine"
     ]
-):
-    CHARACTER_MAPPING[digit] = name
-
+)))
 
 CHARACTER_MAPPING.update({
-    "`": "grave",
-    "~": "grave",
-    "-": "minus",
-    "_": "minus",
-    "=": "equals",
-    "+": "equals",
-    "[": "leftBracket",
-    "{": "leftBracket",
-    "]": "rightBracket",
-    "}": "rightBracket",
-    "\\": "backslash",
-    "|": "backslash",
-    ";": "semicolon",
-    ":": "semicolon",
-    "'": "apostrophe",
-    '"': "apostrophe",
-    ",": "comma",
-    "<": "comma",
-    ".": "period",
-    ">": "period",
-    "/": "slash",
-    "?": "slash",
+    "`": "grave", "~": "grave",
+    "-": "minus", "_": "minus",
+    "=": "equals", "+": "equals",
+    "[": "leftBracket", "{": "leftBracket",
+    "]": "rightBracket", "}": "rightBracket",
+    "\\": "backslash", "|": "backslash",
+    ";": "semicolon", ":": "semicolon",
+    "'": "apostrophe", '"': "apostrophe",
+    ",": "comma", "<": "comma",
+    ".": "period", ">": "period",
+    "/": "slash", "?": "slash",
 })
 
 
 def get_key_name(key: Key) -> Optional[str]:
-    # Check Linux/X11 keypad keysyms first.
     virtual_key = getattr(key, "vk", None)
 
     if virtual_key in NUMPAD_VK_MAPPING:
@@ -314,7 +281,6 @@ def get_key_name(key: Key) -> Optional[str]:
         return SPECIAL_KEY_MAPPING[key]
 
     character = getattr(key, "char", None)
-
     if character is not None:
         return CHARACTER_MAPPING.get(character.lower())
 
@@ -349,8 +315,8 @@ def release_all_keys(
 ) -> None:
     pressed_key_names.clear()
 
-    for key_publisher in key_publishers.values():
-        key_publisher.setBoolean(False)
+    for publisher in key_publishers.values():
+        publisher.setBoolean(False)
 
 
 def print_key_change(key_name: str, is_pressed: bool) -> None:
@@ -371,7 +337,6 @@ def get_key_state_updater(
     def update_key_state(key: Key) -> None:
         try:
             key_name = get_key_name(key)
-
             if key_name is None:
                 return
 
@@ -438,7 +403,6 @@ def track_keyboard_until_client_disconnect(
 ) -> None:
 
     key_publishers = create_key_publishers(client)
-
     heartbeat_publisher = create_boolean_publisher(
         client,
         HEARTBEAT_TOPIC_NAME
@@ -453,8 +417,8 @@ def track_keyboard_until_client_disconnect(
     pressed_key_names: Set[str] = set()
     keyboard_listener = None
     heartbeat = False
-
     listener_failed = False
+    was_connected = True
 
     release_all_keys(key_publishers, pressed_key_names)
     heartbeat_publisher.setBoolean(False)
@@ -464,7 +428,45 @@ def track_keyboard_until_client_disconnect(
     print("Waiting for keyboard to be enabled...")
 
     try:
-        while client.is_connected():
+        while True:
+            if not client.is_connected():
+                if was_connected:
+                    print("NetworkTables disconnected.")
+
+                    if keyboard_listener is not None:
+                        try:
+                            stop_keyboard_listener(
+                                keyboard_listener,
+                                key_publishers,
+                                pressed_key_names,
+                                heartbeat_publisher,
+                                network_table_instance
+                            )
+                        except Exception:
+                            traceback.print_exc()
+
+                        keyboard_listener = None
+                    else:
+                        release_all_keys(
+                            key_publishers,
+                            pressed_key_names
+                        )
+                        heartbeat_publisher.setBoolean(False)
+
+                    heartbeat = False
+                    was_connected = False
+
+                time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
+                continue
+
+            if not was_connected:
+                print("NetworkTables reconnected.")
+                release_all_keys(key_publishers, pressed_key_names)
+                heartbeat_publisher.setBoolean(False)
+                network_table_instance.flush()
+                heartbeat = False
+                was_connected = True
+
             enabled = enabled_subscriber.get()
 
             if not enabled:
@@ -476,7 +478,6 @@ def track_keyboard_until_client_disconnect(
                         heartbeat_publisher,
                         network_table_instance
                     )
-
                     keyboard_listener = None
                     heartbeat = False
                     print("Keyboard disabled.")
@@ -494,9 +495,7 @@ def track_keyboard_until_client_disconnect(
                     pressed_key_names,
                     network_table_instance.flush
                 )
-
                 keyboard_listener.start()
-
                 print("Keyboard enabled.")
 
             elif not keyboard_listener.is_alive():
@@ -506,7 +505,6 @@ def track_keyboard_until_client_disconnect(
                 )
 
                 listener_failed = True
-
                 stop_keyboard_listener(
                     keyboard_listener,
                     key_publishers,
@@ -514,7 +512,6 @@ def track_keyboard_until_client_disconnect(
                     heartbeat_publisher,
                     network_table_instance
                 )
-
                 keyboard_listener = None
                 heartbeat = False
 
@@ -554,7 +551,6 @@ def run_keyboard_tracking_client(ip: str) -> None:
 
     try:
         network_table_instance = client.connect()
-
     except TimeoutError:
         print(
             f"Couldn't connect to {ip}. "
@@ -567,10 +563,8 @@ def run_keyboard_tracking_client(ip: str) -> None:
             client,
             network_table_instance
         )
-
     except KeyboardInterrupt:
         pass
-
     finally:
         client.terminate()
 

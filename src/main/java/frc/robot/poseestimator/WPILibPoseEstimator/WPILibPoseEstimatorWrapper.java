@@ -16,6 +16,7 @@ import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.OdometryData;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.buffers.RingBuffer.RingBuffer;
+import frc.utils.driverstation.DriverStationUtil;
 import frc.utils.math.StatisticsMath;
 import frc.utils.pose.PoseUtil;
 import org.littletonrobotics.junction.Logger;
@@ -219,7 +220,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		).ifPresent(yawDifference -> {
 			poseToIMUYawDifferenceBuffer.insert(yawDifference);
 
-			if (!isIMUOffsetCalibrated && (DriverStation.isTeleop() || DriverStation.isAutonomous())) {
+			if (!isIMUOffsetCalibrated || !(DriverStation.isAutonomous()||DriverStation.isTeleop())) {
 				updateIsIMUOffsetCalibrated();
 			}
 		});

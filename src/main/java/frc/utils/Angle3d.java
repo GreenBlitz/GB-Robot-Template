@@ -21,10 +21,12 @@ public class Angle3d {
 		this.yaw = angle2ds[2];
 	}
 
-	public Angle3d(Rotation3d rotation3d) {
-		this.roll = Angle2d.fromRadians(rotation3d.getX());
-		this.pitch = Angle2d.fromRadians(rotation3d.getY());
-		this.yaw = Angle2d.fromRadians(rotation3d.getZ());
+	public static Angle3d fromRotation3d(Rotation3d rotation3d) {
+		return new Angle3d(
+			Angle2d.fromRadians(rotation3d.getX()),
+			Angle2d.fromRadians(rotation3d.getY()),
+			Angle2d.fromRadians(rotation3d.getZ())
+		);
 	}
 
 	public void setRoll(Angle2d newRoll) {

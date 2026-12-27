@@ -10,6 +10,7 @@ import edu.wpi.first.math.kinematics.Odometry;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.vision.RobotPoseObservation;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.OdometryData;
@@ -218,7 +219,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		).ifPresent(yawDifference -> {
 			poseToIMUYawDifferenceBuffer.insert(yawDifference);
 
-			if (!isIMUOffsetCalibrated) {
+			if (!isIMUOffsetCalibrated&&(DriverStation.isTeleop()||DriverStation.isAutonomous())) {
 				updateIsIMUOffsetCalibrated();
 			}
 		});

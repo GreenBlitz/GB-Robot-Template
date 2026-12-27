@@ -5,7 +5,6 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.ToleranceMath;
 
@@ -13,18 +12,12 @@ import java.util.Optional;
 
 public class PoseUtil {
 
-	public static boolean isAccelerationDetectingCollision(Translation2d imuAccelerationG, double minimumIMUAccelerationG) {
+	public static boolean isColliding(Translation2d imuAccelerationG, double minimumIMUAccelerationG) {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
 	}
 
-	public static boolean isColliding(Optional<Translation3d> imu3DAcceleration) {
-		return imu3DAcceleration
-			.map(
-				(imuAccelerationG) -> PoseUtil.isAccelerationDetectingCollision(
-					imuAccelerationG.toTranslation2d(),
-					WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G
-				)
-			)
+	public static boolean isColliding(Optional<Translation3d> imu3DAccelerationG, double minimumIMUAccelerationG) {
+		return imu3DAccelerationG.map((imuAccelerationG) -> PoseUtil.isColliding(imuAccelerationG.toTranslation2d(), minimumIMUAccelerationG))
 			.orElse(false);
 	}
 

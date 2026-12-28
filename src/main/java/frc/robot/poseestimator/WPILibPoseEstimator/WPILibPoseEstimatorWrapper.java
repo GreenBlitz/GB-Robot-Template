@@ -228,7 +228,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		).ifPresent(yawDifference -> {
 			poseToIMUYawDifferenceBuffer.insert(yawDifference);
 
-			if (!isIMUOffsetCalibrated || !DriverStationUtil.hasMatchStarted()) {
+			if (!isIMUOffsetCalibrated || !DriverStationUtil.getHasMatchStarted()) {
 				updateIsIMUOffsetCalibrated();
 			}
 		});

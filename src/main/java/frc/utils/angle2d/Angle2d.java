@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.interpolation.Interpolatable;
 import org.wpilib.math.util.MathSharedStore;
+import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.util.protobuf.ProtobufSerializable;
@@ -109,7 +110,7 @@ public class Angle2d implements Interpolatable<Angle2d>, ProtobufSerializable, S
 	}
 
 	public Angle2d moduloOneRotation() {
-		return fromRadians(valueRads % (Math.PI * 2));
+		return fromRadians(MathUtil.angleModulus(valueRads));
 	}
 
 	@Override

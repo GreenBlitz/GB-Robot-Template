@@ -166,9 +166,9 @@ public class TalonFXArmBuilder {
 		);
 	}
 
-	public Arm buildMotionMagicArm(String logPath, Phoenix6DeviceID deviceID, Angle2d maxVelocityRPS, Angle2d maxAccelerationRPSSquare) {
-		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityRPS.getRotations();
-		config.MotionMagic.MotionMagicAcceleration = maxAccelerationRPSSquare.getRotations();
+	public Arm buildMotionMagicArm(String logPath, Phoenix6DeviceID deviceID, Angle2d maxVelocityAPS, Angle2d maxAccelerationAPSSquare) {
+		config.MotionMagic.MotionMagicCruiseVelocity = maxVelocityAPS.getRotations();
+		config.MotionMagic.MotionMagicAcceleration = maxAccelerationAPSSquare.getRotations();
 
 		TalonFXMotor motor = buildMotor(logPath, deviceID);
 

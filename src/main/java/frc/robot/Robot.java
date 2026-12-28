@@ -132,8 +132,8 @@ public class Robot {
 
 	private void configureBrakeStateChooser() {
 		Selectable<BrakeMode> brakeStateChooser = new Selectable<>();
-		brakeStateChooser.addDefault("Brake", BrakeMode.BRAKE);
-		brakeStateChooser.add("Coast", BrakeMode.COAST);
+		brakeStateChooser.addDefault("Coast", BrakeMode.COAST);
+		brakeStateChooser.add("Brake", BrakeMode.BRAKE);
 		Telemetry.getTable().log("BrakeState", brakeStateChooser);
 		brakeStateChooser.onChange(BrakeStateManager::setBrakeMode);
 	}

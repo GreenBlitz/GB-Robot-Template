@@ -39,14 +39,14 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		SwerveModulePosition[] initialModulePositions,
 		SwerveModuleVelocity[] initialModuleVelocities,
 		Rotation3d initialIMUOrientation,
-		Translation3d initialIMUXYAccelerationG,
+		Translation3d initialIMU3DAccelerationG,
 		double initialTimestampSeconds
 	) {
 		this.logPath = logPath;
 		this.kinematics = kinematics;
 		this.odometryEstimator = new Odometry<>(
 			kinematics,
-			Angle2d.fromRadians(initialIMUOrientation.getZ()).toRotation2d(),
+			Rotation2d.fromRadians(initialIMUOrientation.getZ()),
 			initialModulePositions,
 			WPILibPoseEstimatorConstants.STARTING_ODOMETRY_POSE
 		);
@@ -60,7 +60,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			initialModulePositions,
 			initialModuleVelocities,
 			Optional.of(initialIMUOrientation),
-			Optional.of(initialIMUXYAccelerationG)
+			Optional.of(initialIMU3DAccelerationG)
 		);
 		this.isIMUOffsetCalibrated = false;
 		this.poseToIMUYawDifferenceBuffer = new RingBuffer<>(WPILibPoseEstimatorConstants.POSE_TO_IMU_YAW_DIFFERENCE_BUFFER_SIZE);
@@ -106,11 +106,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			);
 		}
 
-		poseEstimator.updateWithTime(
-			data.getTimestampSeconds(),
-			Angle2d.fromRadians(data.getIMUOrientation().get().getZ()).toRotation2d(),
-			data.getWheelPositions()
-		);
+		poseEstimator
+			.updateWithTime(data.getTimestampSeconds(), Rotation2d.fromRadians(data.getIMUOrientation().get().getZ()), data.getWheelPositions());
 		imuYawBuffer.addSample(data.getTimestampSeconds(), Angle2d.fromRadians(data.getIMUOrientation().get().getZ()));
 		data.getIMU3DAccelerationG().ifPresent(acceleration -> imu3DAccelerationGBuffer.addSample(data.getTimestampSeconds(), acceleration));
 
@@ -133,7 +130,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		Logger.recordOutput(logPath + "/lastPoseResetTo", poseMeters);
 
 		poseEstimator.resetPosition(
-			Angle2d.fromRadians(odometryData.getIMUOrientation().orElse(Rotation3d.ZERO).getZ()).toRotation2d(),
+			Rotation2d.fromRadians(odometryData.getIMUOrientation().orElse(Rotation3d.ZERO).getZ()),
 			odometryData.getWheelPositions(),
 			poseMeters
 		);
@@ -186,8 +183,8 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		lastOdometryData.getIMUOrientation()
 			.ifPresent(
 				imuOrientation -> Logger.recordOutput(
-					logPath + "/isTilted",
-					PoseUtil.isTilted(
+					logPath + "/isRobotTilted",
+					PoseUtil.isRobotTilted(
 						Angle2d.fromRadians(imuOrientation.getX()),
 						Angle2d.fromRadians(imuOrientation.getY()),
 						WPILibPoseEstimatorConstants.MINIMUM_TILT_IMU_ROLL,
@@ -260,9 +257,9 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 			: visionObservation.stdDevs().asColumnVector();
 	}
 
-	private Optional<Angle2d> getEstimatedPoseToIMUYawDifference(Optional<Angle2d> gyroYaw, double timestampSeconds) {
+	private Optional<Angle2d> getEstimatedPoseToIMUYawDifference(Optional<Angle2d> imuYaw, double timestampSeconds) {
 		return getEstimatedPoseAtTimestamp(timestampSeconds)
-			.flatMap(estimatedPose -> gyroYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
+			.flatMap(estimatedPose -> imuYaw.map(yaw -> Angle2d.fromRotation2d(estimatedPose.getRotation()).minus(yaw)));
 	}
 
 	private Pose2d getPredictedOdometryPose() {

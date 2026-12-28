@@ -15,6 +15,12 @@ public class RobotConstants {
 
 	// data fetched from:
 	// https://www.mt.com/mt_ext_files/Editorial/Generic/7/NewtonFactor_Editorial-Generic_1149155213028_files/Newton%20Factor%20and%20Values.pdf
-	public static final double G = 9.7933;
+	public static final double G_ISRAEL = 9.7933;
+
+	// data calculated in Beaumont Texas by Lamar university:
+	// https://bgi.obs-mip.fr/data-products/gravity-databases/absolute-gravity-data/#/explorer
+	public static final double G_TEXAS = 9.79306;
+
+	public static final double G_LOCAL = G_ISRAEL;
 
 }

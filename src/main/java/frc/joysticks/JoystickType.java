@@ -14,7 +14,7 @@ public enum JoystickType {
 		if (name.isEmpty()) {
 			return NONE;
 		}
-		if (name.contains("xbox")) {
+		if (name.contains("xbox") || name.contains("keyboard")) {
 			return XBOX;
 		}
 		if (name.contains("dualsense")) {

@@ -7,9 +7,9 @@ import frc.constants.field.Field;
 import frc.joysticks.SmartJoystick;
 import frc.robot.imu.IMUWrapper;
 import frc.robot.poseestimator.OdometryData;
+import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.subsystems.GBSubsystem;
 import frc.robot.subsystems.swerve.module.Modules;
-import frc.robot.subsystems.swerve.states.DriveAcceleration;
 import frc.robot.subsystems.swerve.states.DriveRelative;
 import frc.robot.subsystems.swerve.states.LoopMode;
 import frc.robot.subsystems.swerve.states.SwerveState;
@@ -19,10 +19,7 @@ import frc.robot.subsystems.swerve.states.heading.HeadingStabilizer;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.auto.PathPlannerUtil;
 import frc.utils.battery.BatteryUtil;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
+import frc.utils.pose.PoseUtil;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.wpilib.command2.DeferredCommand;
@@ -33,6 +30,11 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.MathUtil;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class Swerve extends GBSubsystem {
 
@@ -143,7 +145,13 @@ public class Swerve extends GBSubsystem {
 
 		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
 
-		Logger.recordOutput(getLogPath() + "/isCollisionDetected", isCollisionDetected());
+		Logger.recordOutput(
+			getLogPath() + "/isAccelerationDetectingCollision",
+			PoseUtil.isAccelerationDetectingCollision(
+				imu.getLatestAccelerationG().toTranslation2d(),
+				WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G
+			)
+		);
 	}
 
 	public int getNumberOfOdometrySamples() {
@@ -267,26 +275,22 @@ public class Swerve extends GBSubsystem {
 	private void applyVelocities(ChassisVelocities velocities, SwerveState swerveState) {
 		SwerveModuleVelocity[] swerveModuleVelocities = kinematics
 			.toSwerveModuleVelocities(velocities, stateHandler.getRotationAxis(swerveState.getRotateAxis()));
-		setTargetModuleVelocities(swerveModuleVelocities, swerveState.getLoopMode().isClosedLoop(), swerveState.getDriveAcceleration());
+		setTargetModuleVelocities(swerveModuleVelocities, swerveState.getLoopMode().isClosedLoop());
 	}
 
-	private void setTargetModuleVelocities(SwerveModuleVelocity[] moduleStates, boolean isClosedLoop, DriveAcceleration driveAcceleration) {
+	private void setTargetModuleVelocities(SwerveModuleVelocity[] moduleStates, boolean isClosedLoop) {
 		moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, constants.velocityAt12VoltsMetersPerSecond());
-		modules.setTargetVelocities(moduleStates, isClosedLoop, driveAcceleration.getSlewRateLimiter());
+		modules.setTargetVelocities(moduleStates, isClosedLoop);
 	}
 
 	public boolean isAtHeading(Angle2d targetHeading, Angle2d tolerance, Angle2d velocityDeadbandAPS) {
-		double headingDeltaDegrees = Math.abs(targetHeading.minus(headingSupplier.get()).getDegrees());
+		double headingDeltaDegrees = Math.abs(targetHeading.minus(headingSupplier.get()).moduloOneRotation().getDegrees());
 		boolean isAtHeading = headingDeltaDegrees < tolerance.getDegrees();
 
 		double angularVelocityRadiansPerSecond = getRobotRelativeVelocity().omega;
 		boolean isStopping = Math.abs(angularVelocityRadiansPerSecond) < velocityDeadbandAPS.getRadians();
 
 		return isAtHeading && isStopping;
-	}
-
-	public boolean isCollisionDetected() {
-		return imu.getLatestAccelerationG().toTranslation2d().getNorm() > SwerveConstants.MIN_COLLISION_G_FORCE;
 	}
 
 	public void applyCalibrationBindings(SmartJoystick joystick, Supplier<Pose2d> robotPoseSupplier) {
@@ -320,6 +324,7 @@ public class Swerve extends GBSubsystem {
 		// Then enter the wpilog into wpilib sysid app and make sure you enter all info in the correct
 		// places.
 		// (see wpilib sysid in google)
+		joystick.START.onTrue(new InstantCommand(SignalLogger::start));
 		joystick.Y.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.FORWARD));
 		joystick.A.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.REVERSE));
 		joystick.X.whileTrue(getCommandsBuilder().driveCalibration(false, SysIdRoutine.Direction.FORWARD));

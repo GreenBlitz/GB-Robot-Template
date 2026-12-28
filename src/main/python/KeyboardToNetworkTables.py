@@ -1,13 +1,13 @@
-
 import importlib.util
 import os
+import shutil
 import subprocess
 import sys
 import time
 import traceback
 import venv
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Set
+from typing import Callable, Dict, Optional, Set
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -23,6 +23,9 @@ LOG_FILE_PATH = (
     / "computerlogfiles"
     / "KeyboardToNetworkTables.txt"
 )
+
+REQUIRED_PYTHON = (3, 13)
+REQUIRED_PYTHON_NAME = "3.13"
 
 CLIENT_NAME = "KeyboardToNetworkTables"
 KEYS_TOPIC_PREFIX = "/Keyboard/Keys/"
@@ -44,13 +47,56 @@ def redirect_output_to_log_file_if_not_in_terminal() -> None:
     sys.stderr = log_file
 
 
+def is_venv_python_version_correct() -> bool:
+    if not VENV_PYTHON.exists():
+        return False
+
+    version_check = (
+        f"import sys; sys.exit(sys.version_info[:2] != {REQUIRED_PYTHON})"
+    )
+    return subprocess.run([str(VENV_PYTHON), "-c", version_check]).returncode == 0
+
+
+def create_venv_if_needed() -> None:
+    if is_venv_python_version_correct():
+        return
+
+    if VENV_PATH.exists():
+        print("Removing old virtual environment...")
+        shutil.rmtree(VENV_PATH)
+
+    print(f"Creating Python {REQUIRED_PYTHON_NAME} virtual environment...")
+
+    if sys.version_info[:2] == REQUIRED_PYTHON:
+        venv.create(VENV_PATH, with_pip=True)
+        return
+
+    if os.name == "nt":
+        # Fails harmlessly on the old launcher or if already installed
+        subprocess.run(["py", "install", REQUIRED_PYTHON_NAME])
+        python_command = ["py", f"-{REQUIRED_PYTHON_NAME}"]
+    else:
+        python_command = [f"python{REQUIRED_PYTHON_NAME}"]
+
+    try:
+        subprocess.run(
+            python_command + ["-m", "venv", str(VENV_PATH)],
+            check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        print(
+            f"ERROR: Couldn't create the environment. "
+            f"Install Python {REQUIRED_PYTHON_NAME} and run again."
+        )
+        sys.exit(1)
+
+
 def setup_python_environment() -> None:
     if sys.prefix == sys.base_prefix:
-        if not VENV_PYTHON.exists():
-            print("Creating Python virtual environment...")
-            venv.create(VENV_PATH, with_pip=True)
+        create_venv_if_needed()
 
         print("Starting keyboard script with virtual environment...")
+        sys.stdout.flush()
 
         result = subprocess.run(
             [str(VENV_PYTHON), str(Path(__file__).resolve())] + sys.argv[1:]
@@ -58,7 +104,7 @@ def setup_python_environment() -> None:
         sys.exit(result.returncode)
 
     dependencies = {
-        "ntcore": "pyntcore",
+        "ntcore": "pyntcore>=2026,<2027",
         "pynput": "pynput",
     }
 
@@ -77,6 +123,7 @@ def setup_python_environment() -> None:
                 "-m",
                 "pip",
                 "install",
+                "--only-binary=pyntcore",
                 *missing_packages,
             ],
             check=True,

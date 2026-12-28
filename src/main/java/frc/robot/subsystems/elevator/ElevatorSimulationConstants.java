@@ -2,7 +2,7 @@ package frc.robot.subsystems.elevator;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 
-public record ElavtorSimulationConstants(
+public record ElevatorSimulationConstants(
 	DCMotor gearbox,
 	double gearing,
 	double carriageMassKg,

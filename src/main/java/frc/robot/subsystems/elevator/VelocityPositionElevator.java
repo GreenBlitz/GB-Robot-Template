@@ -12,8 +12,8 @@ public class VelocityPositionElevator extends Elevator{
 
     private final VelocityPositionRequest velocityPositionRequest;
 
-    public VelocityPositionElevator(String logPath, ControllableMotor motor, ElevatorMotorSignals signals, IFeedForwardRequest positionRequest, IRequest<Double> voltageRequest,VelocityPositionRequest velocityPositionRequest,double kg) {
-        super(logPath, motor, signals, positionRequest, voltageRequest,kg);
+    public VelocityPositionElevator(String logPath, ControllableMotor motor, ElevatorMotorSignals signals, IRequest<Double> voltageRequest,VelocityPositionRequest velocityPositionRequest,double kg) {
+        super(logPath, motor, signals, velocityPositionRequest, voltageRequest,kg);
         this.velocityPositionRequest = velocityPositionRequest;
     }
 

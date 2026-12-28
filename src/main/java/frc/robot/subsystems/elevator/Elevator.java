@@ -9,7 +9,7 @@ import frc.utils.angle2d.Angle2d;
 public class Elevator extends GBSubsystem {
 
 	public final ControllableMotor motor;
-	private double kg;
+	public static ElevatorConstants elevatorConstants = new ElevatorConstants();
 	private final ElevatorMotorSignals signals;
 	private final IFeedForwardRequest positionRequest;
 	private final IRequest<Double> voltageRequest;
@@ -29,7 +29,6 @@ public class Elevator extends GBSubsystem {
 		this.positionRequest = positionRequest;
 		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new ElevatorCommandsBuilder(this);
-		this.kg = kg;
 		periodic();
 		setDefaultCommand(getCommandsBuilder().stayInPlace());
 	}
@@ -42,11 +41,6 @@ public class Elevator extends GBSubsystem {
 		return convertRotationsToMeters(signals.position().getLatestValue());
 	}
 
-	@Override
-	protected void subsystemPeriodic() {
-		motor.updateSimulation();
-		updateInputs();
-	}
 
 	public void updateInputs() {
 		motor.updateInputs(signals.position(), signals.current(), signals.velocity(), signals.voltageSignal());
@@ -94,19 +88,21 @@ public class Elevator extends GBSubsystem {
 	}
 
 	public boolean isPastPosition(double positionMeters) {
-		return getElevatorPositionMeters() > positionMeters;
+		return signals.position().getAndUpdateValue().getRotations() > convertMetersToRotations(positionMeters).getRotations();
 	}
 
-	private boolean shouldResetByMinimumPosition() {
-		return getElevatorPositionMeters() < ElevatorConstants.MINIMUM_HEIGHT_METERS;
+
+	public boolean isBeforePosition(double positionMeters) {
+		return signals.position().getAndUpdateValue().getRotations() < convertMetersToRotations(positionMeters).getRotations();
 	}
+
 
 	public static double convertRotationsToMeters(Angle2d position) {
-		return Conversions.angleToDistance(position, ElevatorConstants.DRUM_DIAMETER_METERS);
+		return Conversions.angleToDistance(position, elevatorConstants.DRUM_DIAMETER_METERS());
 	}
 
 	public static Angle2d convertMetersToRotations(double meters) {
-		return Conversions.distanceToAngle(meters, ElevatorConstants.DRUM_DIAMETER_METERS);
+		return Conversions.distanceToAngle(meters, elevatorConstants.DRUM_DIAMETER_METERS());
 	}
 
 	public void applyFeedForwardRequest(IFeedForwardRequest request) {

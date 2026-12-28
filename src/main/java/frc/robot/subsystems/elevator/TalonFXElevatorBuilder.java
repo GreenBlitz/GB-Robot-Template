@@ -29,16 +29,16 @@ public class TalonFXElevatorBuilder {
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private boolean enableFOC = true;
 	private  TalonFXFollowerConfig followerConfig;
-	private SysIdRoutine.Config sysConfig;
-	private double arbitraryFeedForward;
-	private ElavtorSimulationConstants SimulationConstants;
-	TalonFXConfiguration config;
-
+	private SysIdRoutine.Config sysConfig = new SysIdRoutine.Config();
+	private double arbitraryFeedForward = 0;
+	private ElevatorSimulationConstants SimulationConstants;
+	private TalonFXConfiguration config;
+	private final ElevatorConstants elevatorConstants = new ElevatorConstants();
 	public TalonFXElevatorBuilder(TalonFXConfiguration config) {
 		this.config = config;
 	}
 
-	public TalonFXElevatorBuilder setSignalFrequency(double frequency) {
+	public TalonFXElevatorBuilder withSignalFrequency(double frequency) {
 		signalsFrequency = frequency;
 		return this;
 	}
@@ -54,7 +54,7 @@ public class TalonFXElevatorBuilder {
 		return this;
 	}
 
-	public TalonFXElevatorBuilder setInverted(boolean isInverted) {
+	public TalonFXElevatorBuilder withInverted(boolean isInverted) {
 		config.MotorOutput.Inverted = isInverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
 		return this;
 	}
@@ -69,8 +69,8 @@ public class TalonFXElevatorBuilder {
 		return this;
 	}
 
-	public TalonFXElevatorBuilder withSlot0Config(Slot0Configs slot0Configs, Slot0Configs simulationConfigs) {
-		config.Slot0 = Robot.ROBOT_TYPE.isReal()? simulationConfigs : slot0Configs;
+	public TalonFXElevatorBuilder withSlot0Config(Slot0Configs realSlot0Configs, Slot0Configs simulationConfigs) {
+		config.Slot0 = Robot.ROBOT_TYPE.isReal()? realSlot0Configs : simulationConfigs;
 		return this;
 	}
 
@@ -91,47 +91,20 @@ public class TalonFXElevatorBuilder {
 		return this;
 	}
 
-	public TalonFXElevatorBuilder withSimulationConstants(ElavtorSimulationConstants simulationConstansts) {
+	public TalonFXElevatorBuilder withSimulationConstants(ElevatorSimulationConstants simulationConstansts) {
 		this.SimulationConstants = simulationConstansts;
 		return this;
 	}
 
 	public TalonFXElevatorBuilder withBrake(boolean brake) {
-		config.MotorOutput.NeutralMode = brake? NeutralModeValue.Coast : NeutralModeValue.Brake;
+		config.MotorOutput.NeutralMode = brake? NeutralModeValue.Brake : NeutralModeValue.Coast;
 		return this;
 	}
 
-	private ElevatorMotorSignals buildSignals(TalonFXMotor motor) {
-		Phoenix6AngleSignal velocity = Phoenix6SignalBuilder
-			.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
-		return new ElevatorMotorSignals(
-			Phoenix6SignalBuilder.buildLatencySignal(
-				motor.getDevice().getPosition(),
-				motor.getDevice().getVelocity(),
-				signalsFrequency,
-				AngleUnit.ROTATIONS,
-				motor.getBusChain()
-			),
-			velocity,
-			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
-			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain())
-		);
-	}
 
-	private TalonFXMotor buildMotor(Phoenix6DeviceID id, String logPath) {
-		TalonFXMotor motor = new TalonFXMotor(
-			logPath,
-			id,
-			followerConfig,
-			sysConfig,
-			buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
-		);
-		applyConfig(motor);
-		return motor;
-	}
 
 	public ElevatorSimulation buildSimulation(
-		ElavtorSimulationConstants simulationConstants,
+		ElevatorSimulationConstants simulationConstants,
 		TalonFXFollowerConfig followerConfigs,
 		double gearing
 	) {
@@ -145,14 +118,14 @@ public class TalonFXElevatorBuilder {
 					simulationConstants.momentOfInertiaKgMeterSquared(),
 					gearing
 				),
-				DCMotor.getKrakenX60(followerConfigs.followerIDs.length),
+				DCMotor.getKrakenX60(followerConfigs.followerIDs.length+1),
 				simulationConstants.minHeightMeters(),
 				simulationConstants.maxHeightMeters(),
 				simulationConstants.simulateGravity(),
 				simulationConstants.startingHeightMeters()
 			),
 			simulationConstants.drumRadiusMeters(),
-			config.Feedback.SensorToMechanismRatio
+			simulationConstants.gearing()
 		);
 	}
 
@@ -168,30 +141,16 @@ public class TalonFXElevatorBuilder {
 		return new Elevator(logPath, motor, signals, positionRequest, buildVoltageRequest(),kg);
 	}
 
-	private Phoenix6Request<Double> buildVoltageRequest() {
-		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
-	}
-
-	private void applyConfig(TalonFXMotor motor) {
-		motor.getDevice().getConfigurator().apply(config);
-	}
 
 	public VelocityPositionElevator buildVelocityPositionElevator(String logPath, Phoenix6DeviceID id,double kg){
 		TalonFXMotor motor = buildMotor(id,logPath);
 		ElevatorMotorSignals signals = buildSignals(motor);
-		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildMotionMagicRequest(
-				new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
-				arbitraryFeedForward,
-				enableFOC
-		);
-
 		Phoenix6VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
 				new PositionVoltage(0.0),
 				arbitraryFeedForward,
 				enableFOC
 		);
-		return new VelocityPositionElevator(logPath,motor,signals,positionRequest, buildVoltageRequest(),velocityPositionRequest,kg);
-
+		return new VelocityPositionElevator(logPath,motor,signals, buildVoltageRequest(),velocityPositionRequest,kg);
 	}
 
 	public DynamicMotionMagicElevator buildDynamicMotionMagicElevator(String logPath, Phoenix6DeviceID id,double kg){
@@ -205,18 +164,50 @@ public class TalonFXElevatorBuilder {
 
 		IDynamicMotionMagicRequest motionMagicRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
 				new DynamicMotionMagicVoltage(
-						ElevatorConstants.MINIMUM_HEIGHT_METERS,
-						ElevatorConstants.CRUISE_VELOCITY_METERS_PER_SECOND,
-						ElevatorConstants.ACCELERATION_METERS_PER_SECOND_SQUARED
+						elevatorConstants.MINIMUM_HEIGHT_METERS(),
+						elevatorConstants.CRUISE_VELOCITY_METERS_PER_SECOND(),
+						elevatorConstants.ACCELERATION_METERS_PER_SECOND_SQUARED()
 				),
 				arbitraryFeedForward,
 				enableFOC
 		);
-
-		return new DynamicMotionMagicElevator(logPath,motor,signals,positionRequest,buildVoltageRequest(),kg,motionMagicRequest);
-
-
+		return new DynamicMotionMagicElevator(logPath,motor,signals,buildVoltageRequest(),kg,motionMagicRequest);
 	}
 
+	private Phoenix6Request<Double> buildVoltageRequest() {
+		return Phoenix6RequestBuilder.buildVoltageOutRequest(new VoltageOut(0), enableFOC);
+	}
 
+	private void applyConfig(TalonFXMotor motor) {
+		motor.getDevice().getConfigurator().apply(config);
+	}
+
+	private TalonFXMotor buildMotor(Phoenix6DeviceID id, String logPath) {
+		TalonFXMotor motor = new TalonFXMotor(
+				logPath,
+				id,
+				followerConfig,
+				sysConfig,
+				buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
+		);
+		applyConfig(motor);
+		return motor;
+	}
+
+	private ElevatorMotorSignals buildSignals(TalonFXMotor motor) {
+		Phoenix6AngleSignal velocity = Phoenix6SignalBuilder
+				.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
+		return new ElevatorMotorSignals(
+				Phoenix6SignalBuilder.buildLatencySignal(
+						motor.getDevice().getPosition(),
+						motor.getDevice().getVelocity(),
+						signalsFrequency,
+						AngleUnit.ROTATIONS,
+						motor.getBusChain()
+				),
+				velocity,
+				Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
+				Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain())
+		);
+	}
 }

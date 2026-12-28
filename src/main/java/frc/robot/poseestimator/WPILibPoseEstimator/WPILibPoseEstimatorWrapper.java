@@ -10,6 +10,7 @@ import edu.wpi.first.math.kinematics.Odometry;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import frc.robot.Robot;
 import frc.robot.vision.RobotPoseObservation;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.OdometryData;
@@ -211,8 +212,13 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		);
 	}
 
+	private boolean globalVisionObservationFilter(RobotPoseObservation observation){
+		return PoseUtil.getObservationAgeSeconds(observation)<=WPILibPoseEstimatorConstants.VISION_OBSERVATION_LIFETIME_BEFORE_CALIBRATED_YAW_SECONDS || isIMUOffsetCalibrated;
+	}
+
 	private void updateVision(RobotPoseObservation visionRobotPoseObservation) {
-		if (visionRobotPoseObservation.timestampSeconds() < TimeUtil.getCurrentTimeSeconds() - WPILibPoseEstimatorConstants.VISION_OBSERVATION_LIFETIME_BEFORE_CALIBRATED_YAW_SECONDS) {
+		if (!globalVisionObservationFilter(visionRobotPoseObservation)) {
+			return;
 		}
 		addVisionMeasurement(visionRobotPoseObservation);
 

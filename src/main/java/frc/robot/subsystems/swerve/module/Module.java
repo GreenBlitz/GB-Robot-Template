@@ -193,7 +193,7 @@ public class Module {
 		setTargetSteerPosition(Angle2d.fromRotation2d(targetVelocity.angle));
 	}
 
-	public void setTargetState(SwerveModuleVelocity targetVelocity, boolean isClosedLoop) {
+	public void setTargetVelocity(SwerveModuleVelocity targetVelocity, boolean isClosedLoop) {
 		targetVelocity = targetVelocity.optimize(getSteerPosition().toRotation2d());
 		targetVelocity = targetVelocity.cosineScale(getSteerPosition().toRotation2d());
 
@@ -201,14 +201,14 @@ public class Module {
 		moduleInputs.controlMode = ModuleUtil.ControlMode.TARGET_STATE.toLog();
 
 		setTargetSteerPosition(Angle2d.fromRotation2d(this.targetVelocity.angle));
-		setTargetVelocity(this.targetVelocity.velocity, isClosedLoop);
+		setTargetDriveVelocity(this.targetVelocity.velocity, isClosedLoop);
 	}
 
 	private void setTargetSteerPosition(Angle2d targetSteerPosition) {
 		steer.applyRequest(steerRequests.position().withSetPoint(targetSteerPosition));
 	}
 
-	public void setTargetVelocity(double targetVelocityMetersPerSecond, boolean isClosedLoop) {
+	public void setTargetDriveVelocity(double targetVelocityMetersPerSecond, boolean isClosedLoop) {
 		if (isClosedLoop) {
 			setTargetClosedLoopVelocity(targetVelocityMetersPerSecond);
 		} else {

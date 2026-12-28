@@ -1,7 +1,6 @@
 package frc.robot.subsystems.swerve.module;
 
 import frc.utils.angle2d.Angle2d;
-import frc.utils.time.TimeUtil;
 import org.littletonrobotics.junction.Logger;
 
 import java.util.Arrays;
@@ -84,7 +83,7 @@ public class Modules {
 
 	public void setTargetVelocities(SwerveModuleVelocity[] moduleVelocities, boolean isClosedLoop) {
 		for (int i = 0; i < modules.length; i++) {
-			modules[i].setTargetState(moduleVelocities[i], isClosedLoop);
+			modules[i].setTargetVelocity(moduleVelocities[i], isClosedLoop);
 		}
 	}
 

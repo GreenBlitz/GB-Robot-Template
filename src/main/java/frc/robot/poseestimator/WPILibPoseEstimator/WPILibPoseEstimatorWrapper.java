@@ -35,7 +35,6 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	private RobotPoseObservation lastVisionObservation;
 	private OdometryData lastOdometryData;
 	private boolean isIMUOffsetCalibrated;
-	public static final double visionMeasurementLifetimeBeforeIMUCalibrated = 10;
 
 	public WPILibPoseEstimatorWrapper(
 		String logPath,
@@ -213,7 +212,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	}
 
 	private void updateVision(RobotPoseObservation visionRobotPoseObservation) {
-		if (visionRobotPoseObservation.timestampSeconds() < TimeUtil.getCurrentTimeSeconds() - visionMeasurementLifetimeBeforeIMUCalibrated) {
+		if (visionRobotPoseObservation.timestampSeconds() < TimeUtil.getCurrentTimeSeconds() - WPILibPoseEstimatorConstants.VISION_OBSERVATION_LIFETIME_BEFORE_CALIBRATED_YAW_SECONDS) {
 		}
 		addVisionMeasurement(visionRobotPoseObservation);
 

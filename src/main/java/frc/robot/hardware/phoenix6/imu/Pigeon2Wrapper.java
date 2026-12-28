@@ -134,7 +134,7 @@ public class Pigeon2Wrapper extends Pigeon2 {
 	 * yourself that it won't be affected by "setRoll". If for some reason you want to get the needed offset to make the returned value affected
 	 * by resets use "getRollOffset".
 	 *
-	 * @param newRoll - the wanted roll of the IMU to have
+	 * @param newRoll - the wanted IMU roll
 	 */
 	public void setRoll(Angle2d newRoll) {
 		rollOffSetDegrees = calculateOffset(newRoll.getDegrees(), getRoll().getValue().in(Degrees));
@@ -145,7 +145,7 @@ public class Pigeon2Wrapper extends Pigeon2 {
 	 * to yourself that it won't be affected by "setPitch". If for some reason you want to get the needed offset to make the returned value
 	 * affected by resets use "getPitchOffset".
 	 *
-	 * @param newPitch - the wanted pitch of the IMU to have
+	 * @param newPitch - the wanted IMU pitch
 	 */
 	public void setPitch(Angle2d newPitch) {
 		pitchOffSetDegrees = calculateOffset(newPitch.getDegrees(), getPitch().getValue().in(Degrees));

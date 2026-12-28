@@ -37,7 +37,7 @@ public class DriverStationUtil {
 	}
 
 	public static boolean isTeleopEnabled() {
-		return DriverStationBackend.isTeleopEnabled();
+		return !(DriverStationBackend.isAutonomous() || DriverStationBackend.isTest() || DriverStationBackend.isDisabled());
 	}
 
 	public static boolean isUtility() {

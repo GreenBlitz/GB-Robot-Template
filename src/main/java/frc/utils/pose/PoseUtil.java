@@ -1,6 +1,5 @@
 package frc.utils.pose;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -16,8 +15,8 @@ public class PoseUtil {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
 	}
 
-	public static double getObservationAgeSeconds(RobotPoseObservation observation){
-		return TimeUtil.getCurrentTimeSeconds()-observation.timestampSeconds();
+	public static double getObservationAgeSeconds(RobotPoseObservation observation) {
+		return TimeUtil.getCurrentTimeSeconds() - observation.timestampSeconds();
 	}
 
 	public static boolean isRobotTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {

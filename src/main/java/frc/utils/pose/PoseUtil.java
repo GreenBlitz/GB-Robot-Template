@@ -1,11 +1,15 @@
 package frc.utils.pose;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.math.numbers.N3;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.ToleranceMath;
+import org.ejml.simple.SimpleMatrix;
 
 public class PoseUtil {
 
@@ -50,6 +54,30 @@ public class PoseUtil {
 			}
 		}
 		return false;
+	}
+
+	private static final Vector<N3> Z_UNIT = VecBuilder.fill(0,0,1);
+
+	public static Twist2d fixOdometryTwistToSlope(Rotation3d imuOrientation, Angle2d imuOffset, Twist2d twist){
+		Translation3d offsetedX = new Translation3d(1,0,0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
+		Translation3d offsetedY = new Translation3d(1,0,0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
+		Translation3d xRotated = offsetedX.rotateBy(imuOrientation);
+		Translation3d yRotated = offsetedY.rotateBy(imuOrientation);
+		double xMult = sinOfAngleBetween(xRotated.toVector(),Z_UNIT);
+		double yMult = sinOfAngleBetween(yRotated.toVector(),Z_UNIT);
+		return new Twist2d(
+				twist.dx*xMult,
+				twist.dy*yMult,
+				twist.dtheta
+		);
+	}
+
+	public static double cosOfAngleBetween(Vector<N3> a, Vector<N3> b){
+		return a.projection(b).norm()/a.norm();
+	}
+
+	public static double sinOfAngleBetween(Vector<N3> a, Vector<N3> b){
+		return Math.sqrt(1-Math.pow(cosOfAngleBetween(a,b),2));
 	}
 
 	private static SwerveModuleState[] getModuleTranslationalStates(

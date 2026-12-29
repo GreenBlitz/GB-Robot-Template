@@ -60,7 +60,7 @@ public class PoseUtil {
 
 	public static Twist2d fixOdometryTwistToSlope(Rotation3d imuOrientation, Angle2d imuOffset, Twist2d twist){
 		Translation3d offsetedX = new Translation3d(1,0,0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
-		Translation3d offsetedY = new Translation3d(1,0,0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
+		Translation3d offsetedY = new Translation3d(0,1,0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
 		Translation3d xRotated = offsetedX.rotateBy(imuOrientation);
 		Translation3d yRotated = offsetedY.rotateBy(imuOrientation);
 		double xMult = sinOfAngleBetween(xRotated.toVector(),Z_UNIT);

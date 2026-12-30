@@ -26,9 +26,10 @@ import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 
 public class TalonFXElevatorBuilder {
+
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private boolean enableFOC = true;
-	private  TalonFXFollowerConfig followerConfig = new TalonFXFollowerConfig();
+	private TalonFXFollowerConfig followerConfig = new TalonFXFollowerConfig();
 	private SysIdRoutine.Config sysConfig = new SysIdRoutine.Config();
 	private double arbitraryFeedForward = 0;
 	private ElevatorSimulationConstants SimulationConstants;
@@ -71,7 +72,7 @@ public class TalonFXElevatorBuilder {
 	}
 
 	public TalonFXElevatorBuilder withSlot0Config(Slot0Configs realConfigs, Slot0Configs simulationConfigs) {
-		config.Slot0 = Robot.ROBOT_TYPE.isReal()? realConfigs : simulationConfigs;
+		config.Slot0 = Robot.ROBOT_TYPE.isReal() ? realConfigs : simulationConfigs;
 		return this;
 	}
 
@@ -98,40 +99,47 @@ public class TalonFXElevatorBuilder {
 	}
 
 	public TalonFXElevatorBuilder withBrake(boolean brake) {
-		config.MotorOutput.NeutralMode = brake? NeutralModeValue.Brake : NeutralModeValue.Coast;
+		config.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
 		return this;
 	}
 
-	public VelocityPositionElevator buildVelocityPositionElevator(String logPath, Phoenix6DeviceID id,double kg){
-		TalonFXMotor motor = buildMotor(id,logPath);
+	public VelocityPositionElevator buildVelocityPositionElevator(String logPath, Phoenix6DeviceID id, double kg) {
+		TalonFXMotor motor = buildMotor(id, logPath);
 		ElevatorMotorSignals signals = buildSignals(motor);
-		Phoenix6VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
-				new PositionVoltage(0.0),
-				arbitraryFeedForward,
-				enableFOC
-		);
-		return new VelocityPositionElevator(logPath,motor,signals, buildVoltageRequest(),velocityPositionRequest,kg);
+		Phoenix6VelocityPositionRequest velocityPositionRequest = Phoenix6RequestBuilder
+			.buildVelocityPositionRequest(new PositionVoltage(0.0), arbitraryFeedForward, enableFOC);
+		return new VelocityPositionElevator(logPath, motor, signals, buildVoltageRequest(), velocityPositionRequest, kg);
 	}
 
-	public DynamicMotionMagicElevator buildDynamicMotionMagicElevator(String logPath, Phoenix6DeviceID id,double kg,double minimumHeightMeters,double cruiseVelocityMetersPerSecond,double accelerationMetersPerSecondSquared){
-		TalonFXMotor motor = buildMotor(id,logPath);
+	public DynamicMotionMagicElevator buildDynamicMotionMagicElevator(
+		String logPath,
+		Phoenix6DeviceID id,
+		double kg,
+		double minimumHeightMeters,
+		double cruiseVelocityMetersPerSecond,
+		double accelerationMetersPerSecondSquared
+	) {
+		TalonFXMotor motor = buildMotor(id, logPath);
 		ElevatorMotorSignals signals = buildSignals(motor);
 		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildMotionMagicRequest(
-				new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
-				arbitraryFeedForward,
-				enableFOC
+			new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
+			arbitraryFeedForward,
+			enableFOC
 		);
 
 		Phoenix6MotionMagicRequest motionMagicRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
-				new DynamicMotionMagicVoltage(
-						minimumHeightMeters,
-						cruiseVelocityMetersPerSecond,
-						accelerationMetersPerSecondSquared
-				),
-				arbitraryFeedForward,
-				enableFOC
+			new DynamicMotionMagicVoltage(minimumHeightMeters, cruiseVelocityMetersPerSecond, accelerationMetersPerSecondSquared),
+			arbitraryFeedForward,
+			enableFOC
 		);
-		return new DynamicMotionMagicElevator(logPath,motor,signals,buildVoltageRequest(),kg,(IDynamicMotionMagicRequest) motionMagicRequest);
+		return new DynamicMotionMagicElevator(
+			logPath,
+			motor,
+			signals,
+			buildVoltageRequest(),
+			kg,
+			(IDynamicMotionMagicRequest) motionMagicRequest
+		);
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {
@@ -140,11 +148,11 @@ public class TalonFXElevatorBuilder {
 
 	private TalonFXMotor buildMotor(Phoenix6DeviceID id, String logPath) {
 		TalonFXMotor motor = new TalonFXMotor(
-				logPath,
-				id,
-				followerConfig,
-				sysConfig,
-				buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
+			logPath,
+			id,
+			followerConfig,
+			sysConfig,
+			buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
 		);
 		motor.getDevice().getConfigurator().apply(config);
 		return motor;
@@ -152,56 +160,54 @@ public class TalonFXElevatorBuilder {
 
 	private ElevatorMotorSignals buildSignals(TalonFXMotor motor) {
 		Phoenix6AngleSignal velocity = Phoenix6SignalBuilder
-				.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
+			.buildAngleSignal(motor.getDevice().getVelocity(), signalsFrequency, AngleUnit.ROTATIONS, motor.getBusChain());
 		return new ElevatorMotorSignals(
-				Phoenix6SignalBuilder.buildLatencySignal(
-						motor.getDevice().getPosition(),
-						motor.getDevice().getVelocity(),
-						signalsFrequency,
-						AngleUnit.ROTATIONS,
-						motor.getBusChain()
-				),
-				velocity,
-				Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
-				Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain())
+			Phoenix6SignalBuilder.buildLatencySignal(
+				motor.getDevice().getPosition(),
+				motor.getDevice().getVelocity(),
+				signalsFrequency,
+				AngleUnit.ROTATIONS,
+				motor.getBusChain()
+			),
+			velocity,
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getStatorCurrent(), signalsFrequency, motor.getBusChain()),
+			Phoenix6SignalBuilder.buildDoubleSignal(motor.getDevice().getMotorVoltage(), signalsFrequency, motor.getBusChain())
 		);
 	}
 
 	private ElevatorSimulation buildSimulation(
-			ElevatorSimulationConstants simulationConstants,
-			TalonFXFollowerConfig followerConfigs,
-			double gearing
+		ElevatorSimulationConstants simulationConstants,
+		TalonFXFollowerConfig followerConfigs,
+		double gearing
 	) {
 		if (simulationConstants == null || followerConfigs == null) {
 			return null;
 		}
 		return new ElevatorSimulation(
-				new ElevatorSim(
-						LinearSystemId.createDCMotorSystem(
-								DCMotor.getKrakenX60Foc(followerConfigs.followerIDs.length + 1),
-								simulationConstants.momentOfInertiaKgMeterSquared(),
-								gearing
-						),
-						DCMotor.getKrakenX60(followerConfigs.followerIDs.length+1),
-						simulationConstants.minHeightMeters(),
-						simulationConstants.maxHeightMeters(),
-						simulationConstants.simulateGravity(),
-						simulationConstants.startingHeightMeters()
+			new ElevatorSim(
+				LinearSystemId.createDCMotorSystem(
+					DCMotor.getKrakenX60Foc(followerConfigs.followerIDs.length + 1),
+					simulationConstants.momentOfInertiaKgMeterSquared(),
+					gearing
 				),
-				simulationConstants.drumRadiusMeters(),
-				simulationConstants.gearing()
+				DCMotor.getKrakenX60(followerConfigs.followerIDs.length + 1),
+				simulationConstants.minHeightMeters(),
+				simulationConstants.maxHeightMeters(),
+				simulationConstants.simulateGravity(),
+				simulationConstants.startingHeightMeters()
+			),
+			simulationConstants.drumRadiusMeters(),
+			simulationConstants.gearing()
 		);
 	}
 
-	private Elevator buildElevator(String logPath, Phoenix6DeviceID id,double kg,Angle2d minimumPosition) {
+	private Elevator buildElevator(String logPath, Phoenix6DeviceID id, double kg, Angle2d minimumPosition) {
 		TalonFXMotor motor = buildMotor(id, logPath);
 		ElevatorMotorSignals signals = buildSignals(motor);
-		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildVelocityPositionRequest(
-				new PositionVoltage(minimumPosition.getRotations()),
-				arbitraryFeedForward,
-				enableFOC
-		);
+		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder
+			.buildVelocityPositionRequest(new PositionVoltage(minimumPosition.getRotations()), arbitraryFeedForward, enableFOC);
 
-		return new Elevator(logPath, motor, signals, positionRequest, buildVoltageRequest(),kg);
+		return new Elevator(logPath, motor, signals, positionRequest, buildVoltageRequest(), kg);
 	}
+
 }

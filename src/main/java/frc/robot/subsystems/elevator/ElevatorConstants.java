@@ -1,13 +1,15 @@
 package frc.robot.subsystems.elevator;
 
 public record ElevatorConstants(
-		double minimumHeightMeters,
-		double cruiseVelocityMetersPerSecond,
-		double accelerationMetersPerSecondSquared,
-		double drumHeightMeters,
-		double drumRadiusMeters
+	double minimumHeightMeters,
+	double cruiseVelocityMetersPerSecond,
+	double accelerationMetersPerSecondSquared,
+	double drumHeightMeters,
+	double drumRadiusMeters
 ) {
-	public ElevatorConstants(){
+
+	public ElevatorConstants() {
 		this(0.0, 0.0, 0.0, 0.0, 0.0);
 	}
+
 }

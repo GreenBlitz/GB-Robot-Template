@@ -40,8 +40,8 @@ public class ElevatorCommandsBuilder {
 
 	public Command setTargetPositionAngle(Angle2d targetAngle) {
 		return elevator.asSubsystemCommand(
-				new InitExecuteCommand(() -> elevator.setTargetPosition(targetAngle), () -> {}, elevator),
-				"Set Target Position To " + targetAngle
+			new InitExecuteCommand(() -> elevator.setTargetPosition(targetAngle), () -> {}, elevator),
+			"Set Target Position To " + targetAngle
 		);
 	}
 

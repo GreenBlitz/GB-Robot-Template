@@ -16,12 +16,12 @@ public class Elevator extends GBSubsystem {
 	private final ElevatorCommandsBuilder commandsBuilder;
 
 	public Elevator(
-			String logPath,
-			ControllableMotor motor,
-			ElevatorMotorSignals signals,
-			IFeedForwardRequest positionRequest,
-			IRequest<Double> voltageRequest,
-			double kg
+		String logPath,
+		ControllableMotor motor,
+		ElevatorMotorSignals signals,
+		IFeedForwardRequest positionRequest,
+		IRequest<Double> voltageRequest,
+		double kg
 	) {
 		super(logPath);
 		this.motor = motor;
@@ -66,14 +66,10 @@ public class Elevator extends GBSubsystem {
 	}
 
 	public void setTargetPosition(Angle2d targetPosition) {
-		motor.applyRequest(
-				positionRequest.withSetPoint(targetPosition)
-		);
+		motor.applyRequest(positionRequest.withSetPoint(targetPosition));
 	}
 
-	public void setTargetPositionMeters(
-			double targetPositionMeters
-	) {
+	public void setTargetPositionMeters(double targetPositionMeters) {
 		setTargetPosition(convertMetersToRotations(targetPositionMeters));
 	}
 
@@ -100,4 +96,5 @@ public class Elevator extends GBSubsystem {
 	public Angle2d convertMetersToRotations(double meters) {
 		return Conversions.distanceToAngle(meters, elevatorConstants.drumHeightMeters());
 	}
+
 }

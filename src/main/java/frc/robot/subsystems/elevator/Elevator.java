@@ -9,19 +9,19 @@ import frc.utils.angle2d.Angle2d;
 public class Elevator extends GBSubsystem {
 
 	public final ControllableMotor motor;
-	public static ElevatorConstants elevatorConstants = new ElevatorConstants();
+	private ElevatorConstants elevatorConstants = new ElevatorConstants();
 	private final ElevatorMotorSignals signals;
 	private final IFeedForwardRequest positionRequest;
 	private final IRequest<Double> voltageRequest;
 	private final ElevatorCommandsBuilder commandsBuilder;
 
 	public Elevator(
-		String logPath,
-		ControllableMotor motor,
-		ElevatorMotorSignals signals,
-		IFeedForwardRequest positionRequest,
-		IRequest<Double> voltageRequest,
-		double kg
+			String logPath,
+			ControllableMotor motor,
+			ElevatorMotorSignals signals,
+			IFeedForwardRequest positionRequest,
+			IRequest<Double> voltageRequest,
+			double kg
 	) {
 		super(logPath);
 		this.motor = motor;
@@ -29,7 +29,6 @@ public class Elevator extends GBSubsystem {
 		this.positionRequest = positionRequest;
 		this.voltageRequest = voltageRequest;
 		this.commandsBuilder = new ElevatorCommandsBuilder(this);
-		periodic();
 		setDefaultCommand(getCommandsBuilder().stayInPlace());
 	}
 
@@ -41,12 +40,11 @@ public class Elevator extends GBSubsystem {
 		return convertRotationsToMeters(signals.position().getLatestValue());
 	}
 
-
 	public void updateInputs() {
 		motor.updateInputs(signals.position(), signals.current(), signals.velocity(), signals.voltageSignal());
 	}
 
-	public void resetMotors(double positionMeters) {
+	public void setPosition(double positionMeters) {
 		Angle2d convertedPosition = convertMetersToRotations(positionMeters);
 		motor.resetPosition(convertedPosition);
 	}
@@ -55,26 +53,26 @@ public class Elevator extends GBSubsystem {
 		motor.setBrake(brake);
 	}
 
-	protected void stop() {
+	public void stop() {
 		motor.stop();
 	}
 
-	protected void setPower(double power) {
+	public void setPower(double power) {
 		motor.setPower(power);
 	}
 
-	protected void setVoltage(double voltage) {
+	public void setVoltage(double voltage) {
 		motor.applyRequest(voltageRequest.withSetPoint(voltage));
 	}
 
-	protected void setTargetPosition(Angle2d targetPosition) {
+	public void setTargetPosition(Angle2d targetPosition) {
 		motor.applyRequest(
 				positionRequest.withSetPoint(targetPosition)
 		);
 	}
 
-	protected void setTargetPositionMeters(
-		double targetPositionMeters
+	public void setTargetPositionMeters(
+			double targetPositionMeters
 	) {
 		setTargetPosition(convertMetersToRotations(targetPositionMeters));
 	}
@@ -91,26 +89,15 @@ public class Elevator extends GBSubsystem {
 		return signals.position().getAndUpdateValue().getRotations() > convertMetersToRotations(positionMeters).getRotations();
 	}
 
-
 	public boolean isBeforePosition(double positionMeters) {
 		return signals.position().getAndUpdateValue().getRotations() < convertMetersToRotations(positionMeters).getRotations();
 	}
 
-
-	public static double convertRotationsToMeters(Angle2d position) {
-		return Conversions.angleToDistance(position, elevatorConstants.DRUM_DIAMETER_METERS());
+	public double convertRotationsToMeters(Angle2d position) {
+		return Conversions.angleToDistance(position, elevatorConstants.drumHeightMeters());
 	}
 
-	public static Angle2d convertMetersToRotations(double meters) {
-		return Conversions.distanceToAngle(meters, elevatorConstants.DRUM_DIAMETER_METERS());
+	public Angle2d convertMetersToRotations(double meters) {
+		return Conversions.distanceToAngle(meters, elevatorConstants.drumHeightMeters());
 	}
-
-	public void applyFeedForwardRequest(IFeedForwardRequest request) {
-		motor.applyRequest(request);
-	}
-
-	public void applyMotionMagicRequest(IMotionMagicRequest request) {
-		motor.applyRequest(request);
-	}
-
 }

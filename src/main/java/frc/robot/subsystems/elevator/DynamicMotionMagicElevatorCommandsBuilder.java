@@ -8,6 +8,7 @@ import frc.utils.utilcommands.InitExecuteCommand;
 import java.util.function.Supplier;
 
 public class DynamicMotionMagicElevatorCommandsBuilder extends ElevatorCommandsBuilder{
+
     private final DynamicMotionMagicElevator elevator;
 
     public DynamicMotionMagicElevatorCommandsBuilder(DynamicMotionMagicElevator elevator) {
@@ -15,13 +16,6 @@ public class DynamicMotionMagicElevatorCommandsBuilder extends ElevatorCommandsB
         this.elevator = elevator;
     }
 
-    public Command setTargetPosition(Angle2d position) {
-        return elevator.asSubsystemCommand(new InitExecuteCommand(() -> elevator.setTargetPosition(position), () -> {}), "Set target position to: " + position);
-    }
-
-    public Command setTargetPosition(Supplier<Angle2d> position) {
-        return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setTargetPosition(position.get())), "Set target position by supplier");
-    }
     public Command setTargetPositionMeters(
             double targetPositionMeters
     ) {

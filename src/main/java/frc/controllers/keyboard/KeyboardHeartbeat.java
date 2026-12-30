@@ -3,14 +3,10 @@ package frc.controllers.keyboard;
 import edu.wpi.first.wpilibj.Timer;
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
-/**
- * Tells whether the keyboard script is still alive. The script flips "heartbeat" every 50ms, so if it stops changing the script closed or the
- * connection dropped.
- */
 public class KeyboardHeartbeat {
 
 	private static final String HEARTBEAT_NAME = "keyboardHeartbeat";
-	private static final double TIMEOUT_SECONDS = 0.2;
+	private static final double TIMEOUT_SECONDS = 0.5;
 
 	private final LoggedNetworkBoolean heartbeatInput;
 
@@ -23,15 +19,17 @@ public class KeyboardHeartbeat {
 		this.lastChangeSeconds = Double.NEGATIVE_INFINITY;
 	}
 
-	public boolean isAlive() {
+	public void periodic() {
 		boolean currentHeartbeat = heartbeatInput.get();
-		double now = Timer.getFPGATimestamp();
 
 		if (currentHeartbeat != lastHeartbeat) {
 			lastHeartbeat = currentHeartbeat;
-			lastChangeSeconds = now;
+			lastChangeSeconds = Timer.getFPGATimestamp();
 		}
-		return now - lastChangeSeconds <= TIMEOUT_SECONDS;
+	}
+
+	public boolean isAlive() {
+		return Timer.getFPGATimestamp() - lastChangeSeconds <= TIMEOUT_SECONDS;
 	}
 
 }

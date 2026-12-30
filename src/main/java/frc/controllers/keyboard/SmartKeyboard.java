@@ -7,11 +7,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A keyboard that is read over NetworkTables, used the same way as a joystick: keyboard.SPACE.onTrue(command). The key states are published by
- * KeyboardToNetworkTables.py. If that script stops, every key reads as released.
- */
-
 public final class SmartKeyboard {
 
 	private static final String DEFAULT_TABLE_NAME = "Keyboard";
@@ -213,6 +208,10 @@ public final class SmartKeyboard {
 			}
 			return requiredKeys.length > 0;
 		});
+	}
+
+	public void periodic() {
+		heartbeat.periodic();
 	}
 
 }

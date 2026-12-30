@@ -42,6 +42,7 @@ public class JoysticksBindings {
 	}
 
 	public static void updateChassisDriverInputs() {
+		KEYBOARD.periodic();
 		KEYBOARD_ENABLED_PUBLISHER.set(Boolean.TRUE.equals(KEYBOARD_DRIVING_CHOOSER.getSelected()));
 
 		if (MAIN_JOYSTICK.isUsable()) {
@@ -65,7 +66,6 @@ public class JoysticksBindings {
 
 	private static void mainKeyboardButtons(Robot robot) {
 		SmartKeyboard usedKeyboard = KEYBOARD;
-		usedKeyboard.B.whileTrue(robot.getSwerve().getCommandsBuilder().pointWheelsInX());
 	}
 
 	private static void mainJoystickButtons(Robot robot) {

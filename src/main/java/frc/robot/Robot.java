@@ -98,7 +98,7 @@ public class Robot {
 				"Limelights Detected 0 tags",
 				() -> (!limelights.isEmpty()
 					&& DriverStationUtil.isMatch()
-					&& !DriverStationUtil.isMatchStarted()
+					&& !DriverStationUtil.hasMatchStarted()
 					&& limelights.stream().mapToInt(Limelight::getTagCount).sum() == 0),
 				true
 			)
@@ -108,7 +108,7 @@ public class Robot {
 			new PeriodicAlert(
 				Alert.AlertType.WARNING,
 				"IMU/NotCalibrated",
-				() -> !limelights.isEmpty() && DriverStationUtil.isMatchStarted() && !poseEstimator.isIMUOffsetCalibrated(),
+				() -> !limelights.isEmpty() && DriverStationUtil.hasMatchStarted() && !poseEstimator.isIMUOffsetCalibrated(),
 				true
 			)
 		);

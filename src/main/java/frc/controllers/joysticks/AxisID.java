@@ -1,7 +1,7 @@
-package frc.joysticks;
+package frc.controllers.joysticks;
 
-import static frc.joysticks.AxisRange.SIGNED;
-import static frc.joysticks.AxisRange.UNSIGNED;
+import static frc.controllers.joysticks.AxisRange.SIGNED;
+import static frc.controllers.joysticks.AxisRange.UNSIGNED;
 
 import java.util.EnumMap;
 import java.util.Map;

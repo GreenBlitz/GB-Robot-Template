@@ -13,7 +13,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.constants.MathConstants;
 import frc.constants.field.Field;
 import frc.robot.imu.IMUWrapper;
-import frc.joysticks.SmartJoystick;
+import frc.controllers.joysticks.SmartJoystick;
 import frc.robot.poseestimator.OdometryData;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.subsystems.GBSubsystem;

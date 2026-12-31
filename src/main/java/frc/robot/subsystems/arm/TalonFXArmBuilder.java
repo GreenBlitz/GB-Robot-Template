@@ -22,7 +22,10 @@ import frc.robot.hardware.simulations.wpilib.SingleJointedArmSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N2;
 import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.SingleJointedArmSim;
 
@@ -34,6 +37,8 @@ public class TalonFXArmBuilder {
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private double arbitraryFeedForward = 0.0;
 	private ArmSimulationConstants simulationConstants = null;
+	private LinearSystem<N2, N1, N2> armModel = null;
+	private DCMotor gearBox = DCMotor.getKrakenX60Foc(1);
 	private boolean enableFOC = true;
 
 	public TalonFXArmBuilder() {
@@ -62,8 +67,9 @@ public class TalonFXArmBuilder {
 		return this;
 	}
 
-	public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig talonFXFollowerConfig) {
-		this.talonFXFollowerConfig = talonFXFollowerConfig;
+	public TalonFXArmBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
+		this.talonFXFollowerConfig = followerConfig;
+		this.gearBox = DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1);
 		return this;
 	}
 
@@ -79,6 +85,7 @@ public class TalonFXArmBuilder {
 
 	public TalonFXArmBuilder withSlotsConfig(Slot0Configs realSlotsConfig, Slot0Configs simulationSlotsConfig) {
 		this.config.Slot0 = Robot.ROBOT_TYPE.isSimulation() ? simulationSlotsConfig : realSlotsConfig;
+		this.armModel = Models.singleJointedArmFromSysId(simulationSlotsConfig.kV, simulationSlotsConfig.kA);
 		return this;
 	}
 
@@ -106,6 +113,11 @@ public class TalonFXArmBuilder {
 
 	public TalonFXArmBuilder withSimulationConstants(ArmSimulationConstants simulationConstants) {
 		this.simulationConstants = simulationConstants;
+		return this;
+	}
+
+	public TalonFXArmBuilder withSimulationFromPhysicalConstants(double gearRatio, double momentOfInertiaKgMeterSquared) {
+		armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, momentOfInertiaKgMeterSquared, gearRatio);
 		return this;
 	}
 
@@ -213,40 +225,31 @@ public class TalonFXArmBuilder {
 			deviceID,
 			talonFXFollowerConfig,
 			sysIdRoutineConfig,
-			buildSimulation(
-				simulationConstants,
-				talonFXFollowerConfig,
-				config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio
-			)
+			buildSimulation(simulationConstants, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
 		);
 		motor.applyConfiguration(config);
 		return motor;
 	}
 
-	private SingleJointedArmSimulation buildSimulation(
-		ArmSimulationConstants simulationConstants,
-		TalonFXFollowerConfig followerConfig,
-		double gearing
-	) {
+	private SingleJointedArmSimulation buildSimulation(ArmSimulationConstants simulationConstants, double gearRatio) {
 		if (simulationConstants == null) {
 			return null;
 		}
+		if (armModel == null) {
+			armModel = Models.singleJointedArmFromPhysicalConstants(gearBox, simulationConstants.momentOfInertiaKgMeterSquared(), gearRatio);
+		}
 		return new SingleJointedArmSimulation(
 			new SingleJointedArmSim(
-				Models.singleJointedArmFromPhysicalConstants(
-					DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
-					simulationConstants.momentOfInertiaKgMeterSquared(),
-					gearing
-				),
-				DCMotor.getKrakenX60Foc(followerConfig.followerIDs.length + 1),
-				gearing,
+				armModel,
+				gearBox,
+				gearRatio,
 				simulationConstants.armLengthMeters(),
 				simulationConstants.minPosition().getRadians(),
 				simulationConstants.maxPosition().getRadians(),
 				false,
 				simulationConstants.startingPosition().getRadians()
 			),
-			gearing
+			gearRatio
 		);
 	}
 

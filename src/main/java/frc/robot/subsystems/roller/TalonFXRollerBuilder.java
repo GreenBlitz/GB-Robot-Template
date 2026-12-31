@@ -16,12 +16,13 @@ import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
 import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
-import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
 import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.numbers.N1;
 import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.FlywheelSim;
 
@@ -33,6 +34,8 @@ public class TalonFXRollerBuilder {
 	private double signalsFrequency = RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ;
 	private double arbitraryFeedForward = 0.0;
 	private boolean enableFOC = true;
+	private LinearSystem<N1, N1, N1> rollerModel = null;
+	private DCMotor gearbox = DCMotor.getKrakenX60(1);
 	private RollerSimulationConstants simulationConstants = null;
 
 	public TalonFXRollerBuilder() {
@@ -68,6 +71,7 @@ public class TalonFXRollerBuilder {
 
 	public TalonFXRollerBuilder withTalonFXFollowerConfig(TalonFXFollowerConfig followerConfig) {
 		this.followerConfig = followerConfig;
+		this.gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
 		return this;
 	}
 
@@ -88,6 +92,11 @@ public class TalonFXRollerBuilder {
 
 	public TalonFXRollerBuilder withSimulationConstants(RollerSimulationConstants simulationConstants) {
 		this.simulationConstants = simulationConstants;
+		return this;
+	}
+
+	public TalonFXRollerBuilder withSimulationFromPhysicalConstants(double gearRatio, double momentOfInertiaKgMeterSquared) {
+		rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertiaKgMeterSquared, gearRatio);
 		return this;
 	}
 
@@ -129,20 +138,26 @@ public class TalonFXRollerBuilder {
 	}
 
 	private TalonFXMotor buildMotor(String logPath, Phoenix6DeviceID deviceID) {
-		TalonFXMotor motor = new TalonFXMotor(logPath, deviceID, followerConfig, sysIdRoutineConfig, buildSimulation());
+		TalonFXMotor motor = new TalonFXMotor(
+			logPath,
+			deviceID,
+			followerConfig,
+			sysIdRoutineConfig,
+			buildSimulation(simulationConstants, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
+		);
 		motor.applyConfiguration(config);
 		return motor;
 	}
 
-	private MechanismSimulation buildSimulation() {
+	private FlywheelSimulation buildSimulation(RollerSimulationConstants simulationConstants, double gearRatio) {
 		if (simulationConstants == null) {
 			return null;
 		}
-
-		DCMotor gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
-		double gearing = config.Feedback.SensorToMechanismRatio * config.Feedback.RotorToSensorRatio;
 		double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
-		return new FlywheelSimulation(new FlywheelSim(Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing), gearbox));
+		if (rollerModel == null) {
+			rollerModel = Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearRatio);
+		}
+		return new FlywheelSimulation(new FlywheelSim(rollerModel, gearbox));
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {

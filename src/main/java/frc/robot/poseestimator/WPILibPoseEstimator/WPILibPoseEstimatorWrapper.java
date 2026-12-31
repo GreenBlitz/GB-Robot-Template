@@ -210,14 +210,14 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		);
 	}
 
-	private boolean globalVisionObservationFilter(RobotPoseObservation observation) {
+	private boolean visionObservationLifetimeFilter(RobotPoseObservation observation) {
 		return PoseUtil.getObservationAgeSeconds(observation)
 			<= WPILibPoseEstimatorConstants.VISION_OBSERVATION_LIFETIME_BEFORE_CALIBRATED_YAW_SECONDS
 			|| isIMUOffsetCalibrated;
 	}
 
 	private void updateVision(RobotPoseObservation visionRobotPoseObservation) {
-		if (!globalVisionObservationFilter(visionRobotPoseObservation)) {
+		if (!visionObservationLifetimeFilter(visionRobotPoseObservation)) {
 			return;
 		}
 		addVisionMeasurement(visionRobotPoseObservation);

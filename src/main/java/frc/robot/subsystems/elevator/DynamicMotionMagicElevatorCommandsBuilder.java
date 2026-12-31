@@ -14,17 +14,29 @@ public class DynamicMotionMagicElevatorCommandsBuilder extends ElevatorCommandsB
 		this.elevator = elevator;
 	}
 
-	public Command setTargetPositionMeters(double targetMeters,double wheelDiameters,double maxAcceleration, double maxVelocity) {
+	public Command setTargetPositionMeters(double targetMeters, double wheelDiameters, double maxAcceleration, double maxVelocity) {
 		return elevator.asSubsystemCommand(
 			new InitExecuteCommand(() -> elevator.setTargetPositionMeters(targetMeters), () -> {}, elevator),
-			"Set Target Position To " + targetMeters + " Meters with" + maxAcceleration +"max acceleration and"+maxVelocity+"max Acceleration"
+			"Set Target Position To "
+				+ targetMeters
+				+ " Meters with"
+				+ maxAcceleration
+				+ "max acceleration and"
+				+ maxVelocity
+				+ "max Acceleration"
 		);
 	}
 
 	public Command setTargetPosition(Angle2d targetAngle, double maxAcceleration, double maxVelocity) {
 		return elevator.asSubsystemCommand(
-				new InitExecuteCommand(() -> elevator.newPositionAngle(targetAngle,maxAcceleration,maxVelocity), () -> {}, elevator),
-				"Set Target Position To " + targetAngle.getRotations() + "rotations Meters with" + maxAcceleration +"max acceleration and"+maxVelocity+"max Acceleration"
+			new InitExecuteCommand(() -> elevator.newPositionAngle(targetAngle, maxAcceleration, maxVelocity), () -> {}, elevator),
+			"Set Target Position To "
+				+ targetAngle.getRotations()
+				+ "rotations Meters with"
+				+ maxAcceleration
+				+ "max acceleration and"
+				+ maxVelocity
+				+ "max Acceleration"
 		);
 	}
 

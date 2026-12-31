@@ -6,5 +6,5 @@ public record ElevatorConstants(
 	double accelerationMetersPerSecondSquared,
 	double drumHeightMeters,
 	double drumRadiusMeters
-){}
+) {}
 

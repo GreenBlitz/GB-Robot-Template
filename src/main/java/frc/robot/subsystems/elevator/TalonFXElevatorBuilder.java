@@ -3,7 +3,6 @@ package frc.robot.subsystems.elevator;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -14,7 +13,6 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
-import frc.robot.hardware.interfaces.IDynamicMotionMagicRequest;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
@@ -126,14 +124,7 @@ public class TalonFXElevatorBuilder {
 			arbitraryFeedForward,
 			enableFOC
 		);
-		return new DynamicMotionMagicElevator(
-			logPath,
-			motor,
-			signals,
-			buildVoltageRequest(),
-			motionMagicRequest,
-			kg
-		);
+		return new DynamicMotionMagicElevator(logPath, motor, signals, buildVoltageRequest(), motionMagicRequest, kg);
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {
@@ -141,13 +132,7 @@ public class TalonFXElevatorBuilder {
 	}
 
 	private TalonFXMotor buildMotor(Phoenix6DeviceID id, String logPath) {
-		TalonFXMotor motor = new TalonFXMotor(
-			logPath,
-			id,
-			followerConfig,
-			sysConfig,
-			buildSimulation(SimulationConstants, followerConfig)
-		);
+		TalonFXMotor motor = new TalonFXMotor(logPath, id, followerConfig, sysConfig, buildSimulation(SimulationConstants, followerConfig));
 		motor.getDevice().getConfigurator().apply(config);
 		return motor;
 	}
@@ -169,10 +154,7 @@ public class TalonFXElevatorBuilder {
 		);
 	}
 
-	private ElevatorSimulation buildSimulation(
-		ElevatorSimulationConstants simulationConstants,
-		TalonFXFollowerConfig followerConfigs
-	) {
+	private ElevatorSimulation buildSimulation(ElevatorSimulationConstants simulationConstants, TalonFXFollowerConfig followerConfigs) {
 		if (simulationConstants == null || followerConfigs == null) {
 			return null;
 		}

@@ -18,7 +18,7 @@ public class DynamicMotionMagicElevator extends Elevator {
 		IRequest<Double> voltageRequest,
 		IDynamicMotionMagicRequest dynamicMotionMagicRequest,
 		double kg
-		) {
+	) {
 		super(logPath, motor, signals, dynamicMotionMagicRequest, voltageRequest, kg);
 		this.dynamicMotionMagicRequest = dynamicMotionMagicRequest;
 	}
@@ -33,17 +33,17 @@ public class DynamicMotionMagicElevator extends Elevator {
 		return commandsBuilder;
 	}
 
-	public void newPositionAngle(Angle2d target,double maxAcceleration, double maxVelocity){
+	public void newPositionAngle(Angle2d target, double maxAcceleration, double maxVelocity) {
 		dynamicMotionMagicRequest.withMaxVelocityAPS(Angle2d.fromRotations(maxVelocity));
 		dynamicMotionMagicRequest.withMaxAccelerationAPSSquared(Angle2d.fromRadians(maxAcceleration));
 		dynamicMotionMagicRequest.withSetPoint(target);
 		motor.applyRequest(dynamicMotionMagicRequest);
 	}
 
-	public void newPositionMeters(double targetMeters,double wheelDiameters,double maxAcceleration, double maxVelocity){
+	public void newPositionMeters(double targetMeters, double wheelDiameters, double maxAcceleration, double maxVelocity) {
 		dynamicMotionMagicRequest.withMaxVelocityAPS(Angle2d.fromRotations(maxVelocity));
 		dynamicMotionMagicRequest.withMaxAccelerationAPSSquared(Angle2d.fromRadians(maxAcceleration));
-		dynamicMotionMagicRequest.withSetPoint(Conversions.distanceToAngle(targetMeters,wheelDiameters));
+		dynamicMotionMagicRequest.withSetPoint(Conversions.distanceToAngle(targetMeters, wheelDiameters));
 		motor.applyRequest(dynamicMotionMagicRequest);
 	}
 

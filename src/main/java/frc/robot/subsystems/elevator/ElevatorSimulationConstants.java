@@ -12,6 +12,6 @@ public record ElevatorSimulationConstants(
 	double startingHeightMeters,
 	double momentOfInertiaKgMeterSquared,
 	boolean simulateGravity
-	) {
+) {
 
 }

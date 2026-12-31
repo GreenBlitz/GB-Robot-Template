@@ -9,7 +9,7 @@ import frc.utils.angle2d.Angle2d;
 public class Elevator extends GBSubsystem {
 
 	protected final ControllableMotor motor;
-	private ElevatorConstants elevatorConstants = new ElevatorConstants();
+	private ElevatorConstants elevatorConstants;
 	private final ElevatorMotorSignals signals;
 	private final IFeedForwardRequest positionRequest;
 	private final IRequest<Double> voltageRequest;

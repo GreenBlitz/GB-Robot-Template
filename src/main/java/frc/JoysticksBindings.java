@@ -20,7 +20,9 @@ public class JoysticksBindings {
 
 	private static final SmartKeyboard KEYBOARD = new SmartKeyboard();
 	private static final LoggedDashboardChooser<Boolean> KEYBOARD_DRIVING_CHOOSER = new LoggedDashboardChooser<>("KeyboardDriving");
-	private static final BooleanPublisher KEYBOARD_ENABLED_PUBLISHER = NetworkTableInstance.getDefault().getBooleanTopic("/Keyboard/enabled").publish();
+	private static final BooleanPublisher KEYBOARD_ENABLED_PUBLISHER = NetworkTableInstance.getDefault()
+		.getBooleanTopic("/Keyboard/enabled")
+		.publish();
 
 	private static final ChassisPowers chassisDriverInputs = new ChassisPowers();
 

@@ -109,7 +109,7 @@ public class Robot {
 				Alert.AlertType.WARNING,
 				"IMU/NotCalibrated",
 				() -> !limelights.isEmpty() && DriverStationUtil.isMatchStarted() && !poseEstimator.isIMUOffsetCalibrated(),
-				false
+				true
 			)
 		);
 

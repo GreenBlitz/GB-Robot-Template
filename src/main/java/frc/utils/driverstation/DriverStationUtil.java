@@ -4,6 +4,8 @@ import edu.wpi.first.wpilibj.DriverStation;
 
 public class DriverStationUtil {
 
+	private static boolean MatchStarted = false;
+
 	public static final DriverStation.Alliance DEFAULT_ALLIANCE = DriverStation.Alliance.Red;
 
 	public static DriverStation.Alliance getAlliance() {
@@ -36,6 +38,16 @@ public class DriverStationUtil {
 
 	public static boolean isTeleopEnabled() {
 		return !(DriverStation.isAutonomous() || DriverStation.isTest() || DriverStation.isDisabled());
+	}
+
+	public static void setMatchStarted() {
+		if (isMatch()) {
+			MatchStarted = true;
+		}
+	}
+
+	public static boolean isMatchStarted() {
+		return MatchStarted;
 	}
 
 	public static boolean isTest() {

@@ -12,12 +12,12 @@ import java.util.Optional;
 
 public class PoseUtil {
 
-	public static boolean isColliding(Translation2d imuAccelerationG, double minimumIMUAccelerationG) {
-		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
+	public static boolean isColliding(Optional<Translation2d> imuAccelerationG, double minimumIMUAccelerationG) {
+		return imuAccelerationG.map((imuAccelerationG2D) -> imuAccelerationG2D.getNorm() >= minimumIMUAccelerationG).orElse(false);
 	}
 
-	public static boolean isColliding(Optional<Translation3d> imu3DAccelerationG, double minimumIMUAccelerationG) {
-		return imu3DAccelerationG.map((imuAccelerationG) -> PoseUtil.isColliding(imuAccelerationG.toTranslation2d(), minimumIMUAccelerationG))
+	public static boolean isColliding3D(Optional<Translation3d> imu3DAccelerationG, double minimumIMUAccelerationG) {
+		return imu3DAccelerationG.map((imuAccelerationG) -> PoseUtil.isColliding(Optional.of(imuAccelerationG.toTranslation2d()), minimumIMUAccelerationG))
 			.orElse(false);
 	}
 

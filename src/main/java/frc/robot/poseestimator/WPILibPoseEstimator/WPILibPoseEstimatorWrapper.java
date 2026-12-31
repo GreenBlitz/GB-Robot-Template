@@ -204,7 +204,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 
 		Logger.recordOutput(
 			logPath + "/isColliding",
-			PoseUtil.isColliding(
+			PoseUtil.isColliding3D(
 				imu3DAccelerationGBuffer.getSample(lastVisionObservation.timestampSeconds()),
 				WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G
 			)
@@ -250,7 +250,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 	}
 
 	private Matrix<N3, N1> getCollisionCompensatedVisionStdDevs(RobotPoseObservation visionObservation) {
-		return PoseUtil.isColliding(
+		return PoseUtil.isColliding3D(
 			imu3DAccelerationGBuffer.getSample(visionObservation.timestampSeconds()),
 			WPILibPoseEstimatorConstants.MINIMUM_COLLISION_IMU_ACCELERATION_G
 		)

@@ -46,7 +46,7 @@ public class DriverStationUtil {
 		}
 	}
 
-	public static boolean isMatchStarted() {
+	public static boolean hasMatchStarted() {
 		return hasMatchStarted;
 	}
 

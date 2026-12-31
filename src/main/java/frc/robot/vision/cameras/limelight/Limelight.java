@@ -77,11 +77,11 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 			new PeriodicAlert(
 				Alert.AlertType.WARNING,
 				name + "/HighTemperature",
-				() -> (inputs.hardwareInputs().temperatureCelsius >= AlertConstants.LIMELIGHT_WARNING_TEMPERATURE),
+				() -> (inputs.hardwareInputs().temperatureCelsius >= AlertConstants.LIMELIGHT_WARNING_TEMPERATURE_CELSIUS),
 				true
 			)
 		);
-		
+
 		AlertManager
 			.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, name + "/Disconnected", () -> !inputs.hardwareInputs().connected, true));
 

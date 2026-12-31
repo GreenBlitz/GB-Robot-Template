@@ -8,6 +8,10 @@ import frc.robot.vision.interfaces.ObjectDetector;
 import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
 import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.utils.Conversions;
+import frc.utils.alerts.Alert;
+import frc.utils.alerts.AlertConstants;
+import frc.utils.alerts.AlertManager;
+import frc.utils.alerts.PeriodicAlert;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.limelight.LimelightHelpers;
 import frc.utils.Filter;
@@ -68,6 +72,18 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 
 		this.calculateMT1StdDevs = () -> LimelightStdDevCalculations.DEFAULT_STD_DEVS;
 		this.calculateMT2StdDevs = () -> LimelightStdDevCalculations.DEFAULT_STD_DEVS;
+
+		AlertManager.addAlert(
+			new PeriodicAlert(
+				Alert.AlertType.WARNING,
+				name + "/HighTemperature",
+				() -> (inputs.hardwareInputs().temperatureCelsius >= AlertConstants.LIMELIGHT_WARNING_TEMPERATURE_CELSIUS),
+				true
+			)
+		);
+
+		AlertManager
+			.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, name + "/Disconnected", () -> !inputs.hardwareInputs().connected, true));
 
 		setPipeline(pipeline);
 	}
@@ -340,6 +356,10 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 
 	private static boolean doesObservationExist(RobotPoseObservation robotPoseObservation) {
 		return !robotPoseObservation.robotPose().equals(Pose2d.kZero);
+	}
+
+	public int getTagCount() {
+		return Math.max(inputs.mt1Inputs().mtRawData.tagCount(), inputs.mt2Inputs().mtRawData.tagCount());
 	}
 
 }

@@ -20,11 +20,15 @@ import frc.robot.subsystems.swerve.factories.modules.ModulesFactory;
 import frc.robot.vision.cameras.limelight.Limelight;
 import frc.robot.vision.cameras.limelight.LimelightFilters;
 import frc.robot.vision.cameras.limelight.LimelightStdDevCalculations;
+import frc.utils.alerts.Alert;
+import frc.utils.alerts.AlertManager;
+import frc.utils.alerts.PeriodicAlert;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.auto.PathPlannerAutoWrapper;
 import frc.utils.battery.BatteryUtil;
 import frc.utils.brakestate.BrakeMode;
 import frc.utils.brakestate.BrakeStateManager;
+import frc.utils.driverstation.DriverStationUtil;
 
 import java.util.List;
 
@@ -87,6 +91,27 @@ public class Robot {
 					)
 				)
 			);
+
+		AlertManager.addAlert(
+			new PeriodicAlert(
+				Alert.AlertType.WARNING,
+				"Limelights Detected 0 tags",
+				() -> (!limelights.isEmpty()
+					&& DriverStationUtil.isMatch()
+					&& !DriverStationUtil.hasMatchStarted()
+					&& limelights.stream().mapToInt(Limelight::getTagCount).sum() == 0),
+				true
+			)
+		);
+
+		AlertManager.addAlert(
+			new PeriodicAlert(
+				Alert.AlertType.WARNING,
+				"IMU/NotCalibrated",
+				() -> !limelights.isEmpty() && DriverStationUtil.hasMatchStarted() && !poseEstimator.isIMUOffsetCalibrated(),
+				true
+			)
+		);
 
 		swerve.setHeadingSupplier(() -> Angle2d.fromRotation2d(poseEstimator.getEstimatedPose().getRotation()));
 

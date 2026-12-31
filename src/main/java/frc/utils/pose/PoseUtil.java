@@ -12,6 +12,8 @@ import frc.utils.math.ToleranceMath;
 
 public class PoseUtil {
 
+	private static final Vector<N3> Z_UNIT = VecBuilder.fill(0, 0, 1);
+
 	public static boolean isAccelerationDetectingCollision(Translation2d imuAccelerationG, double minimumIMUAccelerationG) {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
 	}
@@ -54,8 +56,6 @@ public class PoseUtil {
 		}
 		return false;
 	}
-
-	private static final Vector<N3> Z_UNIT = VecBuilder.fill(0, 0, 1);
 
 	public static Twist2d fixOdometryTwistToSlope(Rotation3d imuOrientation, Angle2d imuOffset, Twist2d twist) {
 		Translation3d offsetedX = new Translation3d(1, 0, 0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));

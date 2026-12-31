@@ -68,7 +68,7 @@ public class PoseUtil {
 	}
 
 	public static double cosOfAngleBetween(Vector<N3> a, Vector<N3> b) {
-		return a.projection(b).norm() / a.norm();
+		return a.dot(b)/(a.norm()*b.norm());
 	}
 
 	public static double sinOfAngleBetween(Vector<N3> a, Vector<N3> b) {

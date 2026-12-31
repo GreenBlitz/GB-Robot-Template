@@ -6,7 +6,7 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 public class KeyboardHeartbeat {
 
 	private static final String HEARTBEAT_NAME = "keyboardHeartbeat";
-	private static final double TIMEOUT_SECONDS = 0.5;
+	private static final double TIMEOUT_SECONDS = 0.2;
 
 	private final LoggedNetworkBoolean heartbeatInput;
 

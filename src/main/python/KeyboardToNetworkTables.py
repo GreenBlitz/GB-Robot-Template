@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import importlib.util
 import os
 import shutil
@@ -5,586 +7,345 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
 import venv
 from pathlib import Path
-from typing import Callable, Dict, Optional, Set
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-VENV_PATH = PROJECT_ROOT / ".venv"
-
-if os.name == "nt":
-    VENV_PYTHON = VENV_PATH / "Scripts" / "python.exe"
-else:
-    VENV_PYTHON = VENV_PATH / "bin" / "python"
-
-LOG_FILE_PATH = (
-    PROJECT_ROOT
-    / "computerlogfiles"
-    / "KeyboardToNetworkTables.txt"
-)
+VENV_PATH = PROJECT_ROOT / ".keyboard-venv"
+VENV_PYTHON = VENV_PATH / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+LOG_DIR = PROJECT_ROOT / "computerlogfiles"
+LOG_FILE = LOG_DIR / "KeyboardToNetworkTables.txt"
+INSTANCE_FILE = LOG_DIR / "KeyboardToNetworkTables.instance"
+LOCK_FILE = LOG_DIR / "KeyboardToNetworkTables.lock"
 
 REQUIRED_PYTHON = (3, 13)
-REQUIRED_PYTHON_NAME = "3.13"
-
 CLIENT_NAME = "KeyboardToNetworkTables"
-KEYS_TOPIC_PREFIX = "/Keyboard/Keys/"
-HEARTBEAT_TOPIC_NAME = "/Keyboard/keyboardHeartbeat"
-ENABLED_TOPIC_NAME = "/Keyboard/enabled"
-
-NETWORK_TABLE_BOOLEAN_TYPE = "boolean"
-KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS = 0.05
+KEYS_PREFIX = "/Keyboard/Keys/"
+HEARTBEAT_TOPIC = "/Keyboard/keyboardHeartbeat"
+ENABLED_TOPIC = "/Keyboard/enabled"
+COOLDOWN = 0.05
+HANDOFF_TIMEOUT = 5.0
 PRINT_KEY_CHANGES = True
 
 
-def redirect_output_to_log_file_if_not_in_terminal() -> None:
+def redirect_logs() -> None:
     if sys.stdout is not None and sys.stdout.isatty():
         return
-
-    LOG_FILE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    log_file = open(LOG_FILE_PATH, "w", buffering=1, encoding="utf-8")
-    sys.stdout = log_file
-    sys.stderr = log_file
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    sys.stdout = sys.stderr = open(LOG_FILE, "w", buffering=1, encoding="utf-8")
 
 
-def is_venv_python_version_correct() -> bool:
-    if not VENV_PYTHON.exists():
-        return False
-
-    version_check = (
-        f"import sys; sys.exit(sys.version_info[:2] != {REQUIRED_PYTHON})"
-    )
-    return subprocess.run([str(VENV_PYTHON), "-c", version_check]).returncode == 0
-
-
-def create_venv_if_needed() -> None:
-    if is_venv_python_version_correct():
-        return
-
-    if VENV_PATH.exists():
-        print("Removing old virtual environment...")
-        shutil.rmtree(VENV_PATH)
-
-    print(f"Creating Python {REQUIRED_PYTHON_NAME} virtual environment...")
-
-    if sys.version_info[:2] == REQUIRED_PYTHON:
-        venv.create(VENV_PATH, with_pip=True)
-        return
-
-    if os.name == "nt":
-        # Fails harmlessly on the old launcher or if already installed
-        subprocess.run(["py", "install", REQUIRED_PYTHON_NAME])
-        python_command = ["py", f"-{REQUIRED_PYTHON_NAME}"]
-    else:
-        python_command = [f"python{REQUIRED_PYTHON_NAME}"]
-
-    try:
-        subprocess.run(
-            python_command + ["-m", "venv", str(VENV_PATH)],
-            check=True
-        )
-    except (OSError, subprocess.CalledProcessError):
-        print(
-            f"ERROR: Couldn't create the environment. "
-            f"Install Python {REQUIRED_PYTHON_NAME} and run again."
-        )
-        sys.exit(1)
-
-
-def setup_python_environment() -> None:
+def setup_venv() -> None:
     if sys.prefix == sys.base_prefix:
-        create_venv_if_needed()
+        check = f"import sys; sys.exit(sys.version_info[:2] != {REQUIRED_PYTHON})"
+        if not (VENV_PYTHON.exists() and subprocess.run([str(VENV_PYTHON), "-c", check]).returncode == 0):
+            if VENV_PATH.exists():
+                shutil.rmtree(VENV_PATH)
+            ver = f"{REQUIRED_PYTHON[0]}.{REQUIRED_PYTHON[1]}"
+            print(f"Creating Python {ver} virtual environment...")
+            if sys.version_info[:2] == REQUIRED_PYTHON:
+                venv.create(VENV_PATH, with_pip=True)
+            else:
+                if os.name == "nt":
+                    subprocess.run(["py", "install", ver])
+                    cmd = ["py", f"-{ver}"]
+                else:
+                    cmd = [f"python{ver}"]
+                try:
+                    subprocess.run([*cmd, "-m", "venv", str(VENV_PATH)], check=True)
+                except (OSError, subprocess.CalledProcessError):
+                    print(f"ERROR: Install Python {ver} and run again.")
+                    sys.exit(1)
 
-        print("Starting keyboard script with virtual environment...")
         sys.stdout.flush()
+        sys.exit(subprocess.run([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]]).returncode)
 
-        result = subprocess.run(
-            [str(VENV_PYTHON), str(Path(__file__).resolve())] + sys.argv[1:]
-        )
-        sys.exit(result.returncode)
-
-    dependencies = {
-        "ntcore": "pyntcore>=2026,<2027",
-        "pynput": "pynput",
-    }
-
-    missing_packages = [
-        package_name
-        for module_name, package_name in dependencies.items()
-        if importlib.util.find_spec(module_name) is None
-    ]
-
-    if missing_packages:
-        print(f"Installing missing dependencies: {missing_packages}")
-
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--only-binary=pyntcore",
-                *missing_packages,
-            ],
-            check=True,
-        )
-
-    print("Python dependencies are ready.")
+    deps = {"ntcore": "pyntcore>=2026,<2027", "pynput": "pynput"}
+    missing = [pkg for mod, pkg in deps.items() if importlib.util.find_spec(mod) is None]
+    if missing:
+        subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=pyntcore", *missing], check=True)
 
 
-redirect_output_to_log_file_if_not_in_terminal()
-setup_python_environment()
-
+redirect_logs()
+setup_venv()
 
 from ntcore import PubSubOptions
 from pynput import keyboard
-
 from NetworkTableManager import NetworkTableClient
 
+NT_OPTS = PubSubOptions(sendAll=True, periodic=0.02)
 
-BOOLEAN_PUBLISHER_OPTIONS = PubSubOptions(
-    sendAll=True,
-    periodic=0.02
-)
-
-Key = object
-Publisher = object
-
-
-ALL_KEY_NAMES = [
-    *list("abcdefghijklmnopqrstuvwxyz"),
-    "zero", "one", "two", "three", "four",
-    "five", "six", "seven", "eight", "nine",
-    *[f"f{i}" for i in range(1, 13)],
-    "up", "down", "left", "right",
-    "home", "end", "pageUp", "pageDown",
-    "insert", "delete",
-    "leftShift", "rightShift",
-    "leftCtrl", "rightCtrl",
-    "leftAlt", "rightAlt",
-    "leftMeta", "rightMeta",
-    "capsLock", "numLock", "scrollLock",
-    "escape", "enter", "tab", "space", "backspace",
-    "printScreen", "pause", "menu",
-    "grave", "minus", "equals",
-    "leftBracket", "rightBracket", "backslash",
-    "semicolon", "apostrophe", "comma", "period", "slash",
-    *[f"numpad{i}" for i in range(10)],
-    "numpadDivide", "numpadMultiply",
-    "numpadSubtract", "numpadAdd", "numpadDecimal",
-]
-
-
-def build_special_key_mapping() -> Dict:
-    mapping = {}
-
-    special_keys = {
-        "space": "space",
-        "enter": "enter",
-        "tab": "tab",
-        "backspace": "backspace",
-        "esc": "escape",
-        "shift": "leftShift",
-        "shift_r": "rightShift",
-        "ctrl": "leftCtrl",
-        "ctrl_r": "rightCtrl",
-        "alt": "leftAlt",
-        "alt_r": "rightAlt",
-        "cmd": "leftMeta",
-        "cmd_r": "rightMeta",
-        "up": "up",
-        "down": "down",
-        "left": "left",
-        "right": "right",
-        "home": "home",
-        "end": "end",
-        "page_up": "pageUp",
-        "page_down": "pageDown",
-        "insert": "insert",
-        "delete": "delete",
-        "caps_lock": "capsLock",
-        "num_lock": "numLock",
-        "scroll_lock": "scrollLock",
-        "print_screen": "printScreen",
-        "pause": "pause",
-        "menu": "menu",
-    }
-
-    for pynput_name, key_name in special_keys.items():
-        pynput_key = getattr(keyboard.Key, pynput_name, None)
-        if pynput_key is not None:
-            mapping[pynput_key] = key_name
-
-    for i in range(1, 13):
-        pynput_key = getattr(keyboard.Key, f"f{i}", None)
-        if pynput_key is not None:
-            mapping[pynput_key] = f"f{i}"
-
-    return mapping
-
-
-SPECIAL_KEY_MAPPING = build_special_key_mapping()
-
-NUMPAD_VK_MAPPING = {
-    0xFFB0: "numpad0",
-    0xFFB1: "numpad1",
-    0xFFB2: "numpad2",
-    0xFFB3: "numpad3",
-    0xFFB4: "numpad4",
-    0xFFB5: "numpad5",
-    0xFFB6: "numpad6",
-    0xFFB7: "numpad7",
-    0xFFB8: "numpad8",
-    0xFFB9: "numpad9",
-    0xFFAA: "numpadMultiply",
-    0xFFAB: "numpadAdd",
-    0xFFAD: "numpadSubtract",
-    0xFFAE: "numpadDecimal",
-    0xFFAF: "numpadDivide",
+SPECIAL_KEYS = {
+    "space": "space", "enter": "enter", "tab": "tab", "backspace": "backspace", "esc": "escape",
+    "shift": "leftShift", "shift_r": "rightShift", "ctrl": "leftCtrl", "ctrl_r": "rightCtrl",
+    "alt": "leftAlt", "alt_r": "rightAlt", "cmd": "leftMeta", "cmd_r": "rightMeta",
+    "up": "up", "down": "down", "left": "left", "right": "right",
+    "home": "home", "end": "end", "page_up": "pageUp", "page_down": "pageDown",
+    "insert": "insert", "delete": "delete",
+    "caps_lock": "capsLock", "num_lock": "numLock", "scroll_lock": "scrollLock",
+    "print_screen": "printScreen", "pause": "pause", "menu": "menu",
+    **{f"f{i}": f"f{i}" for i in range(1, 13)},
 }
+SPECIAL_MAP = {k: name for attr, name in SPECIAL_KEYS.items() if (k := getattr(keyboard.Key, attr, None)) is not None}
+
+# (Win32 VK, macOS Carbon kVK, X11 keysym) with NumLock ON
+NUMPAD_CODES = {
+    "numpad0": (0x60, 0x52, 0xFFB0), "numpad1": (0x61, 0x53, 0xFFB1),
+    "numpad2": (0x62, 0x54, 0xFFB2), "numpad3": (0x63, 0x55, 0xFFB3),
+    "numpad4": (0x64, 0x56, 0xFFB4), "numpad5": (0x65, 0x57, 0xFFB5),
+    "numpad6": (0x66, 0x58, 0xFFB6), "numpad7": (0x67, 0x59, 0xFFB7),
+    "numpad8": (0x68, 0x5B, 0xFFB8), "numpad9": (0x69, 0x5C, 0xFFB9),
+    "numpadMultiply": (0x6A, 0x43, 0xFFAA), "numpadAdd": (0x6B, 0x45, 0xFFAB),
+    "numpadSubtract": (0x6D, 0x4E, 0xFFAD), "numpadDecimal": (0x6E, 0x41, 0xFFAE),
+    "numpadDivide": (0x6F, 0x4B, 0xFFAF),
+}
+PLATFORM_IDX = {"win32": 0, "darwin": 1}.get(sys.platform, 2 if sys.platform.startswith("linux") else None)
+NUMPAD_VK = {codes[PLATFORM_IDX]: name for name, codes in NUMPAD_CODES.items()} if PLATFORM_IDX is not None else {}
 
 if sys.platform.startswith("linux"):
     try:
         from pynput.keyboard import _xorg
-
-        keypad_keys = getattr(_xorg.Listener, "_KEYPAD_KEYS", None)
-
-        if keypad_keys is not None:
-            for keysym in NUMPAD_VK_MAPPING:
-                keypad_keys[keysym] = _xorg.KeyCode.from_vk(keysym)
-
+        if (keypad_keys := getattr(_xorg.Listener, "_KEYPAD_KEYS", None)) is not None:
+            keypad_keys.update({vk: _xorg.KeyCode.from_vk(vk) for vk in NUMPAD_VK})
     except (ImportError, AttributeError):
         print("WARNING: Linux numpad mapping could not be configured.")
 
-
-CHARACTER_MAPPING = {
-    letter: letter for letter in "abcdefghijklmnopqrstuvwxyz"
+PUNCTUATION = {
+    "`~": "grave", "-_": "minus", "=+": "equals", "[{": "leftBracket", "]}": "rightBracket",
+    "\\|": "backslash", ";:": "semicolon", "'\"": "apostrophe", ",<": "comma", ".>": "period", "/?": "slash",
 }
-
-CHARACTER_MAPPING.update(dict(zip(
-    "0123456789",
-    [
-        "zero", "one", "two", "three", "four",
-        "five", "six", "seven", "eight", "nine"
-    ]
-)))
-
-CHARACTER_MAPPING.update({
-    "`": "grave", "~": "grave",
-    "-": "minus", "_": "minus",
-    "=": "equals", "+": "equals",
-    "[": "leftBracket", "{": "leftBracket",
-    "]": "rightBracket", "}": "rightBracket",
-    "\\": "backslash", "|": "backslash",
-    ";": "semicolon", ":": "semicolon",
-    "'": "apostrophe", '"': "apostrophe",
-    ",": "comma", "<": "comma",
-    ".": "period", ">": "period",
-    "/": "slash", "?": "slash",
-})
+CHAR_MAP = {
+    **{c: c for c in "abcdefghijklmnopqrstuvwxyz"},
+    **dict(zip("0123456789", ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"))),
+    **{ch: name for pair, name in PUNCTUATION.items() for ch in pair},
+}
+ALL_KEY_NAMES = list(dict.fromkeys((*CHAR_MAP.values(), *SPECIAL_KEYS.values(), *NUMPAD_CODES)))
 
 
-def get_key_name(key: Key) -> Optional[str]:
-    virtual_key = getattr(key, "vk", None)
-
-    if virtual_key in NUMPAD_VK_MAPPING:
-        return NUMPAD_VK_MAPPING[virtual_key]
-
-    if key in SPECIAL_KEY_MAPPING:
-        return SPECIAL_KEY_MAPPING[key]
-
-    character = getattr(key, "char", None)
-    if character is not None:
-        return CHARACTER_MAPPING.get(character.lower())
-
-    return None
+def get_key_name(key) -> str | None:
+    vk = getattr(key, "vk", None)
+    if vk in NUMPAD_VK:
+        return NUMPAD_VK[vk]
+    if key in SPECIAL_MAP:
+        return SPECIAL_MAP[key]
+    char = getattr(key, "char", None)
+    return CHAR_MAP.get(char.lower()) if char is not None else None
 
 
-def create_boolean_publisher(
-    client: NetworkTableClient,
-    topic_name: str
-) -> Publisher:
-    return client.get_topic(topic_name).genericPublish(
-        NETWORK_TABLE_BOOLEAN_TYPE,
-        BOOLEAN_PUBLISHER_OPTIONS
-    )
+class SingleInstanceGuard:
+    """Hands off ownership to newer launches and holds an OS lock until exit."""
 
+    def __init__(self, instance_path: Path, lock_path: Path) -> None:
+        self._instance = instance_path
+        self._lock = lock_path
+        self._token = uuid.uuid4().hex
+        self._file = None
 
-def create_key_publishers(
-    client: NetworkTableClient
-) -> Dict[str, Publisher]:
-    return {
-        key_name: create_boolean_publisher(
-            client,
-            KEYS_TOPIC_PREFIX + key_name
-        )
-        for key_name in ALL_KEY_NAMES
-    }
-
-
-def release_all_keys(
-    key_publishers: Dict[str, Publisher],
-    pressed_key_names: Set[str]
-) -> None:
-    pressed_key_names.clear()
-
-    for publisher in key_publishers.values():
-        publisher.setBoolean(False)
-
-
-def print_key_change(key_name: str, is_pressed: bool) -> None:
-    if PRINT_KEY_CHANGES:
-        print(
-            f"{key_name} "
-            f"{'pressed' if is_pressed else 'released'}"
-        )
-
-
-def get_key_state_updater(
-    key_publishers: Dict[str, Publisher],
-    pressed_key_names: Set[str],
-    flush_network_tables: Callable,
-    is_pressed: bool
-) -> Callable:
-
-    def update_key_state(key: Key) -> None:
+    def _read_token(self) -> str | None:
         try:
-            key_name = get_key_name(key)
-            if key_name is None:
-                return
+            return self._instance.read_text(encoding="utf-8").strip()
+        except OSError:
+            return None
 
-            if is_pressed and key_name not in pressed_key_names:
-                pressed_key_names.add(key_name)
-                key_publishers[key_name].setBoolean(True)
-                flush_network_tables()
-                print_key_change(key_name, True)
+    def _write_token(self, token: str) -> None:
+        self._instance.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self._instance.with_name(f"{self._instance.name}.{os.getpid()}.{self._token[:8]}.tmp")
+        try:
+            tmp.write_text(token, encoding="utf-8")
+            for attempt in range(5):
+                try:
+                    os.replace(tmp, self._instance)
+                    return
+                except PermissionError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.01)
+        finally:
+            tmp.unlink(missing_ok=True)
 
-            elif not is_pressed and key_name in pressed_key_names:
-                pressed_key_names.discard(key_name)
-                key_publishers[key_name].setBoolean(False)
-                flush_network_tables()
-                print_key_change(key_name, False)
+    def _try_lock(self) -> bool:
+        self._lock.parent.mkdir(parents=True, exist_ok=True)
+        f = open(self._lock, "a+b")
+        try:
+            if os.name == "nt":
+                import msvcrt
+                if os.fstat(f.fileno()).st_size == 0:
+                    f.write(b"0")
+                    f.flush()
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            f.close()
+            return False
+        self._file = f
+        return True
 
-        except Exception:
-            traceback.print_exc()
+    def is_owner(self) -> bool:
+        current = self._read_token()
+        return current is None or current == self._token
 
-    return update_key_state
+    def acquire(self) -> bool:
+        previous = self._read_token()
+        self._write_token(self._token)
+        deadline = time.monotonic() + HANDOFF_TIMEOUT
+        while time.monotonic() < deadline:
+            if not self.is_owner():
+                return False
+            if self._try_lock():
+                if self.is_owner():
+                    return True
+                self.release()
+                return False
+            time.sleep(COOLDOWN)
+        if previous is not None and self.is_owner():
+            try:
+                self._write_token(previous)
+            except OSError:
+                pass
+        print("ERROR: Timed out waiting for previous instance to exit.")
+        return False
 
-
-def create_keyboard_listener(
-    key_publishers: Dict[str, Publisher],
-    pressed_key_names: Set[str],
-    flush_network_tables: Callable
-) -> keyboard.Listener:
-
-    return keyboard.Listener(
-        on_press=get_key_state_updater(
-            key_publishers,
-            pressed_key_names,
-            flush_network_tables,
-            True
-        ),
-        on_release=get_key_state_updater(
-            key_publishers,
-            pressed_key_names,
-            flush_network_tables,
-            False
-        ),
-    )
-
-
-def stop_keyboard_listener(
-    keyboard_listener: keyboard.Listener,
-    key_publishers: Dict[str, Publisher],
-    pressed_key_names: Set[str],
-    heartbeat_publisher: Publisher,
-    network_table_instance
-) -> None:
-
-    try:
-        keyboard_listener.stop()
-        keyboard_listener.join()
-    finally:
-        release_all_keys(key_publishers, pressed_key_names)
-        heartbeat_publisher.setBoolean(False)
-
-        if network_table_instance.isConnected():
-            network_table_instance.flush()
+    def release(self) -> None:
+        if self._file is None:
+            return
+        try:
+            if os.name == "nt":
+                import msvcrt
+                self._file.seek(0)
+                msvcrt.locking(self._file.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self._file.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        finally:
+            self._file.close()
+            self._file = None
 
 
-def track_keyboard_until_client_disconnect(
-    client: NetworkTableClient,
-    network_table_instance
-) -> None:
+def track_keyboard(client: NetworkTableClient, nt, guard: SingleInstanceGuard) -> None:
+    def pub_bool(topic: str):
+        return client.get_topic(topic).genericPublish("boolean", NT_OPTS)
 
-    key_publishers = create_key_publishers(client)
-    heartbeat_publisher = create_boolean_publisher(
-        client,
-        HEARTBEAT_TOPIC_NAME
-    )
+    key_pubs = {name: pub_bool(KEYS_PREFIX + name) for name in ALL_KEY_NAMES}
+    heartbeat_pub = pub_bool(HEARTBEAT_TOPIC)
+    enabled_sub = nt.getBooleanTopic(ENABLED_TOPIC).subscribe(False)
 
-    enabled_subscriber = (
-        network_table_instance
-        .getBooleanTopic(ENABLED_TOPIC_NAME)
-        .subscribe(False)
-    )
-
-    pressed_key_names: Set[str] = set()
-    keyboard_listener = None
+    pressed: set[str] = set()
+    listener: keyboard.Listener | None = None
     heartbeat = False
     was_connected = client.is_connected()
     listener_failed = False
 
-    release_all_keys(key_publishers, pressed_key_names)
-    heartbeat_publisher.setBoolean(False)
-    network_table_instance.flush()
+    def stop_and_reset() -> None:
+        nonlocal listener, heartbeat
+        try:
+            if listener is not None:
+                listener.stop()
+                listener.join()
+        finally:
+            listener = None
+            heartbeat = False
+            pressed.clear()
+            for pub in key_pubs.values():
+                pub.setBoolean(False)
+            heartbeat_pub.setBoolean(False)
+            if nt.isConnected():
+                nt.flush()
 
-    print(f"Published {len(key_publishers)} key topics.")
-    print("Waiting for keyboard to be enabled...")
+    def on_event(key, is_pressed: bool) -> None:
+        try:
+            name = get_key_name(key)
+            if name is None or is_pressed == (name in pressed):
+                return
+            (pressed.add if is_pressed else pressed.discard)(name)
+            key_pubs[name].setBoolean(is_pressed)
+            nt.flush()
+            if PRINT_KEY_CHANGES:
+                print(f"{name} {'pressed' if is_pressed else 'released'}")
+        except Exception:
+            traceback.print_exc()
+
+    stop_and_reset()
+    print(f"Published {len(key_pubs)} key topics. Waiting for keyboard to be enabled...")
 
     try:
-        while True:
+        while guard.is_owner():
             if not client.is_connected():
                 if was_connected:
                     print("NetworkTables disconnected.")
-
-                    if keyboard_listener is not None:
-                        try:
-                            stop_keyboard_listener(
-                                keyboard_listener,
-                                key_publishers,
-                                pressed_key_names,
-                                heartbeat_publisher,
-                                network_table_instance
-                            )
-                        except Exception:
-                            traceback.print_exc()
-
-                        keyboard_listener = None
-                    else:
-                        pressed_key_names.clear()
-
-                    heartbeat = False
+                    try:
+                        stop_and_reset()
+                    except Exception:
+                        traceback.print_exc()
                     was_connected = False
-
-                time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
+                time.sleep(COOLDOWN)
                 continue
 
             if not was_connected:
                 print("NetworkTables reconnected.")
-                release_all_keys(key_publishers, pressed_key_names)
-                heartbeat_publisher.setBoolean(False)
-                network_table_instance.flush()
-                heartbeat = False
+                stop_and_reset()
                 was_connected = True
 
-            enabled = enabled_subscriber.get()
-
-            if not enabled:
-                if keyboard_listener is not None:
-                    stop_keyboard_listener(
-                        keyboard_listener,
-                        key_publishers,
-                        pressed_key_names,
-                        heartbeat_publisher,
-                        network_table_instance
-                    )
-                    keyboard_listener = None
-                    heartbeat = False
+            if not enabled_sub.get():
+                if listener is not None:
+                    stop_and_reset()
                     print("Keyboard disabled.")
-
                 listener_failed = False
-
             elif listener_failed:
                 heartbeat = False
-                heartbeat_publisher.setBoolean(False)
-                network_table_instance.flush()
-
-            elif keyboard_listener is None:
-                keyboard_listener = create_keyboard_listener(
-                    key_publishers,
-                    pressed_key_names,
-                    network_table_instance.flush
+                heartbeat_pub.setBoolean(False)
+                nt.flush()
+            elif listener is None:
+                listener = keyboard.Listener(
+                    on_press=lambda k: on_event(k, True),
+                    on_release=lambda k: on_event(k, False),
                 )
-                keyboard_listener.start()
+                listener.start()
                 print("Keyboard enabled.")
-
-            elif not keyboard_listener.is_alive():
-                print(
-                    "ERROR: Keyboard listener stopped unexpectedly. "
-                    "Keyboard input is being disabled."
-                )
-
+            elif not listener.is_alive():
+                print("ERROR: Keyboard listener stopped. Disable and re-enable to retry.")
                 listener_failed = True
-                stop_keyboard_listener(
-                    keyboard_listener,
-                    key_publishers,
-                    pressed_key_names,
-                    heartbeat_publisher,
-                    network_table_instance
-                )
-                keyboard_listener = None
-                heartbeat = False
-
-                print(
-                    "Keyboard listener failure detected. "
-                    "Disable and re-enable keyboard input to retry."
-                )
-
+                stop_and_reset()
             else:
                 heartbeat = not heartbeat
-                heartbeat_publisher.setBoolean(heartbeat)
-                network_table_instance.flush()
+                heartbeat_pub.setBoolean(heartbeat)
+                nt.flush()
 
-            time.sleep(KEYBOARD_EVENT_CHECKING_COOLDOWN_SECONDS)
-
+            time.sleep(COOLDOWN)
     finally:
         print("Stopping keyboard tracking...")
-
-        if keyboard_listener is not None:
-            stop_keyboard_listener(
-                keyboard_listener,
-                key_publishers,
-                pressed_key_names,
-                heartbeat_publisher,
-                network_table_instance
-            )
-        else:
-            release_all_keys(key_publishers, pressed_key_names)
-            heartbeat_publisher.setBoolean(False)
-
-            if network_table_instance.isConnected():
-                network_table_instance.flush()
+        stop_and_reset()
 
 
-def run_keyboard_tracking_client(ip: str) -> None:
-    print(f"Connecting to {ip}...")
-
-    client = NetworkTableClient(ip, CLIENT_NAME)
-
-    try:
-        network_table_instance = client.connect()
-    except TimeoutError:
-        print(
-            f"Couldn't connect to {ip}. "
-            "Is the simulator or robot running, and is the address correct?"
-        )
+def main(ip: str) -> None:
+    guard = SingleInstanceGuard(INSTANCE_FILE, LOCK_FILE)
+    if not guard.acquire():
         return
-
     try:
-        track_keyboard_until_client_disconnect(
-            client,
-            network_table_instance
-        )
-    except KeyboardInterrupt:
-        pass
+        print(f"Connecting to {ip}...")
+        client = NetworkTableClient(ip, CLIENT_NAME)
+        try:
+            nt = client.connect()
+        except TimeoutError:
+            print(f"Couldn't connect to {ip}.")
+            return
+        try:
+            if guard.is_owner():
+                track_keyboard(client, nt, guard)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            client.terminate()
     finally:
-        client.terminate()
+        guard.release()
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Missing IP address argument.")
-        sys.exit(1)
-
-    run_keyboard_tracking_client(sys.argv[1])
+        sys.exit("Missing IP address argument.")
+    main(sys.argv[1])

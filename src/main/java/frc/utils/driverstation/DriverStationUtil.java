@@ -4,7 +4,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 
 public class DriverStationUtil {
 
-	private static boolean MatchStarted = false;
+	private static boolean hasMatchStarted = false;
 
 	public static final DriverStation.Alliance DEFAULT_ALLIANCE = DriverStation.Alliance.Red;
 
@@ -40,14 +40,14 @@ public class DriverStationUtil {
 		return !(DriverStation.isAutonomous() || DriverStation.isTest() || DriverStation.isDisabled());
 	}
 
-	public static void setMatchStarted() {
+	public static void setMatchStarted(boolean matchStarted) {
 		if (isMatch()) {
-			MatchStarted = true;
+			hasMatchStarted = matchStarted;
 		}
 	}
 
 	public static boolean isMatchStarted() {
-		return MatchStarted;
+		return hasMatchStarted;
 	}
 
 	public static boolean isTest() {

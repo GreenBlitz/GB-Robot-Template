@@ -38,6 +38,7 @@ public class RobotManager extends LoggedRobot {
 	private PathPlannerAutoWrapper autonomousCommand;
 	private int roborioCycles;
 	private String alertsMessage;
+	dwdwiahdiwhdiwa
 
 	public RobotManager() {
 		if (Robot.ROBOT_TYPE.isReplay()) {

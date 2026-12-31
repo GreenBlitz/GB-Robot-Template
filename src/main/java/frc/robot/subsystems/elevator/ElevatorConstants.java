@@ -6,10 +6,5 @@ public record ElevatorConstants(
 	double accelerationMetersPerSecondSquared,
 	double drumHeightMeters,
 	double drumRadiusMeters
-) {
+){}
 
-	public ElevatorConstants() {
-		this(0.0, 0.0, 0.0, 0.0, 0.0);
-	}
-
-}

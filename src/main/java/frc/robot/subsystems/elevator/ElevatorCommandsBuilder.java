@@ -6,6 +6,7 @@ import frc.utils.angle2d.Angle2d;
 import frc.utils.utilcommands.InitExecuteCommand;
 
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 public class ElevatorCommandsBuilder {
 
@@ -19,16 +20,16 @@ public class ElevatorCommandsBuilder {
 		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setPower(power)), "Set power to " + power);
 	}
 
-	public Command setPowerBySupplier(DoubleSupplier powerSupplier) {
-		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setPower(powerSupplier.getAsDouble())), "Set power by Supplier");
+	public Command setPowerBySupplier(Supplier<Double> powerSupplier) {
+		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setPower(powerSupplier.get())), "Set power by Supplier");
 	}
 
 	public Command setVoltage(double voltage) {
 		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setVoltage(voltage)), "Set voltage to " + voltage);
 	}
 
-	public Command setVoltageBySupplier(DoubleSupplier voltageSupplier) {
-		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setVoltage(voltageSupplier.getAsDouble())), "Set voltage by Supplier");
+	public Command setVoltageBySupplier(Supplier<Double> voltageSupplier) {
+		return elevator.asSubsystemCommand(new RunCommand(() -> elevator.setVoltage(voltageSupplier.get())), "Set voltage by Supplier");
 	}
 
 	public Command setTargetPositionMeters(double targetPositionMeters) {

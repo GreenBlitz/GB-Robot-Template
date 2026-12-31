@@ -9,9 +9,9 @@ public record ElevatorSimulationConstants(
 	double drumRadiusMeters,
 	double minHeightMeters,
 	double maxHeightMeters,
-	boolean simulateGravity,
 	double startingHeightMeters,
-	double momentOfInertiaKgMeterSquared
-) {
+	double momentOfInertiaKgMeterSquared,
+	boolean simulateGravity
+	) {
 
 }

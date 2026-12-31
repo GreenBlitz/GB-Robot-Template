@@ -33,8 +33,8 @@ public class TalonFXElevatorBuilder {
 	private SysIdRoutine.Config sysConfig = new SysIdRoutine.Config();
 	private double arbitraryFeedForward = 0;
 	private ElevatorSimulationConstants SimulationConstants;
-	private TalonFXConfiguration config = new TalonFXConfiguration();
-	private final ElevatorConstants elevatorConstants = new ElevatorConstants();
+	private final TalonFXConfiguration config;
+	private ElevatorConstants elevatorConstants;
 
 	public TalonFXElevatorBuilder(TalonFXConfiguration config) {
 		this.config = config;
@@ -51,7 +51,7 @@ public class TalonFXElevatorBuilder {
 	}
 
 	public TalonFXElevatorBuilder withStatorCurrentLimit(double limit) {
-		config.CurrentLimits.withStatorCurrentLimitEnable(true);
+		config.CurrentLimits.StatorCurrentLimitEnable = true;
 		config.CurrentLimits.StatorCurrentLimit = limit;
 		return this;
 	}
@@ -117,18 +117,12 @@ public class TalonFXElevatorBuilder {
 		double kg,
 		double minimumHeightMeters,
 		double cruiseVelocityMetersPerSecond,
-		double accelerationMetersPerSecondSquared
+		double maxAccelerationMetersPerSecondSquared
 	) {
 		TalonFXMotor motor = buildMotor(id, logPath);
 		ElevatorMotorSignals signals = buildSignals(motor);
-		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder.buildMotionMagicRequest(
-			new MotionMagicVoltage(signals.position().getLatestValue().getRotations()),
-			arbitraryFeedForward,
-			enableFOC
-		);
-
-		Phoenix6MotionMagicRequest motionMagicRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
-			new DynamicMotionMagicVoltage(minimumHeightMeters, cruiseVelocityMetersPerSecond, accelerationMetersPerSecondSquared),
+		Phoenix6DynamicMotionMagicRequest motionMagicRequest = Phoenix6RequestBuilder.buildDynamicMotionMagicRequest(
+			new DynamicMotionMagicVoltage(minimumHeightMeters, cruiseVelocityMetersPerSecond, maxAccelerationMetersPerSecondSquared),
 			arbitraryFeedForward,
 			enableFOC
 		);
@@ -137,8 +131,8 @@ public class TalonFXElevatorBuilder {
 			motor,
 			signals,
 			buildVoltageRequest(),
-			kg,
-			(IDynamicMotionMagicRequest) motionMagicRequest
+			motionMagicRequest,
+			kg
 		);
 	}
 
@@ -152,7 +146,7 @@ public class TalonFXElevatorBuilder {
 			id,
 			followerConfig,
 			sysConfig,
-			buildSimulation(SimulationConstants, followerConfig, config.Feedback.RotorToSensorRatio * config.Feedback.SensorToMechanismRatio)
+			buildSimulation(SimulationConstants, followerConfig)
 		);
 		motor.getDevice().getConfigurator().apply(config);
 		return motor;
@@ -177,8 +171,7 @@ public class TalonFXElevatorBuilder {
 
 	private ElevatorSimulation buildSimulation(
 		ElevatorSimulationConstants simulationConstants,
-		TalonFXFollowerConfig followerConfigs,
-		double gearing
+		TalonFXFollowerConfig followerConfigs
 	) {
 		if (simulationConstants == null || followerConfigs == null) {
 			return null;
@@ -188,7 +181,7 @@ public class TalonFXElevatorBuilder {
 				LinearSystemId.createDCMotorSystem(
 					DCMotor.getKrakenX60Foc(followerConfigs.followerIDs.length + 1),
 					simulationConstants.momentOfInertiaKgMeterSquared(),
-					gearing
+					SimulationConstants.gearing()
 				),
 				DCMotor.getKrakenX60(followerConfigs.followerIDs.length + 1),
 				simulationConstants.minHeightMeters(),
@@ -204,9 +197,8 @@ public class TalonFXElevatorBuilder {
 	private Elevator buildElevator(String logPath, Phoenix6DeviceID id, double kg, Angle2d minimumPosition) {
 		TalonFXMotor motor = buildMotor(id, logPath);
 		ElevatorMotorSignals signals = buildSignals(motor);
-		Phoenix6FeedForwardRequest positionRequest = Phoenix6RequestBuilder
+		Phoenix6VelocityPositionRequest positionRequest = Phoenix6RequestBuilder
 			.buildVelocityPositionRequest(new PositionVoltage(minimumPosition.getRotations()), arbitraryFeedForward, enableFOC);
-
 		return new Elevator(logPath, motor, signals, positionRequest, buildVoltageRequest(), kg);
 	}
 

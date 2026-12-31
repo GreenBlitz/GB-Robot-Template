@@ -6,7 +6,7 @@ import frc.utils.angle2d.Angle2d;
 
 public class VelocityPositionElevatorCommandsBuilder extends ElevatorCommandsBuilder {
 
-	VelocityPositionElevator elevator;
+	private final VelocityPositionElevator elevator;
 
 	public VelocityPositionElevatorCommandsBuilder(VelocityPositionElevator elevator) {
 		super(elevator);
@@ -16,13 +16,7 @@ public class VelocityPositionElevatorCommandsBuilder extends ElevatorCommandsBui
 	public Command setPositionVelocity(Angle2d targetPosition, Angle2d targetVelocity) {
 		return elevator.asSubsystemCommand(
 			new InstantCommand(() -> setPositionVelocity(targetPosition, targetVelocity)),
-			"set Position Velocity to" + targetPosition + "at" + targetVelocity + "speed"
+			"set Position Velocity to" + targetPosition.getRotations() + "Rotations at" + targetVelocity + "meter per second"
 		);
 	}
-
-	public Command setTargetPosition(Angle2d targetPosition) {
-		return elevator
-			.asSubsystemCommand(new InstantCommand(() -> setTargetPosition(targetPosition)), "set target position to" + targetPosition);
-	}
-
 }

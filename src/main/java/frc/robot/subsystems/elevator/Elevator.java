@@ -8,7 +8,7 @@ import frc.utils.angle2d.Angle2d;
 
 public class Elevator extends GBSubsystem {
 
-	public final ControllableMotor motor;
+	protected final ControllableMotor motor;
 	private ElevatorConstants elevatorConstants = new ElevatorConstants();
 	private final ElevatorMotorSignals signals;
 	private final IFeedForwardRequest positionRequest;
@@ -45,8 +45,7 @@ public class Elevator extends GBSubsystem {
 	}
 
 	public void setPosition(double positionMeters) {
-		Angle2d convertedPosition = convertMetersToRotations(positionMeters);
-		motor.resetPosition(convertedPosition);
+		motor.resetPosition(convertMetersToRotations(positionMeters));
 	}
 
 	public void setBrake(boolean brake) {

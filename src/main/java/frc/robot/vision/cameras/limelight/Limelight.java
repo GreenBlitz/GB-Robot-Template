@@ -81,6 +81,7 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 				true
 			)
 		);
+		
 		AlertManager
 			.addAlert(new PeriodicAlert(Alert.AlertType.WARNING, name + "/Disconnected", () -> !inputs.hardwareInputs().connected, true));
 

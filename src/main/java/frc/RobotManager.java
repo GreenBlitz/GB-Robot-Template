@@ -78,7 +78,7 @@ public class RobotManager extends LoggedRobot {
 	public void autonomousInit() {
 		// robot.getRobotCommander().getSuperstructure().setIsSubsystemRunningIndependently(true);
 		// robot.getSwerve().getCommandsBuilder().setIsSubsystemRunningIndependently(true);
-
+		DriverStationUtil.setMatchStarted();
 		if (autonomousCommand == null) {
 			this.autonomousCommand = robot.getAutonomousCommand();
 		}

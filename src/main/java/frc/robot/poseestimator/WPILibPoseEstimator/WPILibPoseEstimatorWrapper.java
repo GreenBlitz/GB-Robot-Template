@@ -15,6 +15,7 @@ import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.OdometryData;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.buffers.RingBuffer.RingBuffer;
+import frc.utils.driverstation.DriverStationUtil;
 import frc.utils.math.StatisticsMath;
 import frc.utils.pose.PoseUtil;
 import org.littletonrobotics.junction.Logger;
@@ -209,7 +210,16 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		);
 	}
 
+	private boolean visionObservationLifetimeFilter(RobotPoseObservation observation) {
+		return PoseUtil.getObservationAgeSeconds(observation)
+			<= WPILibPoseEstimatorConstants.VISION_OBSERVATION_LIFETIME_BEFORE_CALIBRATED_YAW_SECONDS
+			|| isIMUOffsetCalibrated;
+	}
+
 	private void updateVision(RobotPoseObservation visionRobotPoseObservation) {
+		if (!visionObservationLifetimeFilter(visionRobotPoseObservation)) {
+			return;
+		}
 		addVisionMeasurement(visionRobotPoseObservation);
 
 		getEstimatedPoseToIMUYawDifference(
@@ -218,7 +228,7 @@ public class WPILibPoseEstimatorWrapper implements IPoseEstimator {
 		).ifPresent(yawDifference -> {
 			poseToIMUYawDifferenceBuffer.insert(yawDifference);
 
-			if (!isIMUOffsetCalibrated) {
+			if (!isIMUOffsetCalibrated || !DriverStationUtil.getHasMatchStarted()) {
 				updateIsIMUOffsetCalibrated();
 			}
 		});

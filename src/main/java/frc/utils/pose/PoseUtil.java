@@ -4,13 +4,19 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import frc.robot.vision.RobotPoseObservation;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.ToleranceMath;
+import frc.utils.time.TimeUtil;
 
 public class PoseUtil {
 
 	public static boolean isAccelerationDetectingCollision(Translation2d imuAccelerationG, double minimumIMUAccelerationG) {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
+	}
+
+	public static double getObservationAgeSeconds(RobotPoseObservation observation) {
+		return TimeUtil.getCurrentTimeSeconds() - observation.timestampSeconds();
 	}
 
 	public static boolean isRobotTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {

@@ -39,4 +39,6 @@ public class WPILibPoseEstimatorConstants {
 
 	public static double MAXIMUM_NEGLIGIBLE_VECTOR_NORM = 1e-6;
 
+	public static final double VISION_OBSERVATION_LIFETIME_BEFORE_CALIBRATED_YAW_SECONDS = 10;
+
 }

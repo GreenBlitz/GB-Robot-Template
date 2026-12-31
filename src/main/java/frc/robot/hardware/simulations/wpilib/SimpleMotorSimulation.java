@@ -1,8 +1,8 @@
 package frc.robot.hardware.simulations.wpilib;
 
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
+import org.wpilib.simulation.DCMotorSim;
 
 public class SimpleMotorSimulation implements WPILibMechanismSimulation {
 
@@ -14,12 +14,12 @@ public class SimpleMotorSimulation implements WPILibMechanismSimulation {
 
 	@Override
 	public Angle2d getMechanismPosition() {
-		return Angle2d.fromRadians(motorSimulation.getAngularPositionRad());
+		return Angle2d.fromRadians(motorSimulation.getAngularPosition());
 	}
 
 	@Override
 	public Angle2d getMechanismVelocityAPS() {
-		return Angle2d.fromRadians(motorSimulation.getAngularVelocityRadPerSec());
+		return Angle2d.fromRadians(motorSimulation.getAngularVelocity());
 	}
 
 	@Override

@@ -1,16 +1,15 @@
 package frc.utils.auto;
 
 import com.pathplanner.lib.path.PathPlannerPath;
-import edu.wpi.first.wpilibj.Filesystem;
 import frc.robot.autonomous.AutonomousConstants;
 import frc.utils.alerts.Alert;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import org.wpilib.system.Filesystem;
 
 public class PathHelper {
 

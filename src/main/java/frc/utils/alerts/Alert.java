@@ -6,10 +6,8 @@ import org.littletonrobotics.junction.Logger;
 public class Alert {
 
 	public enum AlertType {
-
 		ERROR,
 		WARNING;
-
 	}
 
 	private static final String ALERT_LOG_PATH = "Alerts";

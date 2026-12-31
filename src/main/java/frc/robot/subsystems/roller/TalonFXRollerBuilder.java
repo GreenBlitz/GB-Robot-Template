@@ -6,26 +6,24 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.InvertedValue;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import edu.wpi.first.wpilibj.simulation.FlywheelSim;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
-import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
-import frc.robot.hardware.simulations.MechanismSimulation;
-import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
-import frc.robot.hardware.simulations.wpilib.SimpleMotorSimulation;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
 import frc.robot.hardware.phoenix6.request.Phoenix6FeedForwardRequest;
 import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
+import frc.robot.hardware.phoenix6.signal.Phoenix6AngleSignal;
 import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
+import frc.robot.hardware.simulations.MechanismSimulation;
+import frc.robot.hardware.simulations.wpilib.FlywheelSimulation;
 import frc.utils.AngleUnit;
 import frc.utils.angle2d.Angle2d;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.simulation.FlywheelSim;
 
 public class TalonFXRollerBuilder {
 
@@ -144,13 +142,7 @@ public class TalonFXRollerBuilder {
 		DCMotor gearbox = DCMotor.getKrakenX60(followerConfig.followerIDs.length + 1);
 		double gearing = config.Feedback.SensorToMechanismRatio * config.Feedback.RotorToSensorRatio;
 		double momentOfInertia = simulationConstants.momentOfInertiaKgMeterSquared();
-
-		return switch (simulationConstants.rollerType()) {
-			case FLYWHEEL ->
-				new FlywheelSimulation(new FlywheelSim(LinearSystemId.createFlywheelSystem(gearbox, momentOfInertia, gearing), gearbox));
-			case SIMPLE ->
-				new SimpleMotorSimulation(new DCMotorSim(LinearSystemId.createDCMotorSystem(gearbox, momentOfInertia, gearing), gearbox));
-		};
+		return new FlywheelSimulation(new FlywheelSim(Models.flywheelFromPhysicalConstants(gearbox, momentOfInertia, gearing), gearbox));
 	}
 
 	private Phoenix6Request<Double> buildVoltageRequest() {

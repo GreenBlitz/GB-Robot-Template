@@ -2,9 +2,7 @@ package frc.robot.vision.cameras.limelight;
 
 import frc.robot.vision.DetectedObjectType;
 import frc.utils.alerts.Alert;
-
 import java.util.Optional;
-
 
 public enum LimelightPipeline {
 

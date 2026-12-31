@@ -1,7 +1,7 @@
 package frc.robot.subsystems.swerve.module;
 
-import frc.utils.angle2d.Angle2d;
 import frc.utils.Conversions;
+import frc.utils.angle2d.Angle2d;
 
 public class ModuleUtil {
 
@@ -29,7 +29,6 @@ public class ModuleUtil {
 		NONE("NONE (Target states are not being used)"),
 		CUSTOM("CUSTOM (Target states are not being used)"),
 		TARGET_STATE("TARGET_STATE");
-
 
 		private final String toLog;
 
@@ -60,7 +59,6 @@ public class ModuleUtil {
 		double power = velocityPerSecond.getRotations() / maxVelocityPerSecond.getRotations();
 		return Conversions.compensatedPowerToVoltage(power, voltageCompensationSaturation);
 	}
-
 
 	/**
 	 * When the steer motor moves, the drive motor moves as well due to the coupling. This will affect the current position of the drive motor,

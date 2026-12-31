@@ -1,7 +1,7 @@
 package frc.joysticks;
 
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.utils.math.ToleranceMath;
+import org.wpilib.command2.button.Trigger;
 
 public class Axis {
 

@@ -3,7 +3,6 @@ package frc.robot.hardware.signal.supplied;
 import frc.robot.hardware.signal.DoubleSignal;
 import frc.utils.TimedValue;
 import frc.utils.time.TimeUtil;
-
 import java.util.function.Supplier;
 
 public class SuppliedDoubleSignal extends DoubleSignal {

@@ -2,7 +2,6 @@ package frc.robot.hardware.phoenix6.request;
 
 import com.ctre.phoenix6.controls.ControlRequest;
 import frc.robot.hardware.interfaces.IRequest;
-
 import java.util.function.Consumer;
 
 public class Phoenix6Request<T> implements IRequest<T> {

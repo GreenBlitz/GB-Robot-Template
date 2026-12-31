@@ -2,30 +2,16 @@
 
 package frc.utils.limelight;
 
-import edu.wpi.first.networktables.DoubleArrayEntry;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.TimestampedDoubleArray;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation2d;
+import io.avaje.jsonb.Json;
+import io.avaje.jsonb.Jsonb;
+import org.wpilib.net.PortForwarder;
+import org.wpilib.math.geometry.*;
+import org.wpilib.math.util.Units;
+import org.wpilib.networktables.*;
 
 import java.util.Arrays;
 import java.util.Map;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonFormat.Shape;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.concurrent.ConcurrentHashMap;
-import edu.wpi.first.net.PortForwarder;
 
 /**
  * LimelightHelpers provides static methods and classes for interfacing with Limelight vision cameras in FRC. This library supports all Limelight
@@ -40,19 +26,19 @@ public class LimelightHelpers {
 	 */
 	public static class LimelightTarget_Retro {
 
-		@JsonProperty("t6c_ts")
+		@Json.Property("t6c_ts")
 		private double[] cameraPose_TargetSpace;
 
-		@JsonProperty("t6r_fs")
+		@Json.Property("t6r_fs")
 		private double[] robotPose_FieldSpace;
 
-		@JsonProperty("t6r_ts")
+		@Json.Property("t6r_ts")
 		private double[] robotPose_TargetSpace;
 
-		@JsonProperty("t6t_cs")
+		@Json.Property("t6t_cs")
 		private double[] targetPose_CameraSpace;
 
-		@JsonProperty("t6t_rs")
+		@Json.Property("t6t_rs")
 		private double[] targetPose_RobotSpace;
 
 		public Pose3d getCameraPose_TargetSpace() {
@@ -95,28 +81,28 @@ public class LimelightHelpers {
 			return toPose2D(targetPose_RobotSpace);
 		}
 
-		@JsonProperty("ta")
+		@Json.Property("ta")
 		public double ta;
 
-		@JsonProperty("tx")
+		@Json.Property("tx")
 		public double tx;
 
-		@JsonProperty("ty")
+		@Json.Property("ty")
 		public double ty;
 
-		@JsonProperty("txp")
+		@Json.Property("txp")
 		public double tx_pixels;
 
-		@JsonProperty("typ")
+		@Json.Property("typ")
 		public double ty_pixels;
 
-		@JsonProperty("tx_nocross")
+		@Json.Property("tx_nocross")
 		public double tx_nocrosshair;
 
-		@JsonProperty("ty_nocross")
+		@Json.Property("ty_nocross")
 		public double ty_nocrosshair;
 
-		@JsonProperty("ts")
+		@Json.Property("ts")
 		public double ts;
 
 		public LimelightTarget_Retro() {
@@ -134,25 +120,25 @@ public class LimelightHelpers {
 	 */
 	public static class LimelightTarget_Fiducial {
 
-		@JsonProperty("fID")
+		@Json.Property("fID")
 		public double fiducialID;
 
-		@JsonProperty("fam")
+		@Json.Property("fam")
 		public String fiducialFamily;
 
-		@JsonProperty("t6c_ts")
+		@Json.Property("t6c_ts")
 		private double[] cameraPose_TargetSpace;
 
-		@JsonProperty("t6r_fs")
+		@Json.Property("t6r_fs")
 		private double[] robotPose_FieldSpace;
 
-		@JsonProperty("t6r_ts")
+		@Json.Property("t6r_ts")
 		private double[] robotPose_TargetSpace;
 
-		@JsonProperty("t6t_cs")
+		@Json.Property("t6t_cs")
 		private double[] targetPose_CameraSpace;
 
-		@JsonProperty("t6t_rs")
+		@Json.Property("t6t_rs")
 		private double[] targetPose_RobotSpace;
 
 		public Pose3d getCameraPose_TargetSpace() {
@@ -195,28 +181,28 @@ public class LimelightHelpers {
 			return toPose2D(targetPose_RobotSpace);
 		}
 
-		@JsonProperty("ta")
+		@Json.Property("ta")
 		public double ta;
 
-		@JsonProperty("tx")
+		@Json.Property("tx")
 		public double tx;
 
-		@JsonProperty("ty")
+		@Json.Property("ty")
 		public double ty;
 
-		@JsonProperty("txp")
+		@Json.Property("txp")
 		public double tx_pixels;
 
-		@JsonProperty("typ")
+		@Json.Property("typ")
 		public double ty_pixels;
 
-		@JsonProperty("tx_nocross")
+		@Json.Property("tx_nocross")
 		public double tx_nocrosshair;
 
-		@JsonProperty("ty_nocross")
+		@Json.Property("ty_nocross")
 		public double ty_nocrosshair;
 
-		@JsonProperty("ts")
+		@Json.Property("ts")
 		public double ts;
 
 		public LimelightTarget_Fiducial() {
@@ -237,37 +223,37 @@ public class LimelightHelpers {
 		/**
 		 * Barcode family type (e.g. "QR", "DataMatrix", etc.)
 		 */
-		@JsonProperty("fam")
+		@Json.Property("fam")
 		public String family;
 
 		/**
 		 * Gets the decoded data content of the barcode
 		 */
-		@JsonProperty("data")
+		@Json.Property("data")
 		public String data;
 
-		@JsonProperty("txp")
+		@Json.Property("txp")
 		public double tx_pixels;
 
-		@JsonProperty("typ")
+		@Json.Property("typ")
 		public double ty_pixels;
 
-		@JsonProperty("tx")
+		@Json.Property("tx")
 		public double tx;
 
-		@JsonProperty("ty")
+		@Json.Property("ty")
 		public double ty;
 
-		@JsonProperty("tx_nocross")
+		@Json.Property("tx_nocross")
 		public double tx_nocrosshair;
 
-		@JsonProperty("ty_nocross")
+		@Json.Property("ty_nocross")
 		public double ty_nocrosshair;
 
-		@JsonProperty("ta")
+		@Json.Property("ta")
 		public double ta;
 
-		@JsonProperty("pts")
+		@Json.Property("pts")
 		public double[][] corners;
 
 		public LimelightTarget_Barcode() {}
@@ -283,28 +269,28 @@ public class LimelightHelpers {
 	 */
 	public static class LimelightTarget_Classifier {
 
-		@JsonProperty("class")
+		@Json.Property("class")
 		public String className;
 
-		@JsonProperty("classID")
+		@Json.Property("classID")
 		public double classID;
 
-		@JsonProperty("conf")
+		@Json.Property("conf")
 		public double confidence;
 
-		@JsonProperty("zone")
+		@Json.Property("zone")
 		public double zone;
 
-		@JsonProperty("tx")
+		@Json.Property("tx")
 		public double tx;
 
-		@JsonProperty("txp")
+		@Json.Property("txp")
 		public double tx_pixels;
 
-		@JsonProperty("ty")
+		@Json.Property("ty")
 		public double ty;
 
-		@JsonProperty("typ")
+		@Json.Property("typ")
 		public double ty_pixels;
 
 		public LimelightTarget_Classifier() {}
@@ -316,34 +302,34 @@ public class LimelightHelpers {
 	 */
 	public static class LimelightTarget_Detector {
 
-		@JsonProperty("class")
+		@Json.Property("class")
 		public String className;
 
-		@JsonProperty("classID")
+		@Json.Property("classID")
 		public double classID;
 
-		@JsonProperty("conf")
+		@Json.Property("conf")
 		public double confidence;
 
-		@JsonProperty("ta")
+		@Json.Property("ta")
 		public double ta;
 
-		@JsonProperty("tx")
+		@Json.Property("tx")
 		public double tx;
 
-		@JsonProperty("ty")
+		@Json.Property("ty")
 		public double ty;
 
-		@JsonProperty("txp")
+		@Json.Property("txp")
 		public double tx_pixels;
 
-		@JsonProperty("typ")
+		@Json.Property("typ")
 		public double ty_pixels;
 
-		@JsonProperty("tx_nocross")
+		@Json.Property("tx_nocross")
 		public double tx_nocrosshair;
 
-		@JsonProperty("ty_nocross")
+		@Json.Property("ty_nocross")
 		public double ty_nocrosshair;
 
 		public LimelightTarget_Detector() {}
@@ -355,22 +341,22 @@ public class LimelightHelpers {
 	 */
 	public static class HardwareReport {
 
-		@JsonProperty("cid")
+		@Json.Property("cid")
 		public String cameraId;
 
-		@JsonProperty("cpu")
+		@Json.Property("cpu")
 		public double cpuUsage;
 
-		@JsonProperty("dfree")
+		@Json.Property("dfree")
 		public double diskFree;
 
-		@JsonProperty("dtot")
+		@Json.Property("dtot")
 		public double diskTotal;
 
-		@JsonProperty("ram")
+		@Json.Property("ram")
 		public double ramUsage;
 
-		@JsonProperty("temp")
+		@Json.Property("temp")
 		public double temperature;
 
 		public HardwareReport() {}
@@ -382,13 +368,13 @@ public class LimelightHelpers {
 	 */
 	public static class IMUResults {
 
-		@JsonProperty("data")
+		@Json.Property("data")
 		public double[] data;
 
-		@JsonProperty("quat")
+		@Json.Property("quat")
 		public double[] quaternion;
 
-		@JsonProperty("yaw")
+		@Json.Property("yaw")
 		public double yaw;
 
 		// Parsed from data array
@@ -430,22 +416,22 @@ public class LimelightHelpers {
 	 */
 	public static class RewindStats {
 
-		@JsonProperty("bufferUsage")
+		@Json.Property("bufferUsage")
 		public double bufferUsage;
 
-		@JsonProperty("enabled")
+		@Json.Property("enabled")
 		public int enabled;
 
-		@JsonProperty("flushing")
+		@Json.Property("flushing")
 		public int flushing;
 
-		@JsonProperty("frameCount")
+		@Json.Property("frameCount")
 		public int frameCount;
 
-		@JsonProperty("latpen")
+		@Json.Property("latpen")
 		public int latencyPenalty;
 
-		@JsonProperty("storedSeconds")
+		@Json.Property("storedSeconds")
 		public double storedSeconds;
 
 		public RewindStats() {}
@@ -459,97 +445,96 @@ public class LimelightHelpers {
 
 		public String error;
 
-		@JsonProperty("pID")
+		@Json.Property("pID")
 		public double pipelineID;
 
-		@JsonProperty("tl")
+		@Json.Property("tl")
 		public double latency_pipeline;
 
-		@JsonProperty("cl")
+		@Json.Property("cl")
 		public double latency_capture;
 
 		public double latency_jsonParse;
 
-		@JsonProperty("ts")
+		@Json.Property("ts")
 		public double timestamp_LIMELIGHT_publish;
 
-		@JsonProperty("ts_rio")
+		@Json.Property("ts_rio")
 		public double timestamp_RIOFPGA_capture;
 
-		@JsonProperty("ts_nt")
+		@Json.Property("ts_nt")
 		public long timestamp_nt;
 
-		@JsonProperty("ts_sys")
+		@Json.Property("ts_sys")
 		public long timestamp_sys;
 
-		@JsonProperty("ts_us")
+		@Json.Property("ts_us")
 		public long timestamp_us;
 
-		@JsonProperty("v")
-		@JsonFormat(shape = Shape.NUMBER)
+		@Json.Property("v")
 		public boolean valid;
 
-		@JsonProperty("pTYPE")
+		@Json.Property("pTYPE")
 		public String pipelineType;
 
-		@JsonProperty("tx")
+		@Json.Property("tx")
 		public double tx;
 
-		@JsonProperty("ty")
+		@Json.Property("ty")
 		public double ty;
 
-		@JsonProperty("txnc")
+		@Json.Property("txnc")
 		public double tx_nocrosshair;
 
-		@JsonProperty("tync")
+		@Json.Property("tync")
 		public double ty_nocrosshair;
 
-		@JsonProperty("ta")
+		@Json.Property("ta")
 		public double ta;
 
-		@JsonProperty("botpose")
+		@Json.Property("botpose")
 		public double[] botpose;
 
-		@JsonProperty("botpose_wpired")
+		@Json.Property("botpose_wpired")
 		public double[] botpose_wpired;
 
-		@JsonProperty("botpose_wpiblue")
+		@Json.Property("botpose_wpiblue")
 		public double[] botpose_wpiblue;
 
-		@JsonProperty("botpose_tagcount")
+		@Json.Property("botpose_tagcount")
 		public double botpose_tagcount;
 
-		@JsonProperty("botpose_span")
+		@Json.Property("botpose_span")
 		public double botpose_span;
 
-		@JsonProperty("botpose_avgdist")
+		@Json.Property("botpose_avgdist")
 		public double botpose_avgdist;
 
-		@JsonProperty("botpose_avgarea")
+		@Json.Property("botpose_avgarea")
 		public double botpose_avgarea;
 
-		@JsonProperty("botpose_orb")
+		@Json.Property("botpose_orb")
 		public double[] botpose_orb;
 
-		@JsonProperty("botpose_orb_wpiblue")
+		@Json.Property("botpose_orb_wpiblue")
 		public double[] botpose_orb_wpiblue;
 
-		@JsonProperty("botpose_orb_wpired")
+		@Json.Property("botpose_orb_wpired")
 		public double[] botpose_orb_wpired;
 
-		@JsonProperty("t6c_rs")
+		@Json.Property("t6c_rs")
 		public double[] camerapose_robotspace;
 
-		@JsonProperty("hw")
+		@Json.Property("hw")
 		public HardwareReport hardware;
 
-		@JsonProperty("imu")
+		@Json.Property("imu")
 		public IMUResults imuResults;
 
-		@JsonProperty("rewind")
+		@Json.Property("rewind")
 		public RewindStats rewindStats;
 
-		@JsonProperty("PythonOut")
+		@Json.Property("PythonOut")
 		public double[] pythonOutput;
 
 		public Pose3d getBotPose3d() {
@@ -576,19 +561,19 @@ public class LimelightHelpers {
 			return toPose2D(botpose_wpiblue);
 		}
 
-		@JsonProperty("Retro")
+		@Json.Property("Retro")
 		public LimelightTarget_Retro[] targets_Retro;
 
-		@JsonProperty("Fiducial")
+		@Json.Property("Fiducial")
 		public LimelightTarget_Fiducial[] targets_Fiducials;
 
-		@JsonProperty("Classifier")
+		@Json.Property("Classifier")
 		public LimelightTarget_Classifier[] targets_Classifier;
 
-		@JsonProperty("Detector")
+		@Json.Property("Detector")
 		public LimelightTarget_Detector[] targets_Detector;
 
-		@JsonProperty("Barcode")
+		@Json.Property("Barcode")
 		public LimelightTarget_Barcode[] targets_Barcode;
 
 		public LimelightResults() {
@@ -761,7 +746,7 @@ public class LimelightHelpers {
 	}
 
 
-	private static ObjectMapper mapper;
+	private static final Jsonb jsonb = Jsonb.builder().build();
 
 	/**
 	 * Print JSON Parse time to the console in milliseconds
@@ -1115,7 +1100,7 @@ public class LimelightHelpers {
 	}
 
 
-	/////
+	//
 
 	/**
 	 * Does the Limelight have a valid target?
@@ -1893,21 +1878,18 @@ public class LimelightHelpers {
 	public static LimelightResults getLatestResults(String limelightName) {
 		long start = System.nanoTime();
 		LimelightHelpers.LimelightResults results = new LimelightHelpers.LimelightResults();
-		if (mapper == null) {
-			mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-		}
 
 		try {
 			String jsonString = getJSONDump(limelightName);
 			if (jsonString == null || jsonString.isEmpty() || jsonString.isBlank()) {
 				results.error = "lljson error: empty json";
 			} else {
-				results = mapper.readValue(jsonString, LimelightResults.class);
+				results = jsonb.type(LimelightResults.class).fromJson(jsonString);
 				if (results.imuResults != null) {
 					results.imuResults.parseDataArray();
 				}
 			}
-		} catch (JsonProcessingException e) {
+		} catch (Exception e) {
 			results.error = "lljson error: " + e.getMessage();
 		}
 

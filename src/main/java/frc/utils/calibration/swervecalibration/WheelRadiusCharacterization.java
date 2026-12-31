@@ -7,15 +7,14 @@
 
 package frc.utils.calibration.swervecalibration;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj2.command.Command;
 import frc.constants.MathConstants;
 import frc.robot.subsystems.GBSubsystem;
 import frc.utils.angle2d.Angle2d;
-import org.littletonrobotics.junction.Logger;
-
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.Command;
+import org.wpilib.math.util.MathUtil;
 
 public class WheelRadiusCharacterization extends Command {
 

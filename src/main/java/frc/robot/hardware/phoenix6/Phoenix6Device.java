@@ -8,9 +8,8 @@ import frc.robot.hardware.phoenix6.signal.SignalGetter;
 import frc.utils.alerts.Alert;
 import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
-import org.littletonrobotics.junction.Logger;
-
 import java.util.LinkedList;
+import org.littletonrobotics.junction.Logger;
 
 public abstract class Phoenix6Device implements IDevice {
 

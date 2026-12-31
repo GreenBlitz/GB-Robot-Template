@@ -1,26 +1,25 @@
 package frc.robot.vision.cameras.limelight;
 
-import edu.wpi.first.math.geometry.*;
 import frc.robot.vision.DetectedObjectObservation;
 import frc.robot.vision.RobotPoseObservation;
 import frc.robot.vision.cameras.limelight.inputs.LimelightInputsSet;
+import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.robot.vision.interfaces.ObjectDetector;
 import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
-import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.utils.Conversions;
+import frc.utils.Filter;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.limelight.LimelightHelpers;
-import frc.utils.Filter;
 import frc.utils.limelight.LimelightHelpersAdditions;
 import frc.utils.math.StandardDeviations2D;
 import frc.utils.time.TimeUtil;
-import org.littletonrobotics.junction.Logger;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.math.geometry.*;
 
 public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, OrientationRequiringRobotPoseSupplier {
 
@@ -107,7 +106,6 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 		if (pipeline.isColorDetecting()) {
 			colorDetections.clear();
 
-			inputs.colorDetectionInputs().target2dValues = LimelightTarget2dValues.fromArray(LimelightHelpers.getT2DArray(name));
 			inputs.colorDetectionInputs().rawTargets = LimelightHelpers.getRawTargets(name);
 			Logger.processInputs(logPath + "/colorDetectionInputs", inputs.colorDetectionInputs());
 
@@ -335,11 +333,11 @@ public class Limelight implements ObjectDetector, IndependentRobotPoseSupplier, 
 	}
 
 	private static boolean doesObservationExist(DetectedObjectObservation detectedObjectObservation) {
-		return !detectedObjectObservation.robotRelativeObjectTranslation().equals(Translation3d.kZero);
+		return !detectedObjectObservation.robotRelativeObjectTranslation().equals(Translation3d.ZERO);
 	}
 
 	private static boolean doesObservationExist(RobotPoseObservation robotPoseObservation) {
-		return !robotPoseObservation.robotPose().equals(Pose2d.kZero);
+		return !robotPoseObservation.robotPose().equals(Pose2d.ZERO);
 	}
 
 }

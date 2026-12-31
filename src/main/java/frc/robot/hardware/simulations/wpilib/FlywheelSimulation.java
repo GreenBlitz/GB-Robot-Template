@@ -1,8 +1,8 @@
 package frc.robot.hardware.simulations.wpilib;
 
-import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.time.TimeUtil;
+import org.wpilib.simulation.FlywheelSim;
 
 public class FlywheelSimulation implements WPILibMechanismSimulation {
 
@@ -23,7 +23,7 @@ public class FlywheelSimulation implements WPILibMechanismSimulation {
 
 	@Override
 	public Angle2d getMechanismVelocityAPS() {
-		return Angle2d.fromRadians(flywheelSimulation.getAngularVelocityRadPerSec());
+		return Angle2d.fromRadians(flywheelSimulation.getAngularVelocity());
 	}
 
 	@Override

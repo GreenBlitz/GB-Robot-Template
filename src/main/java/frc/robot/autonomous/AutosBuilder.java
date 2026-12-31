@@ -1,7 +1,6 @@
 package frc.robot.autonomous;
 
 import frc.utils.auto.PathPlannerAutoWrapper;
-
 import java.util.List;
 import java.util.function.Supplier;
 

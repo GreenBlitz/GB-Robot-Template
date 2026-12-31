@@ -1,7 +1,7 @@
 package frc.utils.calibration.camera;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import org.littletonrobotics.junction.AutoLog;
+import org.wpilib.math.geometry.Pose3d;
 
 @AutoLog
 public class CameraPoseCalibrationInputs {

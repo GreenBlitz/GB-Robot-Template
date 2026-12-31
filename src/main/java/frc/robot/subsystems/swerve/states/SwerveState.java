@@ -16,7 +16,6 @@ public class SwerveState {
 	public static final SwerveState DEFAULT_PATH_PLANNER = new SwerveState().withDriveRelative(DriveRelative.ROBOT_RELATIVE);
 	public static final SwerveState DEFAULT_DRIVE = new SwerveState();
 
-
 	private DriveRelative driveRelative;
 	private DriveSpeed driveSpeed;
 	private LoopMode loopMode;
@@ -99,7 +98,6 @@ public class SwerveState {
 		swerveState.headingControl = headingControl;
 		return swerveState;
 	}
-
 
 	public DriveRelative getDriveRelative() {
 		return driveRelative;

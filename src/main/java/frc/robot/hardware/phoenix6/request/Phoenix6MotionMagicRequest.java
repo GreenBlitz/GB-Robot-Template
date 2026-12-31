@@ -1,9 +1,8 @@
 package frc.robot.hardware.phoenix6.request;
 
 import com.ctre.phoenix6.controls.ControlRequest;
-import frc.utils.angle2d.Angle2d;
 import frc.robot.hardware.interfaces.IMotionMagicRequest;
-
+import frc.utils.angle2d.Angle2d;
 import java.util.function.Consumer;
 
 public class Phoenix6MotionMagicRequest extends Phoenix6FeedForwardRequest implements IMotionMagicRequest {

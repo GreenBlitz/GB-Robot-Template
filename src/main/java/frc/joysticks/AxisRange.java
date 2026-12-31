@@ -1,7 +1,5 @@
 package frc.joysticks;
 
-import edu.wpi.first.math.MathUtil;
-
 public record AxisRange(double min, double max) {
 
 	public static final AxisRange SIGNED = new AxisRange(-1, 1);
@@ -9,7 +7,7 @@ public record AxisRange(double min, double max) {
 
 	public double convertTo(AxisRange target, double value) {
 		double fraction = (value - min) / (max - min);
-		return MathUtil.clamp(target.min + fraction * (target.max - target.min), target.min, target.max);
+		return Math.clamp(target.min + fraction * (target.max - target.min), target.min, target.max);
 	}
 
 	public double invert(double value) {

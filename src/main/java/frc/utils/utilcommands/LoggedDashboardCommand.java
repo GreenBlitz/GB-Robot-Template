@@ -1,13 +1,10 @@
 package frc.utils.utilcommands;
 
 import frc.robot.subsystems.GBSubsystem;
+import java.util.function.Consumer;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
-import java.util.function.Consumer;
-
-/**
- * This Command run a consumer through dashboard value
- */
+/** This Command run a consumer through dashboard value */
 public class LoggedDashboardCommand extends InitExecuteCommand {
 
 	private static final double DEFAULT_VALUE = 0;

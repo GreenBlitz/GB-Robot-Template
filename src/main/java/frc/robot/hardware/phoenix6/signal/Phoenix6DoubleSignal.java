@@ -14,9 +14,7 @@ public class Phoenix6DoubleSignal extends DoubleSignal implements SignalGetter {
 		this.statusSignal = statusSignal;
 	}
 
-	/**
-	 * For using refresh all with more signals...
-	 */
+	/** For using refresh all with more signals... */
 	@Override
 	public StatusSignal<?> getSignal() {
 		return statusSignal;

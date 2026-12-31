@@ -39,7 +39,7 @@ public class Arm extends GBSubsystem {
 		this.currentRequest = currentRequest;
 		this.positionRequest = positionRequest;
 		this.kG = kG;
-		this.sysIdCalibrator = new SysIdCalibrator(motor.getSysidConfigInfo(), this, (voltage) -> setVoltage(voltage + getKgVoltage()));
+		this.sysIdCalibrator = new SysIdCalibrator(motor.getSysidConfigInfo(), this, voltage -> setVoltage(voltage + getKgVoltage()));
 		commandsBuilder = new ArmCommandsBuilder(this);
 		setDefaultCommand(commandsBuilder.stayInPlace());
 	}

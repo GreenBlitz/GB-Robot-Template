@@ -1,11 +1,10 @@
 package frc.robot.hardware.phoenix6.request;
 
 import com.ctre.phoenix6.controls.*;
-import edu.wpi.first.math.controller.BangBangController;
 import frc.constants.MathConstants;
 import frc.utils.angle2d.Angle2d;
-
 import java.util.function.Supplier;
+import org.wpilib.math.controller.BangBangController;
 
 public class Phoenix6RequestBuilder {
 

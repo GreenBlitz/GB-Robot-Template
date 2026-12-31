@@ -1,9 +1,5 @@
 package frc.joysticks;
 
-import edu.wpi.first.wpilibj.GenericHID;
-import edu.wpi.first.wpilibj.Joystick;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.constants.MathConstants;
 import frc.robot.Robot;
 import frc.utils.alerts.Alert;
@@ -11,6 +7,10 @@ import frc.utils.alerts.AlertManager;
 import frc.utils.alerts.PeriodicAlert;
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.button.Trigger;
+import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.Joystick;
+import org.wpilib.system.Timer;
 
 public class SmartJoystick {
 
@@ -20,7 +20,6 @@ public class SmartJoystick {
 	public final Trigger A, B, X, Y, L1, R1, START, BACK, L3, R3;
 	public final Trigger POV_UP, POV_RIGHT, POV_DOWN, POV_LEFT;
 	public final Axis LEFT_X, LEFT_Y, LEFT_TRIGGER, RIGHT_TRIGGER, RIGHT_X, RIGHT_Y;
-
 	private final Joystick joystick;
 	private final JoystickPort port;
 	private final String logPath;
@@ -79,7 +78,7 @@ public class SmartJoystick {
 	}
 
 	private Trigger pov(Angle2d angle) {
-		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getPOV() == angle.getDegrees());
+		return new Trigger(() -> getType() != JoystickType.NONE && joystick.getPOV().getAngle().get().getDegrees() == angle.getDegrees());
 	}
 
 	public JoystickType getType() {
@@ -87,7 +86,7 @@ public class SmartJoystick {
 	}
 
 	public void redetect() {
-		double now = Timer.getFPGATimestamp();
+		double now = Timer.getTimestamp();
 		if (now - lastDetectTime >= REDETECT_JOYSTICK_TYPE_PERIOD_SECONDS) {
 			type = JoystickType.detect(port);
 			lastDetectTime = now;
@@ -100,7 +99,7 @@ public class SmartJoystick {
 	}
 
 	GenericHID getJoystick() {
-		return joystick;
+		return joystick.getHID();
 	}
 
 	public String getLogPath() {
@@ -108,11 +107,11 @@ public class SmartJoystick {
 	}
 
 	public boolean isUsable() {
-		return joystick.isConnected() && type != JoystickType.NONE;
+		return joystick.getHID().isConnected() && type != JoystickType.NONE;
 	}
 
 	public void setRumble(GenericHID.RumbleType side, double power) {
-		joystick.setRumble(side, power);
+		joystick.getHID().setRumble(side, power);
 	}
 
 	public void stopRumble(GenericHID.RumbleType side) {

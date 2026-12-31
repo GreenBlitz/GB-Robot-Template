@@ -1,7 +1,6 @@
 package frc.utils;
 
 import frc.constants.DirectoryPaths;
-
 import java.awt.Desktop;
 import java.nio.file.Files;
 import java.nio.file.Path;

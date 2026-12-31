@@ -1,12 +1,12 @@
 package frc.robot.subsystems.swerve.module;
 
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.utils.angle2d.Angle2d;
 import org.littletonrobotics.junction.Logger;
 
 import java.util.Arrays;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class Modules {
 
@@ -22,15 +22,13 @@ public class Modules {
 		return modules[modulePosition.getIndex()];
 	}
 
-
 	public void updateInputs() {
 		for (Module currentModule : modules) {
 			currentModule.updateInputs();
 		}
-		Logger.recordOutput(logPath + "/CurrentStates", getCurrentStates());
-		Logger.recordOutput(logPath + "/TargetStates", getTargetStates());
+		Logger.recordOutput(logPath + "/CurrentStates", getCurrentVelocities());
+		Logger.recordOutput(logPath + "/TargetStates", getTargetVelocities());
 	}
-
 
 	public void resetModulesAngleByEncoder() {
 		for (Module module : modules) {
@@ -43,7 +41,6 @@ public class Modules {
 			currentModule.setBrake(brake);
 		}
 	}
-
 
 	public void pointWheels(Angle2d targetSteerPosition, boolean optimize) {
 		for (Module module : modules) {
@@ -59,7 +56,6 @@ public class Modules {
 		stop();
 		Arrays.stream(modules).forEach(Module::pointToCenter);
 	}
-
 
 	public void stop() {
 		for (Module currentModule : modules) {
@@ -85,12 +81,11 @@ public class Modules {
 		}
 	}
 
-	public void setTargetStates(SwerveModuleState[] moduleStates, boolean isClosedLoop) {
+	public void setTargetVelocities(SwerveModuleVelocity[] moduleVelocities, boolean isClosedLoop) {
 		for (int i = 0; i < modules.length; i++) {
-			modules[i].setTargetState(moduleStates[i], isClosedLoop);
+			modules[i].setTargetVelocity(moduleVelocities[i], isClosedLoop);
 		}
 	}
-
 
 	public Translation2d[] getModulePositionsFromCenterMeters() {
 		return Arrays.stream(modules).map(Module::getPositionFromCenterMeters).toArray(Translation2d[]::new);
@@ -104,12 +99,12 @@ public class Modules {
 		return numberOfOdometrySamples;
 	}
 
-	public SwerveModuleState[] getTargetStates() {
-		return Arrays.stream(modules).map(Module::getTargetState).toArray(SwerveModuleState[]::new);
+	public SwerveModuleVelocity[] getTargetVelocities() {
+		return Arrays.stream(modules).map(Module::getTargetVelocity).toArray(SwerveModuleVelocity[]::new);
 	}
 
-	public SwerveModuleState[] getCurrentStates() {
-		return Arrays.stream(modules).map(Module::getCurrentState).toArray(SwerveModuleState[]::new);
+	public SwerveModuleVelocity[] getCurrentVelocities() {
+		return Arrays.stream(modules).map(Module::getCurrentVelocity).toArray(SwerveModuleVelocity[]::new);
 	}
 
 	public Angle2d[] getDrivesPositions() {
@@ -123,7 +118,6 @@ public class Modules {
 		}
 		return swerveModulePositions;
 	}
-
 
 	public boolean isAtTargetVelocities(double speedToleranceMetersPerSecond) {
 		for (Module module : modules) {
@@ -143,7 +137,7 @@ public class Modules {
 		return true;
 	}
 
-	public boolean isAtTargetStates(
+	public boolean isAtTargetVelocities(
 		Angle2d steerPositionTolerance,
 		Angle2d steerVelocityPerSecondDeadband,
 		double speedToleranceMetersPerSecond

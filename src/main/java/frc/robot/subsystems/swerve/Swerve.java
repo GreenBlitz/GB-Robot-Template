@@ -2,18 +2,10 @@ package frc.robot.subsystems.swerve;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.pathplanner.lib.config.RobotConfig;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.*;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.wpilibj2.command.DeferredCommand;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.constants.MathConstants;
 import frc.constants.field.Field;
-import frc.robot.imu.IMUWrapper;
 import frc.joysticks.SmartJoystick;
+import frc.robot.imu.IMUWrapper;
 import frc.robot.poseestimator.OdometryData;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.subsystems.GBSubsystem;
@@ -30,6 +22,14 @@ import frc.utils.battery.BatteryUtil;
 import frc.utils.pose.PoseUtil;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
+import org.wpilib.command2.DeferredCommand;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.geometry.*;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.util.MathUtil;
 
 import java.util.Optional;
 import java.util.Set;
@@ -103,7 +103,7 @@ public class Swerve extends GBSubsystem {
 			currentPoseSupplier,
 			resetPoseConsumer,
 			this::getRobotRelativeVelocity,
-			(speeds) -> driveByState(speeds, SwerveState.DEFAULT_PATH_PLANNER),
+			velocities -> driveByState(velocities, SwerveState.DEFAULT_PATH_PLANNER),
 			constants.pathPlannerHolonomicDriveController(),
 			robotConfig,
 			() -> !Field.isFieldConventionAlliance(),
@@ -137,11 +137,11 @@ public class Swerve extends GBSubsystem {
 
 		currentState.log(constants.stateLogPath());
 
-		ChassisSpeeds allianceRelativeSpeeds = getAllianceRelativeVelocity();
-		Logger.recordOutput(constants.velocityLogPath() + "/Rotation", allianceRelativeSpeeds.omegaRadiansPerSecond);
-		Logger.recordOutput(constants.velocityLogPath() + "/X", allianceRelativeSpeeds.vxMetersPerSecond);
-		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeSpeeds.vyMetersPerSecond);
-		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeSpeeds));
+		ChassisVelocities allianceRelativeVelocities = getAllianceRelativeVelocity();
+		Logger.recordOutput(constants.velocityLogPath() + "/Rotation", allianceRelativeVelocities.omega);
+		Logger.recordOutput(constants.velocityLogPath() + "/X", allianceRelativeVelocities.vx);
+		Logger.recordOutput(constants.velocityLogPath() + "/Y", allianceRelativeVelocities.vy);
+		Logger.recordOutput(constants.velocityLogPath() + "/Magnitude", SwerveMath.getDriveMagnitude(allianceRelativeVelocities));
 
 		Logger.recordOutput(getLogPath() + "/OdometrySamples", getNumberOfOdometrySamples());
 
@@ -165,7 +165,7 @@ public class Swerve extends GBSubsystem {
 			odometryData[i] = new OdometryData(
 				imu.getYawSignal().getTimestamps()[i],
 				modules.getWheelPositions(i),
-				modules.getCurrentStates(),
+				modules.getCurrentVelocities(),
 				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllOrientations()[i]),
 				imu.isEmpty() ? Optional.empty() : Optional.of(imu.getAllAccelerationsG()[i])
 			);
@@ -188,19 +188,19 @@ public class Swerve extends GBSubsystem {
 		return Field.isFieldConventionAlliance() ? currentHeading : currentHeading.plus(MathConstants.COUNTER_CLOCKWISE_180DEG);
 	}
 
-	public ChassisSpeeds getRobotRelativeVelocity() {
-		return kinematics.toChassisSpeeds(modules.getCurrentStates());
+	public ChassisVelocities getRobotRelativeVelocity() {
+		return kinematics.toChassisVelocities(modules.getCurrentVelocities());
 	}
 
-	public ChassisSpeeds getAllianceRelativeVelocity() {
-		return SwerveMath.robotToAllianceRelativeSpeeds(getRobotRelativeVelocity(), getAllianceRelativeHeading());
+	public ChassisVelocities getAllianceRelativeVelocity() {
+		return SwerveMath.robotToAllianceRelativeVelocities(getRobotRelativeVelocity(), getAllianceRelativeHeading());
 	}
 
-	private ChassisSpeeds getDriveModeRelativeSpeeds(ChassisSpeeds speeds, SwerveState swerveState) {
+	private ChassisVelocities getDriveModeRelativeVelocities(ChassisVelocities velocities, SwerveState swerveState) {
 		if (swerveState.getDriveRelative() == DriveRelative.ROBOT_RELATIVE) {
-			return speeds;
+			return velocities;
 		}
-		return SwerveMath.allianceToRobotRelativeSpeeds(speeds, getAllianceRelativeHeading());
+		return SwerveMath.allianceToRobotRelativeVelocities(velocities, getAllianceRelativeHeading());
 	}
 
 	protected void moveToPoseByPID(Pose2d currentPose, Pose2d targetPose) {
@@ -211,23 +211,23 @@ public class Swerve extends GBSubsystem {
 			constants.rotationDegreesPIDController().calculate(currentPose.getRotation().getDegrees(), targetPose.getRotation().getDegrees())
 		);
 
-		ChassisSpeeds targetAllianceRelativeSpeeds = new ChassisSpeeds(
+		ChassisVelocities targetAllianceRelativeVelocities = new ChassisVelocities(
 			xVelocityMetersPerSecond * direction,
 			yVelocityMetersPerSecond * direction,
 			angularVelocityPerSecond.getRadians()
 		);
-		driveByState(targetAllianceRelativeSpeeds, SwerveState.DEFAULT_DRIVE);
+		driveByState(targetAllianceRelativeVelocities, SwerveState.DEFAULT_DRIVE);
 	}
 
 	protected void turnToHeading(Angle2d targetHeading, SwerveState swerveState) {
-		ChassisSpeeds targetSpeeds = new ChassisSpeeds(
+		ChassisVelocities targetVelocities = new ChassisVelocities(
 			0,
 			0,
 			Angle2d
 				.fromDegrees(constants.rotationDegreesPIDController().calculate(headingSupplier.get().getDegrees(), targetHeading.getDegrees()))
 				.getRadians()
 		);
-		driveByState(targetSpeeds, swerveState);
+		driveByState(targetVelocities, swerveState);
 	}
 
 	protected void driveByDriversTargetsPowers(SwerveState swerveState) {
@@ -235,64 +235,59 @@ public class Swerve extends GBSubsystem {
 	}
 
 	protected void driveByState(ChassisPowers powers, SwerveState swerveState) {
-		ChassisSpeeds speedsFromPowers = SwerveMath.powersToSpeeds(powers, constants);
-		driveByState(speedsFromPowers, swerveState);
+		ChassisVelocities velocitiesFromPowers = SwerveMath.powersToVelocities(powers, constants);
+		driveByState(velocitiesFromPowers, swerveState);
 	}
 
-	protected void driveByState(ChassisSpeeds speeds, SwerveState swerveState) {
+	protected void driveByState(ChassisVelocities velocities, SwerveState swerveState) {
 		this.currentState = swerveState;
 
-		speeds = stateHandler.applyAimAssistOnChassisSpeeds(speeds, swerveState);
-		speeds = handleHeadingControl(speeds, swerveState);
-		if (SwerveMath.isStill(speeds, SwerveConstants.DEADBANDS)) {
+		velocities = stateHandler.applyAimAssistOnChassisVelocities(velocities, swerveState);
+		velocities = handleHeadingControl(velocities, swerveState);
+		if (SwerveMath.isStill(velocities, SwerveConstants.DEADBANDS)) {
 			modules.stop();
 			return;
 		}
 
-		speeds = SwerveMath.factorSpeeds(speeds, swerveState.getDriveSpeed());
-		speeds = SwerveMath.applyDeadband(speeds, SwerveConstants.DEADBANDS);
-		speeds = getDriveModeRelativeSpeeds(speeds, swerveState);
-		speeds = SwerveMath.discretize(speeds);
+		velocities = SwerveMath.factorVelocities(velocities, swerveState.getDriveSpeed());
+		velocities = SwerveMath.applyDeadband(velocities, SwerveConstants.DEADBANDS);
+		velocities = getDriveModeRelativeVelocities(velocities, swerveState);
+		velocities = SwerveMath.discretize(velocities);
 
-		applySpeeds(speeds, swerveState);
+		applyVelocities(velocities, swerveState);
 	}
 
-	private ChassisSpeeds handleHeadingControl(ChassisSpeeds speeds, SwerveState swerveState) {
+	private ChassisVelocities handleHeadingControl(ChassisVelocities velocities, SwerveState swerveState) {
 		if (swerveState.getHeadingControl() == HeadingControl.NONE) {
-			return speeds;
+			return velocities;
 		}
 
-		if (Math.abs(speeds.omegaRadiansPerSecond) > SwerveConstants.DEADBANDS.getRotation().getRadians()) {
+		if (Math.abs(velocities.omega) > SwerveConstants.DEADBANDS.getRotation().getRadians()) {
 			headingStabilizer.unlockTarget();
-			return speeds;
+			return velocities;
 		}
 
 		headingStabilizer.setTargetHeading(headingSupplier.get());
 		headingStabilizer.lockTarget();
-		return new ChassisSpeeds(
-			speeds.vxMetersPerSecond,
-			speeds.vyMetersPerSecond,
-			headingStabilizer.calculatePIDOutput(headingSupplier.get()).getRadians()
-		);
+		return new ChassisVelocities(velocities.vx, velocities.vy, headingStabilizer.calculatePIDOutput(headingSupplier.get()).getRadians());
 	}
 
-	private void applySpeeds(ChassisSpeeds speeds, SwerveState swerveState) {
-		SwerveModuleState[] swerveModuleStates = kinematics
-			.toSwerveModuleStates(speeds, stateHandler.getRotationAxis(swerveState.getRotateAxis()));
-		setTargetModuleStates(swerveModuleStates, swerveState.getLoopMode().isClosedLoop());
+	private void applyVelocities(ChassisVelocities velocities, SwerveState swerveState) {
+		SwerveModuleVelocity[] swerveModuleVelocities = kinematics
+			.toSwerveModuleVelocities(velocities, stateHandler.getRotationAxis(swerveState.getRotateAxis()));
+		setTargetModuleVelocities(swerveModuleVelocities, swerveState.getLoopMode().isClosedLoop());
 	}
 
-	private void setTargetModuleStates(SwerveModuleState[] moduleStates, boolean isClosedLoop) {
-		SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, constants.velocityAt12VoltsMetersPerSecond());
-		modules.setTargetStates(moduleStates, isClosedLoop);
+	private void setTargetModuleVelocities(SwerveModuleVelocity[] moduleStates, boolean isClosedLoop) {
+		moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, constants.velocityAt12VoltsMetersPerSecond());
+		modules.setTargetVelocities(moduleStates, isClosedLoop);
 	}
-
 
 	public boolean isAtHeading(Angle2d targetHeading, Angle2d tolerance, Angle2d velocityDeadbandAPS) {
 		double headingDeltaDegrees = Math.abs(targetHeading.minus(headingSupplier.get()).moduloOneRotation().getDegrees());
 		boolean isAtHeading = headingDeltaDegrees < tolerance.getDegrees();
 
-		double angularVelocityRadiansPerSecond = getRobotRelativeVelocity().omegaRadiansPerSecond;
+		double angularVelocityRadiansPerSecond = getRobotRelativeVelocity().omega;
 		boolean isStopping = Math.abs(angularVelocityRadiansPerSecond) < velocityDeadbandAPS.getRadians();
 
 		return isAtHeading && isStopping;
@@ -309,7 +304,8 @@ public class Swerve extends GBSubsystem {
 		joystick.POV_UP
 			.whileTrue(commandsBuilder.driveByDriversInputs(SwerveState.DEFAULT_DRIVE.withDriveRelative(DriveRelative.ROBOT_RELATIVE)));
 
-		// Test the swerve returns real velocities (measure distance and time in real life and compare to swerve velocity logs).
+		// Test the swerve returns real velocities (measure distance and time in real life and compare
+		// to swerve velocity logs).
 		// REMEMBER after drive calibrations use these for pid testing - Remove OPEN LOOP for that
 		ChassisPowers slowCalibrationPowers = new ChassisPowers();
 		slowCalibrationPowers.xPower = 0.2;
@@ -323,15 +319,18 @@ public class Swerve extends GBSubsystem {
 		);
 
 		// The sysid outputs will be logged to the "CTRE Signal Logger".
-		// Use phoenix tuner x to extract the position, velocity, motorVoltage, state signals into wpilog.
-		// Then enter the wpilog into wpilib sysid app and make sure you enter all info in the correct places.
+		// Use phoenix tuner x to extract the position, velocity, motorVoltage, state signals into
+		// wpilog.
+		// Then enter the wpilog into wpilib sysid app and make sure you enter all info in the correct
+		// places.
 		// (see wpilib sysid in google)
 		joystick.START.onTrue(new InstantCommand(SignalLogger::start));
-		joystick.Y.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.kForward));
-		joystick.A.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.kReverse));
-		joystick.X.whileTrue(getCommandsBuilder().driveCalibration(false, SysIdRoutine.Direction.kForward));
-		joystick.B.whileTrue(getCommandsBuilder().driveCalibration(false, SysIdRoutine.Direction.kReverse));
-		// MAKE SURE TO PRESS IT ON THE END OF THE SYSID ROUTINE SO YOU CAN READ THE DATA FROM SIGNAL LOGGER.
+		joystick.Y.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.FORWARD));
+		joystick.A.whileTrue(getCommandsBuilder().driveCalibration(true, SysIdRoutine.Direction.REVERSE));
+		joystick.X.whileTrue(getCommandsBuilder().driveCalibration(false, SysIdRoutine.Direction.FORWARD));
+		joystick.B.whileTrue(getCommandsBuilder().driveCalibration(false, SysIdRoutine.Direction.REVERSE));
+		// MAKE SURE TO PRESS IT ON THE END OF THE SYSID ROUTINE SO YOU CAN READ THE DATA FROM SIGNAL
+		// LOGGER.
 		joystick.L3.onTrue(new InstantCommand(SignalLogger::stop));
 
 		// Remember to test the drive pid ff calib with the POVS commands
@@ -365,7 +364,6 @@ public class Swerve extends GBSubsystem {
 			powers.xPower = calibrationVoltageTunable.getAsDouble() / BatteryUtil.getCurrentVoltage();
 			return powers;
 		}, SwerveState.DEFAULT_DRIVE.withLoopMode(LoopMode.OPEN)), Set.of(this)));
-
 
 		// max rotational velocity calibration
 		joystick.BACK.whileTrue(new DeferredCommand(() -> getCommandsBuilder().drive(() -> {

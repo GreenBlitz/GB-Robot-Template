@@ -1,14 +1,14 @@
 package frc.robot.hardware.rev.motors;
 
 import com.revrobotics.spark.SparkLowLevel;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.hardware.interfaces.ControllableMotor;
 import frc.robot.hardware.interfaces.IRequest;
-import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.robot.hardware.rev.request.SparkMaxRequest;
+import frc.robot.hardware.simulations.MechanismSimulation;
 import frc.utils.alerts.Alert;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.calibration.sysid.SysIdCalibrator;
+import org.wpilib.command2.sysid.SysIdRoutine;
 
 public class BrushlessSparkMAXMotor extends SparkMaxMotor implements ControllableMotor {
 

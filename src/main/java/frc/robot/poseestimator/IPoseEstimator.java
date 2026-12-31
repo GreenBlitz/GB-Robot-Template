@@ -1,9 +1,7 @@
 package frc.robot.poseestimator;
 
-import edu.wpi.first.math.geometry.Pose2d;
-
 import java.util.Optional;
-
+import org.wpilib.math.geometry.Pose2d;
 
 public interface IPoseEstimator extends IVisionEstimator, IOdometryEstimator {
 

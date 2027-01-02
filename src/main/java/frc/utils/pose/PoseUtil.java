@@ -1,13 +1,18 @@
 package frc.utils.pose;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.math.numbers.N3;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.ToleranceMath;
 
 public class PoseUtil {
+
+	private static final Vector<N3> Z_UNIT = VecBuilder.fill(0, 0, 1);
 
 	public static boolean isAccelerationDetectingCollision(Translation2d imuAccelerationG, double minimumIMUAccelerationG) {
 		return imuAccelerationG.getNorm() >= minimumIMUAccelerationG;
@@ -16,6 +21,19 @@ public class PoseUtil {
 	public static boolean isRobotTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {
 		return Math.abs(imuRoll.getRadians()) >= minimumTiltIMURoll.getRadians()
 			|| Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
+	}
+
+	public static Vector<N3> getSide(Vector<N3> side1, Vector<N3> sideDirection, double side2Length) {
+		double cosOf1this = cosOfAngleBetween(side1, sideDirection.times(-1));
+		double side1Length = side1.norm();
+		return sideDirection.times(
+			quadratic(1, 2 * side1Length * cosOf1this, side1Length * side1Length - side2Length * side2Length, false)
+				/ sideDirection.norm()
+		);
+	}
+
+	public static double quadratic(double a, double b, double c, boolean smallerSolution) {
+		return (-b + (smallerSolution ? -1 : 1) * Math.sqrt(b * b - 4 * a * c)) / (2 * a);
 	}
 
 	public static boolean areModulesSkidding(
@@ -50,6 +68,24 @@ public class PoseUtil {
 			}
 		}
 		return false;
+	}
+
+	public static Twist2d fixOdometryTwistToSlope(Rotation3d imuOrientation, Angle2d imuOffset, Twist2d twist) {
+		Translation3d offsetedX = new Translation3d(1, 0, 0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
+		Translation3d offsetedY = new Translation3d(0, 1, 0).rotateBy(new Rotation3d(imuOffset.toRotation2d()));
+		Translation3d xRotated = offsetedX.rotateBy(imuOrientation);
+		Translation3d yRotated = offsetedY.rotateBy(imuOrientation);
+		double xMult = sinOfAngleBetween(xRotated.toVector(), Z_UNIT);
+		double yMult = sinOfAngleBetween(yRotated.toVector(), Z_UNIT);
+		return new Twist2d(twist.dx * xMult, twist.dy * yMult, twist.dtheta);
+	}
+
+	public static double cosOfAngleBetween(Vector<N3> a, Vector<N3> b) {
+		return a.dot(b) / (a.norm() * b.norm());
+	}
+
+	public static double sinOfAngleBetween(Vector<N3> a, Vector<N3> b) {
+		return Math.sqrt(1 - Math.pow(cosOfAngleBetween(a, b), 2));
 	}
 
 	private static SwerveModuleState[] getModuleTranslationalStates(

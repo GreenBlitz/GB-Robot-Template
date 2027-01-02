@@ -3,7 +3,10 @@ package frc.robot.vision.cameras.limelight;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.limelightvision.Limelight;
+import frc.robot.vision.cameras.limelight.inputs.ColorDetectionInputsAutoLogged;
 import frc.robot.vision.cameras.limelight.inputs.LimelightHardwareInputsAutoLogged;
+import frc.robot.vision.cameras.limelight.inputs.MTInputsAutoLogged;
+import frc.robot.vision.cameras.limelight.inputs.NeuralDetectionInputsAutoLogged;
 import frc.utils.angle2d.Angle2d;
 import frc.utils.math.StandardDeviations2D;
 import java.io.ByteArrayOutputStream;
@@ -183,6 +186,106 @@ class GBLimelightTest {
 		assertEquals(10, frame.receiveTimestampSeconds);
 		assertTrue(frame.fiducialTargets[0].fielded);
 		assertEquals(0.8, frame.fiducialTargets[0].ambiguity);
+	}
+
+	@Test
+	void originalTargetArrayRetainsCameraReportedGeometry() {
+		var values = LimelightTarget2dValues.fromArray(new double[] {1, 1, 20, 10, 5, 6, 7, 8, 9, 3, 2, 1, 30, 10, 27, 22, -35});
+		assertEquals(30, values.targetLongSidePixels());
+		assertEquals(10, values.targetShortSidePixels());
+		assertEquals(27, values.targetHorizontalExtentPixels());
+		assertEquals(22, values.targetVerticalExtentPixels());
+		assertEquals(-35, values.targetSkew().getDegrees(), 1e-9);
+		assertFalse(LimelightTarget2dValues.fromArray(new double[0]).isValid());
+	}
+
+	@Test
+	void megaTagLogsUseTheTagMatchingTheFrameOffsets() throws IOException {
+		var tags = List.of(
+			Map.of("fID", 1, "fielded", 1, "tx", -8, "t6t_cs", List.of(1, 0, 0, 0, 0, 0)),
+			Map.of("fID", 2, "fielded", 1, "tx", 5, "t6t_cs", List.of(3, 4, 0, 0, 0, 0))
+		);
+		publisher.set(pack(Map.of(
+			"fidx", 8, "pID", 0, "v", 1, "tx", 5, "Fiducial", tags, "botpose_tagcount", 2,
+			"botpose_wpiblue", List.of(2, 3, 0, 0, 0, 10), "botpose_orb_wpiblue", List.of(2, 3, 0, 0, 0, 20)
+		)));
+		updatePoses();
+		assertEquals(2, camera.getTarget2dValues().targetID());
+		assertEquals(5, camera.getMT1PrimaryTagPoseInCameraSpace().getTranslation().getNorm());
+		assertEquals(camera.getMT1PrimaryTagPoseInCameraSpace(), camera.getMT2PrimaryTagPoseInCameraSpace());
+
+		for (var estimate : List.of(camera.getMT1RawData(), camera.getMT2RawData())) {
+			var table = new LogTable(1);
+			var inputs = new MTInputsAutoLogged();
+			inputs.update(camera.getNewFrame().orElseThrow(), estimate);
+			inputs.toLog(table);
+			var logged = new MTInputsAutoLogged();
+			logged.fromLog(table);
+			assertEquals(8, logged.frameIndex);
+			assertEquals(estimate.pose, logged.mtRawData.pose());
+			assertEquals(estimate.isMT2(), logged.mtRawData.isMegaTag2());
+			assertEquals(2, logged.mtRawData.tagCount());
+			assertEquals(2, logged.rawFiducials[1].id());
+			assertEquals(camera.getMT1PrimaryTagPoseInCameraSpace(), logged.primaryTagPoseInCameraSpace);
+		}
+	}
+
+	@Test
+	void neuralLogsKeepCornersAndDeriveRotatedBoxFromTheSameFrame() throws IOException {
+		var points = List.of(List.of(0, 6), List.of(8, 0), List.of(11, 4), List.of(3, 10));
+		var target = Map.of("classID", 2, "class", "ball", "conf", 0.8, "tID", 9, "pts", points);
+		camera.setPipeline(LimelightPipeline.NEURAL_DETECTION);
+		camera.setNeuralDetectionFilter(t -> false);
+		publisher.set(pack(Map.of("fidx", 5, "pID", 1, "v", 1, "Detector", List.of(target))));
+		camera.updateHardwareInputs();
+		publisher.set(pack(Map.of("fidx", 6, "pID", 1, "v", 0)));
+		camera.updateNeuralDetection();
+		var inputs = new NeuralDetectionInputsAutoLogged();
+		inputs.update(camera.getNewFrame().orElseThrow());
+		var table = new LogTable(1);
+		inputs.toLog(table);
+		var logged = new NeuralDetectionInputsAutoLogged();
+		logged.fromLog(table);
+		assertEquals(5, logged.frameIndex);
+		assertEquals(11, logged.rawDetections[0].corner2_X());
+		assertEquals(2, logged.rawDetections[0].classId());
+		assertEquals(0.8, logged.confidences[0]);
+		assertEquals(9, logged.trackIds[0]);
+		assertEquals("ball", logged.classNames[0]);
+		var box = logged.target2dValues;
+		assertTrue(table.get("HasTargetGeometry", false));
+		assertEquals(10, box.targetLongSidePixels(), 1e-9);
+		assertEquals(5, box.targetShortSidePixels(), 1e-9);
+		assertEquals(11, box.targetHorizontalExtentPixels());
+		assertEquals(10, box.targetVerticalExtentPixels());
+		assertEquals(-36.8698976, box.targetSkew().getDegrees(), 1e-6);
+
+		camera.updateHardwareInputs();
+		camera.updateNeuralDetection();
+		inputs.update(camera.getNewFrame().orElseThrow());
+		inputs.toLog(table);
+		logged.fromLog(table);
+		assertEquals(0, logged.rawDetections.length);
+		assertFalse(logged.target2dValues.isValid());
+		assertFalse(table.get("HasTargetGeometry", true));
+	}
+
+	@Test
+	void colorLogsRetainOffsetsEvenWithoutUsableCorners() throws IOException {
+		var target = Map.of("tx_nocross", 3, "ty_nocross", -4, "ta", 2, "pts", List.of(List.of(0), List.of(1, 2), List.of(3, 4)));
+		var frame = Limelight.decode(pack(Map.of("fidx", 7, "pID", 2, "v", 1, "Retro", List.of(target))));
+		var inputs = new ColorDetectionInputsAutoLogged();
+		inputs.update(frame);
+		var table = new LogTable(1);
+		inputs.toLog(table);
+		var logged = new ColorDetectionInputsAutoLogged();
+		logged.fromLog(table);
+		assertEquals(7, logged.frameIndex);
+		assertTrue(logged.target2dValues.isValid());
+		assertFalse(logged.target2dValues.hasTargetGeometry());
+		assertEquals(3, logged.rawTargets[0].txnc());
+		assertEquals(-4, logged.rawTargets[0].tync());
+		assertEquals(2, logged.rawTargets[0].ta());
 	}
 
 	private void updatePoses() {

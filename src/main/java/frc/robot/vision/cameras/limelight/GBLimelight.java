@@ -10,7 +10,7 @@ import com.limelightvision.LimelightTarget;
 import com.limelightvision.RetroTarget;
 import frc.robot.vision.DetectedObjectObservation;
 import frc.robot.vision.RobotPoseObservation;
-import frc.robot.vision.cameras.limelight.inputs.LimelightHardwareInputsAutoLogged;
+import frc.robot.vision.cameras.limelight.inputs.LimelightInputsSet;
 import frc.robot.vision.interfaces.IndependentRobotPoseSupplier;
 import frc.robot.vision.interfaces.ObjectDetector;
 import frc.robot.vision.interfaces.OrientationRequiringRobotPoseSupplier;
@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.math.geometry.*;
 
 public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier, OrientationRequiringRobotPoseSupplier, AutoCloseable {
@@ -35,7 +36,7 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	private final ArrayList<DetectedObjectObservation> neuralDetections;
 	private final ArrayList<DetectedObjectObservation> colorDetections;
 
-	private final LimelightHardwareInputsAutoLogged inputs = new LimelightHardwareInputsAutoLogged();
+	private final LimelightInputsSet inputs = new LimelightInputsSet();
 	private LimelightResults frame = new LimelightResults();
 	private boolean hasNewFrame;
 	private boolean mt1Updated;
@@ -88,33 +89,34 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	/** Read the latest frame once. All pipeline updates use this capture until the next hardware update. */
 	public void updateHardwareInputs() {
 		clearFrameOutputs();
-		long previousTimestamp = inputs.receiveTimestampNanos;
+		var hardware = inputs.hardwareInputs();
+		long previousTimestamp = hardware.receiveTimestampNanos;
 		LimelightResults previousFrame = frame;
 		boolean replay = Logger.hasReplaySource();
 		// Replay supplies the same bytes and receive time as the live NetworkTables sample.
 		if (replay) {
-			Logger.processInputs(logPath, inputs);
+			Logger.processInputs(logPath, hardware);
 		} else {
 			var sample = limelight.getLatestRawFrame();
-			inputs.rawFrame = sample.value;
-			inputs.receiveTimestampNanos = sample.timestamp;
+			hardware.rawFrame = sample.value;
+			hardware.receiveTimestampNanos = sample.timestamp;
 		}
 
-		if (inputs.receiveTimestampNanos != previousTimestamp) {
-			frame = Limelight.decode(inputs.rawFrame, inputs.receiveTimestampNanos);
+		if (hardware.receiveTimestampNanos != previousTimestamp) {
+			frame = Limelight.decode(hardware.rawFrame, hardware.receiveTimestampNanos);
 		}
 		if (!replay) {
-			inputs.connected = frame.receiveTimestampSeconds > 0 && frame.getAgeSeconds() <= Limelight.STALE_FRAME_SECONDS;
-			inputs.temperatureCelsius = frame.hardware.cpuTempCelsius;
-			Logger.processInputs(logPath, inputs);
+			hardware.connected = frame.receiveTimestampSeconds > 0 && frame.getAgeSeconds() <= Limelight.STALE_FRAME_SECONDS;
+			hardware.temperatureCelsius = frame.hardware.cpuTempCelsius;
+			Logger.processInputs(logPath, hardware);
 		}
 
 		double captureTimestamp = getFrameTimestampSeconds();
 		boolean repeated = frame.frameIndex >= 0 && frame.frameIndex == previousFrame.frameIndex
 			&& frame.pipelineIndex == previousFrame.pipelineIndex;
-		hasNewFrame = inputs.connected && frame.error.isEmpty() && !repeated
+		hasNewFrame = hardware.connected && frame.error.isEmpty() && !repeated
 			&& frame.pipelineIndex == pipeline.getPipelineIndex()
-			&& inputs.receiveTimestampNanos > previousTimestamp
+			&& hardware.receiveTimestampNanos > previousTimestamp
 			&& captureTimestamp > 0 && captureTimestamp <= frame.receiveTimestampSeconds;
 
 		Logger.recordOutput(logPath + "/frameIndex", frame.frameIndex);
@@ -124,6 +126,13 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 		Logger.recordOutput(logPath + "/cpuUsagePercent", frame.hardware.cpuUsagePercent);
 		Logger.recordOutput(logPath + "/ramUsagePercent", frame.hardware.ramUsagePercent);
 		Logger.recordOutput(logPath + "/hasNewFrame", hasNewFrame);
+	}
+
+	// Replay rebuilds every pipeline from RawFrame. Reading separate log entries could mix exposures.
+	private void logInputs(String path, LoggableInputs pipelineInputs) {
+		if (!Logger.hasReplaySource()) {
+			Logger.processInputs(logPath + path, pipelineInputs);
+		}
 	}
 
 	private void clearFrameOutputs() {
@@ -140,6 +149,9 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	public void updateNeuralDetection() {
 		if (pipeline.isNeuralDetecting() && hasNewFrame && !detectionsUpdated) {
 			detectionsUpdated = true;
+			inputs.neuralDetectionInputs().update(frame);
+			logInputs("/neuralDetectionInputs", inputs.neuralDetectionInputs());
+
 			for (DetectorTarget target : getRawDetections()) {
 				if (neuralDetectionFilter.apply(target)) {
 					addDetection(neuralDetections, target.classId, target);
@@ -152,6 +164,9 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	public void updateColorDetection() {
 		if (pipeline.isColorDetecting() && hasNewFrame && !detectionsUpdated) {
 			detectionsUpdated = true;
+			inputs.colorDetectionInputs().update(frame);
+			logInputs("/colorDetectionInputs", inputs.colorDetectionInputs());
+
 			for (RetroTarget target : getRawTargets()) {
 				if (colorDetectionFilter.apply(target)) {
 					addDetection(colorDetections, 0, target);
@@ -180,6 +195,9 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 		if (pipeline.isUsingMT() && hasNewFrame && !mt1Updated) {
 			mt1Updated = true;
 			mt1RawData = limelight.getPoseEstimate(frame, PoseEstimateType.MT1_WPIBLUE);
+			inputs.mt1Inputs().update(frame, mt1RawData);
+			logInputs("/mt1Inputs", inputs.mt1Inputs());
+
 			mt1PoseObservation = getPoseObservation(logPath + "/mt1", mt1RawData, mt1PoseFilter, calculateMT1StdDevs);
 		}
 	}
@@ -188,6 +206,9 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 		if (pipeline.isUsingMT() && hasNewFrame && !mt2Updated) {
 			mt2Updated = true;
 			mt2RawData = limelight.getPoseEstimate(frame, PoseEstimateType.MT2_WPIBLUE);
+			inputs.mt2Inputs().update(frame, mt2RawData);
+			logInputs("/mt2Inputs", inputs.mt2Inputs());
+
 			mt2PoseObservation = getPoseObservation(logPath + "/mt2", mt2RawData, mt2PoseFilter, calculateMT2StdDevs);
 		}
 	}
@@ -231,11 +252,11 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	}
 
 	public boolean isConnected() {
-		return inputs.connected;
+		return inputs.hardwareInputs().connected;
 	}
 
 	public double getTemperatureCelsius() {
-		return inputs.temperatureCelsius;
+		return inputs.hardwareInputs().temperatureCelsius;
 	}
 
 	public String getName() {
@@ -342,6 +363,9 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	}
 
 	protected LimelightTarget2dValues getTarget2dValues() {
+		if (detectionsUpdated) {
+			return pipeline.isNeuralDetecting() ? inputs.neuralDetectionInputs().target2dValues : inputs.colorDetectionInputs().target2dValues;
+		}
 		return hasNewFrame ? LimelightTarget2dValues.fromFrame(frame) : new LimelightTarget2dValues();
 	}
 
@@ -354,11 +378,11 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 	}
 
 	protected Pose3d getMT1PrimaryTagPoseInCameraSpace() {
-		return mt1RawData.rawFiducials.length == 0 ? Pose3d.ZERO : mt1RawData.rawFiducials[0].getTargetPose_CameraSpace();
+		return inputs.mt1Inputs().primaryTagPoseInCameraSpace;
 	}
 
 	protected Pose3d getMT2PrimaryTagPoseInCameraSpace() {
-		return mt2RawData.rawFiducials.length == 0 ? Pose3d.ZERO : mt2RawData.rawFiducials[0].getTargetPose_CameraSpace();
+		return inputs.mt2Inputs().primaryTagPoseInCameraSpace;
 	}
 
 	protected PoseEstimate getMT1RawData() {

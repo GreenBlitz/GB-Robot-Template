@@ -1,6 +1,5 @@
 package frc.utils.pose;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.*;
@@ -24,20 +23,17 @@ public class PoseUtil {
 			|| Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
 	}
 
-	public static Vector<N3> getSide(Vector<N3> side1, Vector<N3> sideDirection, double side2Length){
-		double cosOf1this = cosOfAngleBetween(side1,sideDirection.times(-1));
+	public static Vector<N3> getSide(Vector<N3> side1, Vector<N3> sideDirection, double side2Length) {
+		double cosOf1this = cosOfAngleBetween(side1, sideDirection.times(-1));
 		double side1Length = side1.norm();
-		return
-			sideDirection.times(quadratic(
-				side2Length*side2Length,
-				2*side1Length*cosOf1this,
-				side1Length*side1Length+side2Length*side2Length,
-				false
-		)/sideDirection.norm());
+		return sideDirection.times(
+			quadratic(side2Length * side2Length, 2 * side1Length * cosOf1this, side1Length * side1Length + side2Length * side2Length, false)
+				/ sideDirection.norm()
+		);
 	}
 
-	public static double quadratic(double a, double b, double c ,boolean smallerSolution){
-		return (-b+(smallerSolution?-1:1)*Math.sqrt(b*b-4*a*c))/(2*a);
+	public static double quadratic(double a, double b, double c, boolean smallerSolution) {
+		return (-b + (smallerSolution ? -1 : 1) * Math.sqrt(b * b - 4 * a * c)) / (2 * a);
 	}
 
 	public static boolean areModulesSkidding(
@@ -85,7 +81,7 @@ public class PoseUtil {
 	}
 
 	public static double cosOfAngleBetween(Vector<N3> a, Vector<N3> b) {
-		return a.dot(b)/(a.norm()*b.norm());
+		return a.dot(b) / (a.norm() * b.norm());
 	}
 
 	public static double sinOfAngleBetween(Vector<N3> a, Vector<N3> b) {

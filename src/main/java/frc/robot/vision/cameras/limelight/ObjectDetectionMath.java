@@ -39,7 +39,8 @@ public class ObjectDetectionMath {
 
 	private static double getCameraRelativeObjectX(Pose3d cameraPose, double objectCenterHeightMeters, Angle2d objectToCrosshairPitchOffset) {
 		double objectAndCameraHeightDifferenceMeters = objectCenterHeightMeters - cameraPose.getZ();
-		Angle2d objectAndCameraTotalPitch = objectToCrosshairPitchOffset.plus(Angle2d.fromRadians(cameraPose.getRotation().getY()));
+		// Optical ty is positive up. WPILib mount pitch is positive down.
+		Angle2d objectAndCameraTotalPitch = objectToCrosshairPitchOffset.minus(Angle2d.fromRadians(cameraPose.getRotation().getY()));
 		return objectAndCameraHeightDifferenceMeters / objectAndCameraTotalPitch.getTan();
 	}
 

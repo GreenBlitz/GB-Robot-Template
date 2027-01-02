@@ -8,14 +8,14 @@ public class LimelightStdDevCalculations {
 	public static final StandardDeviations2D DEFAULT_STD_DEVS = new StandardDeviations2D(0.0003, 0.0003, 0.003);
 
 	public static Supplier<StandardDeviations2D> getMT1StdDevsCalculation(
-		Limelight limelight,
+		GBLimelight limelight,
 		StandardDeviations2D tagDistanceFactors,
 		StandardDeviations2D stdDevFactors,
 		StandardDeviations2D visibleTagsExponents,
 		StandardDeviations2D stdDevAdditions
 	) {
 		return () -> byExponentialTagDistanceDividedByPoweredVisibleTags(
-			limelight.getMT1RawData().tagCount(),
+			limelight.getMT1RawData().reportedTagCount,
 			limelight.getMT1PrimaryTagPoseInCameraSpace().getTranslation().getNorm(),
 			tagDistanceFactors,
 			stdDevFactors,
@@ -25,7 +25,7 @@ public class LimelightStdDevCalculations {
 	}
 
 	public static Supplier<StandardDeviations2D> getMT2StdDevsCalculation(
-		Limelight limelight,
+		GBLimelight limelight,
 		StandardDeviations2D minStdDevs,
 		StandardDeviations2D stdDevFactors
 	) {

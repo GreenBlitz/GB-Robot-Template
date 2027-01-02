@@ -56,7 +56,10 @@ public class SlopeKinematics {
 
 		var chassisDeltaVector = forwardKinematics.mult(moduleDeltaMatrix);
 		SimpleMatrix yawRotationMatrix = imuBeforeFixed.toRotation2d().unaryMinus().toMatrix().getStorage();
-		chassisDeltaVector = chassisDeltaVector.mult(yawRotationMatrix);
+		SimpleMatrix yawRotationMatrix1 = new SimpleMatrix(3,3,true);
+        yawRotationMatrix1.insertIntoThis(0,0,yawRotationMatrix);
+        yawRotationMatrix1.set(2,2,1);
+        chassisDeltaVector = chassisDeltaVector.mult(yawRotationMatrix);
 		return new Twist2d(
 			chassisDeltaVector.get(0, 0),
 			chassisDeltaVector.get(1, 0),

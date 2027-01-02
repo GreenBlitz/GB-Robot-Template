@@ -60,8 +60,9 @@ public class SlopeKinematicsWrapper extends SlopeKinematics implements Kinematic
 	private final Supplier<Rotation3d> imuPositionSupplier;
 
 	public Twist2d toTwist2d(SwerveModulePosition[] moduleDeltas) {
-		Twist2d ret = toTwist(moduleDeltas, imuOffsetSupplier.get(), lastImuPosition, imuPositionSupplier.get());
-		updateImuPosition();
+		Rotation3d imuPosition = imuPositionSupplier.get();
+		Twist2d ret = toTwist(moduleDeltas, imuOffsetSupplier.get(), lastImuPosition, imuPosition);
+		this.lastImuPosition=imuPosition;
 		return ret;
 	}
 

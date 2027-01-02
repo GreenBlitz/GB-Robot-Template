@@ -1,5 +1,6 @@
 package frc.utils.pose;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.*;
@@ -21,6 +22,22 @@ public class PoseUtil {
 	public static boolean isRobotTilted(Angle2d imuRoll, Angle2d imuPitch, Angle2d minimumTiltIMURoll, Angle2d minimumTiltIMUPitch) {
 		return Math.abs(imuRoll.getRadians()) >= minimumTiltIMURoll.getRadians()
 			|| Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
+	}
+
+	public static Vector<N3> getSide(Vector<N3> side1, Vector<N3> sideDirection, double side2Length, boolean pickSmallerSolution){
+		double cosOf1this = cosOfAngleBetween(side1,sideDirection.times(-1));
+		double side1Length = side1.norm();
+		return
+			sideDirection.times(quadratic(
+				side2Length*side2Length,
+				2*side1Length*cosOf1this,
+				side1Length*side1Length+side2Length*side2Length,
+				pickSmallerSolution
+		)/sideDirection.norm());
+	}
+
+	public static double quadratic(double a, double b, double c ,boolean smallerSolution){
+		return (-b+(smallerSolution?-1:1)*Math.sqrt(b*b-4*a*c))/(2*a);
 	}
 
 	public static boolean areModulesSkidding(

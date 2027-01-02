@@ -49,9 +49,10 @@ public class SlopeKinematics {
         }
 
         var chassisDeltaVector = forwardKinematics.mult(moduleDeltaMatrix);
+        SimpleMatrix yawRotationMatrix = imuBeforeFixed.toRotation2d().unaryMinus().toMatrix().getStorage();
+        chassisDeltaVector=chassisDeltaVector.mult(yawRotationMatrix);
         return new Twist2d(
-                chassisDeltaVector.get(0, 0), chassisDeltaVector.get(1, 0), chassisDeltaVector.get(2, 0));
-
+                chassisDeltaVector.get(0, 0), chassisDeltaVector.get(1, 0), chassisDeltaVector.get(2, 0)+imuAfterFixed.toRotation2d().getRadians()-imuBeforeFixed.toRotation2d().getRadians());
     }
     private Translation3d moduleChange(Rotation3d difference, int moduleIndex){
         return modulePositions[moduleIndex].rotateBy(difference).minus(modulePositions[moduleIndex]);

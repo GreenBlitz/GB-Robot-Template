@@ -24,7 +24,7 @@ public class PoseUtil {
 			|| Math.abs(imuPitch.getRadians()) >= minimumTiltIMUPitch.getRadians();
 	}
 
-	public static Vector<N3> getSide(Vector<N3> side1, Vector<N3> sideDirection, double side2Length, boolean pickSmallerSolution){
+	public static Vector<N3> getSide(Vector<N3> side1, Vector<N3> sideDirection, double side2Length){
 		double cosOf1this = cosOfAngleBetween(side1,sideDirection.times(-1));
 		double side1Length = side1.norm();
 		return
@@ -32,7 +32,7 @@ public class PoseUtil {
 				side2Length*side2Length,
 				2*side1Length*cosOf1this,
 				side1Length*side1Length+side2Length*side2Length,
-				pickSmallerSolution
+				false
 		)/sideDirection.norm());
 	}
 

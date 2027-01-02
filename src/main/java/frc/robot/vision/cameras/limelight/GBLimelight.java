@@ -222,9 +222,6 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 		boolean valid = frame.valid && estimate.isValid() && estimate.reportedTagCount > 0 && !estimate.pose.equals(Pose2d.ZERO);
 		boolean passesFilter = valid && filter.passesFilter();
 		Logger.recordOutput(path + "/passesFilter", passesFilter);
-		Logger.recordOutput(path + "/rejectionFlags", estimate.rejectionFlags);
-		Logger.recordOutput(path + "/fieldedTagCount", estimate.fieldedTagCount);
-		Logger.recordOutput(path + "/reportedStdDevs", estimate.reportedStdDevs);
 		if (!valid) {
 			return Optional.empty();
 		}

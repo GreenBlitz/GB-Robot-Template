@@ -3,6 +3,8 @@ package frc.robot.vision.cameras.limelight;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.limelightvision.Limelight;
+import com.limelightvision.LimelightResults;
+import com.limelightvision.PoseEstimate;
 import frc.robot.vision.cameras.limelight.inputs.ColorDetectionInputsAutoLogged;
 import frc.robot.vision.cameras.limelight.inputs.LimelightHardwareInputsAutoLogged;
 import frc.robot.vision.cameras.limelight.inputs.MTInputsAutoLogged;
@@ -175,17 +177,41 @@ class GBLimelightTest {
 	@Test
 	void advantageKitKeepsTheFullFrameAndReceiveTimeTogether() throws IOException {
 		var inputs = new LimelightHardwareInputsAutoLogged();
+		inputs.connected = true;
+		inputs.temperatureCelsius = 48.5;
 		inputs.rawFrame = tagFrame(12, 2, 45, true);
 		inputs.receiveTimestampNanos = 10_000_000_000L;
 		var table = new LogTable(1);
 		inputs.toLog(table);
 		var replay = new LimelightHardwareInputsAutoLogged();
 		replay.fromLog(table);
+		assertTrue(replay.connected);
+		assertEquals(48.5, replay.temperatureCelsius);
+		assertArrayEquals(inputs.rawFrame, replay.rawFrame);
+		assertEquals(inputs.receiveTimestampNanos, replay.receiveTimestampNanos);
 		var frame = Limelight.decode(replay.rawFrame, replay.receiveTimestampNanos);
 		assertEquals(12, frame.frameIndex);
 		assertEquals(10, frame.receiveTimestampSeconds);
 		assertTrue(frame.fiducialTargets[0].fielded);
 		assertEquals(0.8, frame.fiducialTargets[0].ambiguity);
+	}
+
+	@Test
+	void megaTagDiagnosticsRoundTripThroughTheInputLog() {
+		var estimate = new PoseEstimate();
+		estimate.rejectionFlags = 3;
+		estimate.fieldedTagCount = 2;
+		estimate.reportedStdDevs = new double[] {0.1, 0.2, 0.3, 0.4, 0.5, 0.6};
+		var inputs = new MTInputsAutoLogged();
+		inputs.update(new LimelightResults(), estimate);
+		var table = new LogTable(1);
+		inputs.toLog(table);
+
+		var replay = new MTInputsAutoLogged();
+		replay.fromLog(table);
+		assertEquals(estimate.rejectionFlags, replay.rejectionFlags);
+		assertEquals(estimate.fieldedTagCount, replay.fieldedTagCount);
+		assertArrayEquals(estimate.reportedStdDevs, replay.reportedStdDevs);
 	}
 
 	@Test
@@ -207,6 +233,7 @@ class GBLimelightTest {
 		);
 		publisher.set(pack(Map.of(
 			"fidx", 8, "pID", 0, "v", 1, "tx", 5, "Fiducial", tags, "botpose_tagcount", 2,
+			"botpose_avgdist", 3, "botpose_avgarea", 0.4,
 			"botpose_wpiblue", List.of(2, 3, 0, 0, 0, 10), "botpose_orb_wpiblue", List.of(2, 3, 0, 0, 0, 20)
 		)));
 		updatePoses();
@@ -223,6 +250,11 @@ class GBLimelightTest {
 			logged.fromLog(table);
 			assertEquals(8, logged.frameIndex);
 			assertEquals(estimate.pose, logged.mtRawData.pose());
+			assertEquals(estimate.timestampSeconds, logged.mtRawData.timestampSeconds());
+			assertEquals(estimate.latencyMillis, logged.mtRawData.latency());
+			assertEquals(estimate.tagSpanMeters, logged.mtRawData.tagSpan());
+			assertEquals(estimate.avgTagDistanceMeters, logged.mtRawData.avgTagDist());
+			assertEquals(estimate.avgTagAreaPercent, logged.mtRawData.avgTagArea());
 			assertEquals(estimate.isMT2(), logged.mtRawData.isMegaTag2());
 			assertEquals(2, logged.mtRawData.tagCount());
 			assertEquals(2, logged.rawFiducials[1].id());

@@ -1,6 +1,11 @@
 package frc.robot.vision.cameras.limelight;
 
+import com.limelightvision.CameraIntrinsics;
 import com.limelightvision.DetectorTarget;
+import com.limelightvision.HardwareData;
+import com.limelightvision.IMUData;
+import com.limelightvision.IMUMode;
+import com.limelightvision.LEDMode;
 import com.limelightvision.Limelight;
 import com.limelightvision.LimelightResults;
 import com.limelightvision.PoseEstimate;
@@ -240,6 +245,53 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 		return hasNewFrame ? Optional.of(frame) : Optional.empty();
 	}
 
+	public LimelightPipeline getPipeline() {
+		return pipeline;
+	}
+
+	/** The last reported pipeline may differ from the requested pipeline while switching. */
+	public int getCurrentPipelineIndex() {
+		return (int) frame.pipelineIndex;
+	}
+
+	public boolean hasTarget() {
+		return hasNewFrame && frame.valid;
+	}
+
+	public int getTargetCount() {
+		return hasNewFrame ? frame.getTargetCount() : 0;
+	}
+
+	/** Returns NaN when there is no new valid target. */
+	public double getTargetDistanceMeters() {
+		return hasTarget() ? frame.targetDistanceMeters : Double.NaN;
+	}
+
+	public double getCaptureLatencyMillis() {
+		return frame.captureLatencyMillis;
+	}
+
+	public double getTargetingLatencyMillis() {
+		return frame.targetingLatencyMillis;
+	}
+
+	public double getFocusMetric() {
+		return frame.focusMetric;
+	}
+
+	// These objects belong to the cached frame. Treat them as read-only.
+	public HardwareData getHardwareData() {
+		return frame.hardware;
+	}
+
+	public IMUData getIMUData() {
+		return frame.imu;
+	}
+
+	public CameraIntrinsics getCameraIntrinsics() {
+		return frame.intrinsics;
+	}
+
 	public long getFrameIndex() {
 		return frame.frameIndex;
 	}
@@ -333,6 +385,38 @@ public class GBLimelight implements ObjectDetector, IndependentRobotPoseSupplier
 		}
 		this.pipeline = pipeline;
 		limelight.setPipelineIndex(pipeline.getPipelineIndex());
+	}
+
+	public void setLEDMode(LEDMode mode) {
+		limelight.setLEDMode(mode);
+	}
+
+	public void setPriorityTagIDOverride(int tagId) {
+		limelight.setPriorityTagIDOverride(tagId);
+	}
+
+	public void clearPriorityTagIDOverride() {
+		limelight.clearPriorityTagIDOverride();
+	}
+
+	public void setFiducialIDFiltersOverride(int[] tagIds) {
+		limelight.setFiducialIDFiltersOverride(tagIds);
+	}
+
+	public void clearFiducialIDFiltersOverride() {
+		limelight.clearFiducialIDFiltersOverride();
+	}
+
+	public void setThrottle(int throttle) {
+		limelight.setThrottle(throttle);
+	}
+
+	public void setIMUMode(IMUMode mode) {
+		limelight.setIMUMode(mode);
+	}
+
+	public void triggerSnapshot() {
+		limelight.triggerSnapshot();
 	}
 
 	public void setNeuralDetectionFilter(Function<DetectorTarget, Boolean> neuralDetectionFilter) {

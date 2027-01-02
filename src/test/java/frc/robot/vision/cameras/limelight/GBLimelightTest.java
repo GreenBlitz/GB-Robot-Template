@@ -39,6 +39,33 @@ class GBLimelightTest {
 	}
 
 	@Test
+	void gettersUseTheCachedFrameUntilTheNextHardwareUpdate() throws IOException {
+		publisher.set(tagFrame(12, 2, 45, true));
+		camera.updateHardwareInputs();
+		var frame = camera.getNewFrame().orElseThrow();
+		publisher.set(pack(Map.of("fidx", 13, "pID", 0, "v", 0, "cl", 3)));
+
+		assertEquals(LimelightPipeline.APRIL_TAG, camera.getPipeline());
+		assertEquals(0, camera.getCurrentPipelineIndex());
+		assertTrue(camera.hasTarget());
+		assertEquals(1, camera.getTargetCount());
+		assertEquals(frame.targetDistanceMeters, camera.getTargetDistanceMeters());
+		assertEquals(10, camera.getCaptureLatencyMillis());
+		assertEquals(20, camera.getTargetingLatencyMillis());
+		assertEquals(frame.focusMetric, camera.getFocusMetric());
+		assertSame(frame.hardware, camera.getHardwareData());
+		assertSame(frame.imu, camera.getIMUData());
+		assertSame(frame.intrinsics, camera.getCameraIntrinsics());
+
+		camera.updateHardwareInputs();
+		assertTrue(camera.hasNewFrame());
+		assertFalse(camera.hasTarget());
+		assertEquals(0, camera.getTargetCount());
+		assertTrue(Double.isNaN(camera.getTargetDistanceMeters()));
+		assertEquals(3, camera.getCaptureLatencyMillis());
+	}
+
+	@Test
 	void pipelineUpdatesShareTheCapturedFrameEvenIfAnotherArrives() throws IOException {
 		var samples = new ArrayList<Double>();
 		camera.setMT1PoseFilter(LimelightFilters.megaTag1Filter(camera, timestamp -> {

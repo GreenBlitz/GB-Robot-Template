@@ -27,7 +27,7 @@ public class PoseUtil {
 		double cosOf1this = cosOfAngleBetween(side1, sideDirection.times(-1));
 		double side1Length = side1.norm();
 		return sideDirection.times(
-			quadratic(side2Length * side2Length, 2 * side1Length * cosOf1this, side1Length * side1Length + side2Length * side2Length, false)
+			quadratic(1, 2 * side1Length * cosOf1this, side1Length * side1Length - side2Length * side2Length, false)
 				/ sideDirection.norm()
 		);
 	}

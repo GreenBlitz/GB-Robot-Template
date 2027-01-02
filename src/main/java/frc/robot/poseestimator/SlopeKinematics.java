@@ -83,7 +83,7 @@ public class SlopeKinematics {
 		Vector<N3> xUnitInPlane = new Translation3d(1, 0, 0).rotateBy(rotationFromXYPlane).toVector();
 		Vector<N3> yUnitInPlane = new Translation3d(0, 1, 0).rotateBy(rotationFromXYPlane).toVector();
 		Vector<N3> translationVec = translation.toVector();
-		return new Translation2d(translationVec.projection(xUnitInPlane).norm(), translationVec.projection(yUnitInPlane).norm());
+		return new Translation2d(translationVec.dot(xUnitInPlane), translationVec.dot(yUnitInPlane));
 	}
 
 }

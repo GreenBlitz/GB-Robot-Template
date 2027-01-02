@@ -14,7 +14,7 @@ import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.factories.constants.SwerveConstantsFactory;
 import frc.robot.subsystems.swerve.factories.modules.ModulesFactory;
-import frc.robot.vision.cameras.limelight.Limelight;
+import frc.robot.vision.cameras.limelight.GBLimelight;
 import frc.robot.vision.cameras.limelight.LimelightFilters;
 import frc.robot.vision.cameras.limelight.LimelightStdDevCalculations;
 import frc.utils.angle2d.Angle2d;
@@ -39,7 +39,7 @@ public class Robot {
 	private final Swerve swerve;
 	private final IMUWrapper imu;
 	private final IPoseEstimator poseEstimator;
-	private final List<Limelight> limelights;
+	private final List<GBLimelight> limelights;
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
@@ -103,8 +103,8 @@ public class Robot {
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
 
-		getLimelights().forEach(Limelight::updateHardwareInputs);
-		getLimelights().forEach(Limelight::updateMT1);
+		getLimelights().forEach(GBLimelight::updateHardwareInputs);
+		getLimelights().forEach(GBLimelight::updateMT1);
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
 
 		poseEstimator.log();
@@ -122,7 +122,7 @@ public class Robot {
 		return swerve;
 	}
 
-	public List<Limelight> getLimelights() {
+	public List<GBLimelight> getLimelights() {
 		return limelights;
 	}
 

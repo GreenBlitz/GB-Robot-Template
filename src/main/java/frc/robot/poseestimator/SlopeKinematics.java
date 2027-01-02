@@ -18,6 +18,11 @@ public class SlopeKinematics {
 	private SimpleMatrix forwardKinematics;
 
 	public SlopeKinematics(Translation3d[] modulePositions) {
+        if (modulePositions==null){
+            throw new IllegalArgumentException(
+                    "module positions cannot be null"
+            );
+        }
 		this.modulePositions = modulePositions;
 		inverseKinematics = new SimpleMatrix(modulePositions.length * 2, 3);
 
@@ -59,7 +64,7 @@ public class SlopeKinematics {
 		SimpleMatrix yawRotationMatrix1 = new SimpleMatrix(3,3,true);
         yawRotationMatrix1.insertIntoThis(0,0,yawRotationMatrix);
         yawRotationMatrix1.set(2,2,1);
-        chassisDeltaVector = chassisDeltaVector.mult(yawRotationMatrix);
+        chassisDeltaVector = yawRotationMatrix1.mult(chassisDeltaVector);
 		return new Twist2d(
 			chassisDeltaVector.get(0, 0),
 			chassisDeltaVector.get(1, 0),
